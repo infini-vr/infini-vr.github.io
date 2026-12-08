@@ -5,6 +5,18 @@
   var sp = new URLSearchParams(location.search);
   var q = sp.get('q') || ('v=' + Date.now());
   var h = sp.get('t') || '';
-  document.getElementById('w').src = './index.html?' + q + (h ? '#' + h : '');
+  var w = document.getElementById('w');
+  w.src = './index.html?' + q + (h ? '#' + h : '');
+  var target = sp.get('go') || '';
+  if(target){
+    w.addEventListener('load', function(){
+      setTimeout(function(){
+        try{
+          var el = w.contentDocument.getElementById(target);
+          if(el) el.scrollIntoView({block:'start'});
+        }catch(e){}
+      }, 1400);
+    });
+  }
 </script>
 </html>
