@@ -4110,8 +4110,13 @@ function openManualOrder(){
         return;
       }
     }
-    /* 화면에 보여 준 주문표가 그 장부의 것이므로, 실행도 지금 장부 하나로만 간다(서버가 활성 장부만 주문). */
-    const sent = await runDispatch(RUNNERS.v4, {mode:'order', live:'true'}, '수동 주문 · ' + (pf.symbol || pf.id || ''));
+    /* 화면에 보여 준 주문표가 그 장부의 것이므로, 실행도 지금 장부 하나로만 간다(서버가 활성 장부만 주문).
+       기준가도 화면이 쓴 직전 종가를 그대로 넘겨, 워크플로가 같은 주문표를 계산하게 한다
+       (가격이 달라지면 체크한 선택 추가 줄을 찾지 못해 보내지 않는다). */
+    const inputs = {mode:'order', live:'true'};
+    const ref = Number((plan && plan.close_ref) || (pf.book && pf.book.P) || 0);
+    if(ref > 0) inputs.price = String(ref);
+    const sent = await runDispatch(RUNNERS.v4, inputs, '수동 주문 · ' + (pf.symbol || pf.id || ''));
     if(sent) v4ordMarkPlaced(v, extras);   /* 보낸 줄(기본 + 체크한 선택 추가)만 [주문 완료]로 잠근다 */
   };
 }
