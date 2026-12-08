@@ -2905,17 +2905,23 @@ function v4ordStateMarks(v, rows){
     if(String(h.date||'').replace(/-/g,'') !== nd) return;
     const results = Array.isArray(h.results) ? h.results : [];
     const rowsH = Array.isArray(h.orders) ? h.orders : [];
+    const used = {};
     if(rowsH.length) out.attempted += 1;
     rowsH.forEach(function(o){
       const key = v4ordKey(o);
       if(h.status === 'skipped_duplicate' || h.status === 'skipped_balance'){
         out.failed[key] = SKIP[h.status]; return;
       }
-      const r = results.find(function(x){
-        if(String(x.role||'') !== String(o.role||'')) return false;
-        if(x.price == null || o.price == null) return true;
-        return Math.abs(Number(x.price) - Number(o.price)) < 0.011;
-      });
+      let r = null;
+      for(let i=0; i<results.length; i++){
+        if(used[i]) continue;
+        const x = results[i];
+        if(String(x.role||'') !== String(o.role||'')) continue;
+        if(x.price != null && o.price != null &&
+           Math.abs(Number(x.price) - Number(o.price)) >= 0.011) continue;
+        if(x.qty != null && o.qty != null && Number(x.qty) !== Number(o.qty)) continue;
+        r = x; used[i] = true; break;
+      }
       if(r && r.error) out.failed[key] = String(r.error).slice(0, 140);
       else out.ordered[key] = true;
     });
