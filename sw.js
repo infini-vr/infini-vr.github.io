@@ -1,6 +1,6 @@
-/* FireGate PWA 서비스 워커 — /firegate/ 범위의 껍데기만 캐시한다.
+/* InfiniVR PWA 서비스 워커 — 사이트 루트(/)의 껍데기만 캐시한다.
    장부(v4/state.json, web/data.json)는 절대 캐시하지 않는다(항상 네트워크에서 최신). */
-const CACHE = 'firegate-shell-v12'; /* 화면 구성이 바뀌면 올린다(v12: VR 주문표를 사이클 기준으로 고정하고 예약·체결된 줄을 잠금) */
+const CACHE = 'infinivr-shell-v1'; /* 화면 구성이 바뀌면 올린다(v1: infini-vr.github.io 독립 배포·VR/무매 UI 통일) */
 const SHELL = [
   './',
   './index.html',
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // 다른 출처(GitHub API 등)는 손대지 않는다.
   if (url.origin !== self.location.origin) return;
-  // /firegate/ 밖의 파일도 손대지 않는다.
+  // 사이트 루트 밖의 파일도 손대지 않는다.
   if (!url.pathname.startsWith(new URL('./', self.location.href).pathname)) return;
 
   event.respondWith(

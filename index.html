@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
-<title>FireGate · 무한매수·VR</title>
-<meta name="description" content="FireGate — 무한매수 V4 · VR · 리포트를 한 화면에서. 비공개 저장소에 연결하면 내 장부를 불러옵니다.">
+<title>InfiniVR · 무한매수·VR</title>
+<meta name="description" content="InfiniVR — 무한매수 V4 · VR · 리포트를 한 화면에서. 비공개 저장소에 연결하면 내 장부를 불러옵니다.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0b1220">
-<meta name="application-name" content="FireGate">
+<meta name="application-name" content="InfiniVR">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="FireGate">
+<meta name="apple-mobile-web-app-title" content="InfiniVR">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="robots" content="noindex,nofollow">
 <style>
@@ -360,6 +360,93 @@
   .ord-tbl td:first-child,.ord-tbl th:first-child{text-align:left}
   .ord-scroll{max-height:230px;overflow:auto;border-radius:8px;-webkit-overflow-scrolling:touch}
 
+  /* ───────── 무매 주문표 — VR 주문표와 같은 매수표·매도표 ───────── */
+  #v4OrdCard{position:relative}
+  .ord-head{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+  .ord-cnt{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:auto}
+  .ord-dots{width:32px;height:32px;border:1px solid var(--line);border-radius:10px;background:#fff;
+    color:#555b67;font-size:17px;line-height:1;cursor:pointer;flex:none}
+  .ord-dots:active{background:#f4f6f9}
+  .ord-menu{position:absolute;right:0;top:40px;z-index:20;width:196px;padding:6px;background:#fff;
+    border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px -14px rgba(16,24,40,.35)}
+  .ord-menu button{display:block;width:100%;text-align:left;padding:11px 12px;border:0;background:transparent;
+    color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;border-radius:10px;cursor:pointer}
+  .ord-menu button:active{background:#f4f6f9}
+  .ord-seg{display:inline-flex;gap:3px;border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:3px;margin:0 0 12px}
+  .ord-seg button{border:0;border-radius:999px;padding:7px 18px;font:inherit;font-size:13px;font-weight:800;
+    color:#555b67;background:transparent;cursor:pointer}
+  .ord-seg button.on[data-side="buy"]{background:var(--red);color:#fff}
+  .ord-seg button.on[data-side="sell"]{background:var(--blue);color:#fff}
+  .ord-banner{margin:0 0 12px;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.5;
+    border:1px dashed #d9dde6;background:#fafbfd;color:#5a606c}
+  .ord-banner b{color:var(--ink)}
+  .ord-banner .sub{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .ord-banner.done{border:1px solid #bfe3cf;background:#f4fcf7;color:#146c47}
+  .ord-banner.done b{color:#146c47}
+  .ord-banner.done .sub{color:#3f7f61}
+  .v4sheet .thead,.v4row{display:grid;grid-template-columns:20px minmax(0,1fr) 68px 48px 80px 64px;
+    align-items:center;gap:6px;padding:0 2px}
+  .v4sheet .thead{font-size:11px;font-weight:700;color:var(--muted);padding:4px 2px 8px;
+    border-bottom:1px solid var(--line);white-space:nowrap}
+  .v4sheet .thead .c3,.v4sheet .thead .c4,.v4sheet .thead .c5,.v4sheet .thead .c6{text-align:right}
+  .v4row{border-bottom:1px dashed #eceef3;padding:10px 2px;cursor:pointer}
+  .v4row:active{background:#f7f9fc}
+  .v4row.sel{background:#f7f9fc}
+  .v4row .box{width:18px;height:18px;border:1.5px solid #cfd4de;border-radius:5px;position:relative;flex:none}
+  .v4row.sel .box{border-color:#15171c;background:#15171c}
+  .v4row.sel .box:after{content:"";position:absolute;left:5px;top:1.5px;width:4px;height:9px;
+    border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+  .v4row .role{min-width:0}
+  .v4row .role b{display:block;font-size:13.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .v4row .role i{display:block;font-style:normal;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v4row .nums{display:contents}
+  .v4row .price,.v4row .qty,.v4row .cash{font-variant-numeric:tabular-nums;text-align:right;font-size:13px;font-weight:700}
+  .v4row .price{font-weight:800}
+  .v4row .qty,.v4row .cash{color:#5a606c}
+  .v4row .stt{justify-self:end;font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;
+    white-space:nowrap;border:1px solid transparent}
+  .v4row .stt.filled{background:var(--green-soft);color:var(--green);border-color:#bfe3cf}
+  .v4row .stt.ordered{background:var(--blue-soft);color:var(--blue);border-color:#d3e2f8}
+  .v4row .stt.left{background:#f4f6f9;color:#8a90a0;border-color:#e6e8ee}
+  .v4row.done{cursor:default;background:#fafbfd}
+  .v4row.done:active{background:#fafbfd}
+  .v4row.done .role b{color:#6b7280;font-weight:700}
+  .v4row.done .price,.v4row.done .qty,.v4row.done .cash{color:#9aa1ae}
+  .v4row.done .box{border-style:dashed;border-color:#dfe3ea;background:transparent}
+  .v4row.done .box:after{content:"";position:absolute;left:4px;top:8px;width:9px;height:2px;background:#c3c9d4;
+    border:0;transform:none}
+  .v4row.done.filled .box{border-style:solid;border-color:#bfe3cf;background:var(--green-soft)}
+  .v4row.done.filled .box:after{left:5px;top:1.5px;width:4px;height:9px;background:transparent;
+    border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(42deg)}
+  .v4sheet .empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:12.5px;
+    border:1px dashed var(--line);border-radius:14px;line-height:1.6}
+  .v4sheet .allbox{display:inline-flex;align-items:center;position:relative;cursor:pointer}
+  .v4sheet .allbox input{position:absolute;opacity:0;width:18px;height:18px;margin:0;cursor:pointer}
+  .v4sheet .allbox .box{width:18px;height:18px;border:1.5px solid #cfd4de;border-radius:5px;position:relative;display:block}
+  .v4sheet .allbox.on .box,.v4sheet .allbox.mid .box{border-color:#15171c;background:#15171c}
+  .v4sheet .allbox.on .box:after{content:"";position:absolute;left:5px;top:1.5px;width:4px;height:9px;
+    border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+  .v4sheet .allbox.mid .box:after{content:"";position:absolute;left:4px;top:7px;width:8px;height:2px;background:#fff}
+  .ord-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .ord-foot .sum{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.45;min-width:0}
+  .ord-foot .sum b{display:block;font-size:14px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+  .ord-foot .btn{padding:11px 14px;font-size:13px;flex:none}
+  @media (max-width:640px){
+    .v4sheet .thead{display:none}
+    .v4row{grid-template-columns:20px minmax(0,1fr) auto;gap:5px 8px;padding:11px 2px}
+    .v4row .role{grid-column:2;grid-row:1}
+    .v4row .stt{grid-column:3;grid-row:1;justify-self:end}
+    .v4row .nums{display:flex;grid-column:2 / span 2;grid-row:2;gap:12px;align-items:baseline;
+      font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+    .v4row .price,.v4row .qty,.v4row .cash{font-size:12.5px;text-align:left}
+    .v4row .price::before{content:"가격 ";color:#9aa1ae;font-weight:600}
+    .v4row .qty::before{content:"수량 ";color:#9aa1ae;font-weight:600}
+    .v4row .cash::before{content:"금액 ";color:#9aa1ae;font-weight:600}
+  }
+
   /* ───────── 생체 인증 잠금 화면 ───────── */
   .lock{position:fixed;inset:0;z-index:120;background:linear-gradient(180deg,#0b1220 0%,#101a2e 100%);
     color:#eef3fb;display:flex;align-items:center;justify-content:center;padding:24px 16px}
@@ -570,16 +657,15 @@
     /* 앱 안은 밝은 종이 화면을 유지한다(장부 가독성). 상단 바만 어둡다. */
   }
 /* ═══════════ VR 탭 — 키움 VR 예약 주문표 미니앱과 같은 화면 (scoped) ═══════════ */
-  #tab-vr{--paper:#F7F3EA; --paper2:#FFFDF8; --ink:#1A1B1E; --muted:#6E6A60;
-    --rule:#DED6C6; --rule-soft:#EBE4D6; --buy:#B23A2C; --sell:#1F5991;
-    --accent:#8B6A14; --stamp:#B23A2C; --ok:#2C6E4A; --leaf:#2F6B4F; --leaf-bg:#E8F1EA;
-    --shadow:0 1px 0 rgba(0,0,0,.04), 0 8px 24px -18px rgba(0,0,0,.5);
-    --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    --read:"Pretendard", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
-    --label:"Barlow Condensed", "Pretendard", sans-serif;}
+  /* VR 탭도 무매 탭과 같은 팔레트·글꼴을 쓴다(2026-12-08 통일). */
+  #tab-vr{--paper:#f4f6f9; --paper2:#ffffff; --ink:#15171c; --muted:#767c88;
+    --rule:#e6e8ee; --rule-soft:#eef1f6; --buy:#e03a3a; --sell:#2f74dd;
+    --accent:#2f6fd0; --stamp:#e03a3a; --ok:#178a5b; --leaf:#178a5b; --leaf-bg:#e8f5ee;
+    --shadow:0 1px 2px rgba(16,24,40,.05);
+    --mono:inherit; --read:inherit; --label:inherit;}
   #tab-vr *{box-sizing:border-box}
-  #tab-vr .vrapp{background:var(--paper); color:var(--ink); font-family:var(--read);
-    font-size:15.5px; line-height:1.45; -webkit-text-size-adjust:100%;
+  #tab-vr .vrapp{background:transparent; color:var(--ink); font-family:inherit;
+    font-size:14.5px; line-height:1.5; -webkit-text-size-adjust:100%;
     word-break:keep-all; overflow-wrap:break-word;
     padding-bottom:calc(96px + env(safe-area-inset-bottom));}
   #tab-vr .wrap{max-width:560px; margin:0 auto; padding:0 16px}
@@ -979,10 +1065,10 @@
     #tab-vr .kv{font-size:12px; gap:6px}
   }
 
-  /* VR 탭 바탕 — FireGate의 회색 종이 위에 미니앱의 크림색 종이를 한 장 깐다 */
-  #tab-vr{padding:18px 20px 30px; background:var(--paper); color:var(--ink);
-    border:1px solid var(--rule); border-radius:20px;
-    font-family:var(--read); font-size:15.5px; line-height:1.45;
+  /* VR 탭 바탕 — 무매 탭과 같은 앱 바탕 위에 카드만 얹는다 */
+  #tab-vr{padding:0 0 26px; background:transparent; color:var(--ink);
+    border:0; border-radius:0;
+    font-family:inherit; font-size:14.5px; line-height:1.5;
     -webkit-text-size-adjust:100%; word-break:keep-all; overflow-wrap:break-word}
   #tab-vr .vrapp{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
   /* 좁은 화면에서 .cols 가 한 열 그리드의 최소 폭 때문에 넘치지 않게 */
@@ -992,7 +1078,7 @@
     #tab-vr .cols{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:22px; align-items:start}
     #tab-vr .right{position:sticky; top:16px}
   }
-  /* FireGate 하단 탭(60px) 위로 올린다 */
+  /* InfiniVR 하단 탭(60px) 위로 올린다 */
   #tab-vr .wiz{z-index:70}
   #tab-vr .scrim{z-index:80}
   #tab-vr .scrim.cf{z-index:86}
@@ -1006,7 +1092,7 @@
     #tab-vr .modal{max-height:calc(100vh - 132px); padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   }
 
-  /* FireGate 전역 클래스가 VR 화면 안으로 새지 않게 되돌린다 */
+  /* InfiniVR 전역 클래스가 VR 화면 안으로 새지 않게 되돌린다 */
   #tab-vr .modal{position:static; inset:auto; z-index:auto; display:block;
     align-items:initial; justify-content:initial; background:var(--paper2); border-radius:14px 14px 0 0}
   #tab-vr .wiz{max-width:none}
@@ -1021,11 +1107,108 @@
   #tab-vr .kv{font-family:var(--mono)}
   #tab-vr .empty{border:0; border-radius:0}
 
-  /* 기능 확인 팝업 — 미니앱의 cfbox 를 FireGate 모달 위에 그대로 얹는다 */
+  /* 기능 확인 팝업 — 미니앱의 cfbox 를 InfiniVR 모달 위에 그대로 얹는다 */
   #tab-vr .scrim.cf{z-index:86; align-items:center; padding:16px}
   #tab-vr .modal.cfbox{max-width:420px; border-radius:16px; border-top:0;
     padding:18px 18px calc(16px + env(safe-area-inset-bottom));
     box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+
+  /* ═══════════ VR 탭 — 무매 탭과 같은 카드·타이포로 통일 (2026-12-08) ═══════════ */
+  #tab-vr .wrap{max-width:100%; padding:0}
+  #tab-vr header.top{padding:2px 0 14px; align-items:center}
+  #tab-vr .kicker{font-family:inherit; font-size:11.5px; font-weight:800; letter-spacing:.02em;
+    color:var(--blue); text-transform:none}
+  #tab-vr h1{font-family:inherit; font-weight:800; font-size:24px; letter-spacing:-.03em; margin:3px 0 0; line-height:1.2}
+  #tab-vr .mode-chip{font-family:inherit; font-size:11.5px; font-weight:700; padding:5px 11px; border-radius:999px; background:#fff}
+  #tab-vr .listmeta{font-family:inherit; font-size:12px; font-weight:600; letter-spacing:0; text-transform:none; margin:0 0 10px}
+  #tab-vr .notice{font-size:12.5px; margin:12px 0 4px; padding-left:0; border-left:0}
+  #tab-vr .vrcard,#tab-vr .sumcard,#tab-vr .poolcard,#tab-vr .setcard{
+    background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); padding:18px}
+  #tab-vr .vrcard.sel{border:2px solid #15171c; padding:17px}
+  #tab-vr .vrcards{gap:10px}
+  #tab-vr .addvr{border:1px dashed #d9dde6; border-radius:16px; background:#fff;
+    font-size:14px; font-weight:800; padding:15px; margin-top:12px}
+  #tab-vr .vc-v .lbl,#tab-vr .vrow .lbl,#tab-vr .sumtop .lbl,#tab-vr .phead .t{
+    font-family:inherit; font-size:11.5px; font-weight:700; letter-spacing:0; text-transform:none}
+  #tab-vr .vc-v b{font-family:inherit; font-size:30px; font-weight:800; letter-spacing:-.04em}
+  #tab-vr .vrow b{font-family:inherit; font-size:34px; font-weight:800; letter-spacing:-.04em}
+  #tab-vr .pamt b{font-family:inherit; font-size:30px; font-weight:800; letter-spacing:-.04em}
+  #tab-vr .vc-name{font-size:15px; font-weight:800}
+  #tab-vr .vc-date{font-family:inherit; font-size:11.5px; font-weight:600}
+  #tab-vr .vc-stats b,#tab-vr .pamt .now b{font-family:inherit; font-weight:700}
+  #tab-vr .badge{font-family:inherit; font-size:11.5px; font-weight:700; letter-spacing:0; border-radius:999px; padding:3px 9px}
+  #tab-vr .bar{background:#eceef3; height:9px}
+  #tab-vr .bar>i{background:linear-gradient(90deg,#1a1c22,#3a3e48)}
+  #tab-vr .barrow{font-family:inherit; font-weight:600}
+  #tab-vr .dk{background:#fafbfd; border:1px solid var(--line); border-radius:14px; color:var(--ink); padding:11px 12px}
+  #tab-vr .dk>span{font-size:11px; font-weight:700; color:var(--muted); opacity:1; margin-bottom:3px}
+  #tab-vr .dk b{font-family:inherit; font-size:14px; font-weight:800; color:var(--ink)}
+  #tab-vr .dk i{font-size:11px; color:var(--muted); opacity:1}
+  #tab-vr .st{background:#fafbfd; border:1px solid var(--line); border-radius:12px}
+  #tab-vr .st b{font-weight:700}
+  #tab-vr .due{border-color:#c9dcf6; background:#f3f8ff; color:#1d4e8f; border-radius:12px}
+  #tab-vr .duo button{border-radius:14px; padding:13px 8px; font-size:14.5px; font-weight:800;
+    background:#15171c; border-color:#15171c; color:#fff}
+  #tab-vr .duo button.ghost{background:#fff; color:#15171c; border-color:var(--line)}
+  #tab-vr .btn{border-radius:12px; font-size:14px; font-weight:800; padding:12px 14px}
+  #tab-vr .btn.ghost{background:#fff; border-color:var(--line); color:#2a2f38}
+  #tab-vr .btn.danger{background:var(--red); border-color:var(--red); color:#fff}
+  #tab-vr .btn.small{border-radius:10px; font-size:12.5px; padding:8px 10px}
+  #tab-vr .back,#tab-vr .dots,#tab-vr .pencil{border-radius:12px; background:#fff}
+  #tab-vr .dtitle b{font-size:20px; font-weight:800; letter-spacing:-.02em}
+  #tab-vr .dtitle span{font-family:inherit; font-size:11.5px; font-weight:600}
+  #tab-vr .dmenu{border-radius:14px; padding:6px; box-shadow:0 12px 30px -14px rgba(16,24,40,.35)}
+  #tab-vr .dmenu button{font-size:14px; font-weight:600; border-radius:10px}
+  #tab-vr .tabs{display:inline-flex; gap:3px; border:1px solid var(--line); background:#fff;
+    border-radius:999px; padding:3px; margin:0 0 12px}
+  #tab-vr .tabs button{flex:0 0 auto; border:0; border-radius:999px; padding:7px 18px;
+    font-family:inherit; font-size:13px; font-weight:800; letter-spacing:0; text-transform:none;
+    color:#555b67; background:transparent}
+  #tab-vr .tabs button[aria-selected="true"]{color:#fff; background:#1b1d22; border:0}
+  #tab-vr .tabs button.b[aria-selected="true"]{background:var(--red); color:#fff}
+  #tab-vr .tabs button.s[aria-selected="true"]{background:var(--blue); color:#fff}
+  #tab-vr .sheet{border:1px solid var(--line); border-top:1px solid var(--line); background:#fff;
+    border-radius:18px; box-shadow:var(--shadow); margin-bottom:14px; overflow:hidden}
+  #tab-vr .sheet-head{padding:14px 14px 6px}
+  #tab-vr .sheet-head h2{font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.01em; text-transform:none}
+  #tab-vr .sheet-head .meta{font-family:inherit; font-size:11px; font-weight:600}
+  #tab-vr .thead{font-family:inherit; font-size:11px; font-weight:700; letter-spacing:0; text-transform:none;
+    border-bottom-color:var(--line); padding-top:8px; padding-bottom:8px}
+  #tab-vr .row .box,#tab-vr .allbox .box{border-radius:5px; border-color:#cfd4de}
+  #tab-vr .row.sel{background:#f7f9fc}
+  #tab-vr .row.sel .box{border-color:#15171c; background:#15171c}
+  #tab-vr .qty b,#tab-vr .price{font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.02em}
+  #tab-vr .qty i,#tab-vr .price i,#tab-vr .pool i{font-family:inherit; font-weight:600}
+  #tab-vr .pool{font-family:inherit; font-size:13px; font-weight:700}
+  #tab-vr .row .go{border-radius:9px; background:#fff}
+  #tab-vr .sheet-foot{font-family:inherit; font-size:12px; font-weight:600; border-top:1px solid var(--rule-soft)}
+  #tab-vr .sheetlock,#tab-vr .sheetdone{font-family:inherit; border-radius:12px; margin:10px 12px 0}
+  #tab-vr .sheetlock .lk{font-family:inherit; letter-spacing:0; font-weight:800; border-radius:999px}
+  #tab-vr .row .stt{font-family:inherit; font-size:10px; font-weight:800; border-radius:999px; padding:1px 6px}
+  #tab-vr .actionbar{background:rgba(244,246,249,.94); border-top:1px solid var(--line)}
+  #tab-vr .actionbar .sum{font-family:inherit; font-weight:600}
+  #tab-vr .actionbar .sum b{font-weight:800}
+  #tab-vr details.panel{border:1px solid var(--line); border-radius:16px; background:#fff}
+  #tab-vr details.panel>summary{font-family:inherit; font-size:13.5px; font-weight:800; letter-spacing:0; text-transform:none; padding:14px}
+  #tab-vr .panel-body{border-top:1px solid var(--rule-soft); padding:0 14px 14px}
+  #tab-vr label.f{font-family:inherit; font-size:11.5px; font-weight:700; letter-spacing:0; text-transform:none; color:#4b5160}
+  #tab-vr label.f input,#tab-vr label.f select{font-family:inherit; font-size:13.5px; border-color:#d9dde6; border-radius:10px; background:#fff}
+  #tab-vr .kv{font-family:inherit; font-size:13px}
+  #tab-vr .kv>span:first-child{font-size:13px}
+  #tab-vr .hint{font-size:12px; line-height:1.6}
+  #tab-vr .subhead{font-family:inherit; font-size:11.5px; font-weight:800; letter-spacing:.02em; text-transform:none;
+    color:#5a606c; margin:16px 0 6px}
+  #tab-vr .trade{border-bottom:1px solid #f1f2f6}
+  #tab-vr .trade .d,#tab-vr .trade .m{font-family:inherit; font-size:12.5px; font-weight:600}
+  #tab-vr .trade .b button{border-radius:9px; background:#fff}
+  #tab-vr .log table{font-family:inherit; font-size:11.5px}
+  #tab-vr .scrim{background:rgba(15,20,32,.45)}
+  #tab-vr .scrim.cf{background:rgba(15,20,32,.45)}
+  #tab-vr .modal{background:#fff; border:1px solid var(--line); border-radius:18px 18px 0 0}
+  #tab-vr .modal h3{font-size:16.5px; font-weight:800; letter-spacing:-.02em}
+  #tab-vr .modal.cfbox{border-radius:18px}
+  #tab-vr .wiz h3{font-size:17px; font-weight:800}
+  #tab-vr .wiz .lead{font-size:12.5px}
 
 
 </style>
@@ -1033,7 +1216,7 @@
 <body>
 
 <header class="hdr">
-  <div class="hdr-brand"><span class="logo">◆</span><span>FireGate</span><span class="hdr-sub">무한매수·VR</span></div>
+  <div class="hdr-brand"><span class="logo">◆</span><span>InfiniVR</span><span class="hdr-sub">무한매수·VR</span></div>
   <div class="hdr-actions">
     <span class="st-chip" id="connChip"><i></i><span id="connText">미연결</span></span>
     <button class="icon-btn" id="refreshBtn" title="새로고침" aria-label="새로고침">⟳</button>
@@ -1042,7 +1225,7 @@
 
 <div class="app">
   <aside class="side">
-    <div class="brand"><span class="dot">◆</span> FireGate</div>
+    <div class="brand"><span class="dot">◆</span> InfiniVR</div>
     <nav class="nav" id="nav">
       <button data-tab="v4" class="on"><span class="ico">▦</span> 무한매수 V4</button>
       <button data-tab="vr"><span class="ico">↗</span> VR</button>
@@ -1050,7 +1233,7 @@
       <button data-tab="settings"><span class="ico">⚙</span> 설정</button>
     </nav>
     <div class="note">한국투자증권 무한매수 V4 자동 주문·정산과 키움 VR 예약주문을 한 화면에서.<br><br>
-      이 앱은 비공개 저장소 <b>evaad83-max/firegate-auto</b>의 장부를 내 브라우저에서 직접 읽습니다. 공개 페이지에는 장부가 없습니다.</div>
+      이 앱은 비공개 저장소 <b>firegate-auto</b>의 장부를 내 브라우저에서 직접 읽습니다. 공개 페이지에는 장부가 없습니다.</div>
     <div class="foot">데이터 기준<br><b id="updatedSide">—</b></div>
   </aside>
 
@@ -1091,9 +1274,22 @@
       <div class="cols">
         <div id="v4card"></div>
         <div>
-          <div class="card">
-            <h3 class="h" style="margin-top:0">오늘의 주문</h3>
-            <div id="v4plan"></div>
+          <div class="card" id="v4OrdCard">
+            <div class="ord-head">
+              <h3 class="h" style="margin:0">오늘의 주문</h3>
+              <span class="ord-cnt" id="v4OrdCnt"></span>
+              <button class="ord-dots" id="v4OrdMenuBtn" type="button" aria-label="주문표 메뉴" title="주문표 메뉴">⋮</button>
+              <div class="ord-menu" id="v4OrdMenuBox" hidden>
+                <button type="button" data-m="unlock">주문 표시 잠금 풀기</button>
+              </div>
+            </div>
+            <div class="ord-seg" id="v4OrdTabs" role="tablist">
+              <button type="button" data-side="buy" class="on" role="tab" aria-selected="true">매수표</button>
+              <button type="button" data-side="sell" role="tab" aria-selected="false">매도표</button>
+            </div>
+            <div id="v4OrdBanner"></div>
+            <div class="v4sheet" id="v4plan"></div>
+            <div class="ord-foot" id="v4OrdFoot"></div>
           </div>
           <div class="card" style="margin-top:16px">
             <h3 class="h" style="margin-top:0">자동 실행</h3>
@@ -1283,7 +1479,7 @@
         <details class="panel" id="pnlApi">
           <summary>키움증권 연결 · 실행</summary>
           <div class="panel-body">
-            <p class="qhelp"><b>이 패널</b> 이 VR의 잔고·예약 내역을 확인하고 예약주문을 보내는 곳입니다. FireGate는 정적 페이지라 키를 브라우저에 두지 않고, 비공개 저장소의 <b>Actions(vr-manual.yml)</b>가 실주문을 냅니다.</p>
+            <p class="qhelp"><b>이 패널</b> 이 VR의 잔고·예약 내역을 확인하고 예약주문을 보내는 곳입니다. InfiniVR는 정적 페이지라 키를 브라우저에 두지 않고, 비공개 저장소의 <b>Actions(vr-manual.yml)</b>가 실주문을 냅니다.</p>
             <div class="kv"><span>이 VR</span><span id="apiWho">—</span></div>
             <div class="kv"><span>실행 경로</span><span id="apiState">GitHub Actions</span></div>
             <div class="kv"><span>키움 키</span><span id="apiKeyMask">—</span></div>
@@ -1639,7 +1835,7 @@
             <h3>저장소 연결</h3>
             <span class="pill" id="setConnPill">—</span>
           </div>
-          <p class="set-desc">장부는 비공개 저장소 <a href="https://github.com/evaad83-max/firegate-auto" target="_blank" rel="noopener">evaad83-max/firegate-auto</a>에 있고, 이 브라우저가 토큰으로 직접 읽습니다.</p>
+          <p class="set-desc">장부는 비공개 저장소 <a href="https://github.com/evaad83-max/firegate-auto" target="_blank" rel="noopener">firegate-auto</a>에 있고, 이 브라우저가 토큰으로 직접 읽습니다.</p>
           <div class="set-body" id="setConnBody"></div>
           <div class="set-btn-row">
             <button class="btn line" id="setTokenBtn" type="button">토큰으로 연결</button>
@@ -1698,7 +1894,7 @@
     <button class="gate-close" id="gateClose" type="button" aria-label="닫기" title="닫기">✕</button>
     <div class="gate-logo">◆</div>
     <h2>비공개 저장소 연결</h2>
-    <p class="lead">내 장부는 공개 페이지가 아니라 <code>evaad83-max/firegate-auto</code>에 있습니다.
+    <p class="lead">내 장부는 공개 페이지가 아니라 비공개 저장소 <code>firegate-auto</code>에 있습니다.
       아래 토큰을 한 번 넣으면 이 기기에서만 장부를 읽어 무한매수·VR·리포트 탭을 채웁니다.</p>
     <ol class="steps">
       <li><span class="n">1</span><span><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub에서 Fine-grained 토큰 만들기</a><br>
@@ -1734,7 +1930,7 @@
 <div class="lock" id="lock" hidden>
   <div class="lock-card">
     <div class="lock-logo">🔒</div>
-    <h2>FireGate 잠금</h2>
+    <h2>InfiniVR 잠금</h2>
     <p class="lead">지문이나 얼굴로 잠금을 해제해 주세요.<br>내 장부는 확인한 뒤에 보여 드려요.</p>
     <button class="btn primary" id="lockBio" type="button">지문·얼굴로 잠금 해제</button>
     <div class="err" id="lockErr"></div>
@@ -1748,7 +1944,7 @@
 <script>
 "use strict";
 /* ════════════════════════════════════════════════════════════════════
-   FireGate PWA — 공개 셸. 장부·계좌 정보는 이 파일에 없다.
+   InfiniVR PWA — 공개 셸. 장부·계좌 정보는 이 파일에 없다.
    연결하면 비공개 저장소(evaad83-max/firegate-auto)에서
    v4/state.json · web/data.json 을 GitHub Contents API로 읽어 화면을 그린다.
    ════════════════════════════════════════════════════════════════════ */
@@ -1760,7 +1956,7 @@ const LS_TOKEN = 'fg_pat_v1';
 const LS_CACHE = 'fg_cache_v1';
 const LS_MODE  = 'fg_mode_v1';
 
-const SAMPLE = {"generated_at":"2026-12-07T16:00:00+09:00","usdkrw":1470.0,"v4":{"portfolio":{"id":"soxl30","symbol":"SOXL","exchange":"AMEX","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"book":{"H":232,"A":39.249451,"R":24800.0,"T":9.0,"rev":false,"recent":[37.76,38.12,38.33,38.66,39.18],"P":39.18,"rounds":2,"cap":50000.0,"cap_total":50000.0}},"dash":{"mode":"general","star_pct":8.000000000000002,"star_price":42.68548800000001,"limit_price":47.42832,"per":1666.67,"quarter":70,"three_q":210,"progress":30.0,"used":25200.0,"invest":9105.87,"used_pct":50.4,"progress_pct":30.0},"plan":{"kind":"general","orders":[{"role":"limit_sell","role_ko":"지정가 매도(3/4)","side":"sell","type":"limit","qty":210,"price":47.43,"ord_dvsn":"00","ord_dvsn_name":"지정가","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":9955.92},{"role":"quarter_sell","role_ko":"별지점 매도(1/4)","side":"sell","type":"loc","qty":70,"price":42.69,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":2986.99},{"role":"star_buy","role_ko":"별지점 매수","side":"buy","type":"loc","qty":13,"price":42.68,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":555.08},{"role":"avg_buy","role_ko":"평단 매수","side":"buy","type":"loc","qty":16,"price":39.52,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":632.6},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":39.37,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":39.39},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":38.1,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":38.12},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":36.9,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":36.92},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":35.79,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":35.81},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":34.73,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":34.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":33.74,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":33.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":32.8,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":32.81}],"close_ref":37.8,"ctx":{"t0":9.0,"buys_from":2,"half":false}},"cash_required":1439.23,"last_order":"2026-12-04","last_settle":"2026-12-05","auto_order_enabled":false,"auto_order_changed_at":"2026-12-07T09:10:00+09:00","auto_order_changed_by":"firegate-pwa","trading_day":true,"current_round":{"start":null,"buy_amount":0.0,"sell_amount":0.0},"settle_history":[{"date":"2026-11-24","kind":"general","close":43.1,"round_closed":null,"before":{"H":200.0,"A":39.09},"after":{"H":120.0,"A":39.09},"trades":[{"side":"sell","qty":80,"price":43.1,"fee":1.52,"role":"limit_sell","h_before":200.0,"h_after":120.0,"avg_before":39.09,"avg_after":39.09}],"pf":"soxl30"},{"date":"2026-12-05","kind":"general","close":40.2,"round_closed":null,"before":{"H":120.0,"A":39.09},"after":{"H":280.0,"A":39.5236},"trades":[{"side":"buy","qty":80,"price":39.5,"fee":1.39,"role":"star_buy","h_before":120.0,"h_after":200.0,"avg_before":39.09,"avg_after":39.254},{"side":"buy","qty":80,"price":40.2,"fee":1.41,"role":"avg_buy","h_before":200.0,"h_after":280.0,"avg_before":39.254,"avg_after":39.5236}],"pf":"soxl30"}],"trade_log":{"symbol":"SOXL","currency":"USD","source":"샘플(합성 데이터)","prices":"샘플(합성 데이터)","count":15,"range":["2026-10-01","2026-11-11"],"note":"미리보기용 합성 체결·종가입니다. 실제 장부가 아닙니다.","book_end":{"H":232,"A":39.25},"trades":[{"d":"2026-10-01","s":"2026-10-01","side":"buy","qty":14,"price":38.27,"avg_before":0.0,"avg_after":38.27,"h_before":0,"h_after":14},{"d":"2026-10-05","s":"2026-10-05","side":"buy","qty":18,"price":39.84,"avg_before":38.27,"avg_after":39.15,"h_before":14,"h_after":32},{"d":"2026-10-07","s":"2026-10-07","side":"buy","qty":20,"price":39.65,"avg_before":39.15,"avg_after":39.34,"h_before":32,"h_after":52},{"d":"2026-10-09","s":"2026-10-09","side":"buy","qty":22,"price":39.03,"avg_before":39.34,"avg_after":39.25,"h_before":52,"h_after":74},{"d":"2026-10-13","s":"2026-10-13","side":"buy","qty":24,"price":39.54,"avg_before":39.25,"avg_after":39.32,"h_before":74,"h_after":98},{"d":"2026-10-15","s":"2026-10-15","side":"buy","qty":26,"price":39.11,"avg_before":39.32,"avg_after":39.28,"h_before":98,"h_after":124},{"d":"2026-10-19","s":"2026-10-19","side":"buy","qty":28,"price":38.05,"avg_before":39.28,"avg_after":39.05,"h_before":124,"h_after":152},{"d":"2026-10-21","s":"2026-10-21","side":"buy","qty":30,"price":39.62,"avg_before":39.05,"avg_after":39.14,"h_before":152,"h_after":182},{"d":"2026-10-26","s":"2026-10-26","side":"buy","qty":32,"price":40.8,"avg_before":39.14,"avg_after":39.39,"h_before":182,"h_after":214},{"d":"2026-10-28","s":"2026-10-28","side":"sell","qty":30,"price":40.74,"avg_before":39.39,"avg_after":39.39,"h_before":214,"h_after":184},{"d":"2026-10-29","s":"2026-10-29","side":"buy","qty":34,"price":40.7,"avg_before":39.39,"avg_after":39.6,"h_before":184,"h_after":218},{"d":"2026-11-02","s":"2026-11-02","side":"sell","qty":30,"price":39.76,"avg_before":39.6,"avg_after":39.6,"h_before":218,"h_after":188},{"d":"2026-11-03","s":"2026-11-03","side":"buy","qty":36,"price":39.01,"avg_before":39.6,"avg_after":39.5,"h_before":188,"h_after":224},{"d":"2026-11-05","s":"2026-11-05","side":"buy","qty":38,"price":37.76,"avg_before":39.5,"avg_after":39.25,"h_before":224,"h_after":262},{"d":"2026-11-09","s":"2026-11-09","side":"sell","qty":30,"price":38.33,"avg_before":39.25,"avg_after":39.25,"h_before":262,"h_after":232}],"series":[{"d":"2026-10-01","c":38.27,"a":38.27,"h":14},{"d":"2026-10-02","c":38.71,"a":38.27,"h":14},{"d":"2026-10-05","c":39.84,"a":39.15,"h":32},{"d":"2026-10-06","c":39.68,"a":39.15,"h":32},{"d":"2026-10-07","c":39.65,"a":39.34,"h":52},{"d":"2026-10-08","c":39.8,"a":39.34,"h":52},{"d":"2026-10-09","c":39.03,"a":39.25,"h":74},{"d":"2026-10-12","c":39.17,"a":39.25,"h":74},{"d":"2026-10-13","c":39.54,"a":39.32,"h":98},{"d":"2026-10-14","c":40.17,"a":39.32,"h":98},{"d":"2026-10-15","c":39.11,"a":39.28,"h":124},{"d":"2026-10-16","c":38.77,"a":39.28,"h":124},{"d":"2026-10-19","c":38.05,"a":39.05,"h":152},{"d":"2026-10-20","c":39.09,"a":39.05,"h":152},{"d":"2026-10-21","c":39.62,"a":39.14,"h":182},{"d":"2026-10-22","c":38.58,"a":39.14,"h":182},{"d":"2026-10-23","c":39.87,"a":39.14,"h":182},{"d":"2026-10-26","c":40.8,"a":39.39,"h":214},{"d":"2026-10-27","c":40.81,"a":39.39,"h":214},{"d":"2026-10-28","c":40.74,"a":39.39,"h":184},{"d":"2026-10-29","c":40.7,"a":39.6,"h":218},{"d":"2026-10-30","c":41.13,"a":39.6,"h":218},{"d":"2026-11-02","c":39.76,"a":39.6,"h":188},{"d":"2026-11-03","c":39.01,"a":39.5,"h":224},{"d":"2026-11-04","c":38.56,"a":39.5,"h":224},{"d":"2026-11-05","c":37.76,"a":39.25,"h":262},{"d":"2026-11-06","c":38.12,"a":39.25,"h":262},{"d":"2026-11-09","c":38.33,"a":39.25,"h":232},{"d":"2026-11-10","c":38.66,"a":39.25,"h":232},{"d":"2026-11-11","c":39.18,"a":39.25,"h":232}],"pid":"soxl30"},"portfolios":[{"id":"soxl30","name":"SOXL","symbol":"SOXL","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"H":232,"A":39.25,"R":24800.0,"T":9.0,"rev":false,"P":39.18,"created_at":"2026-10-01T22:00:00+09:00","active":true},{"id":"tqqq20","name":"TQQQ 20분할","symbol":"TQQQ","tag":"#tqqq20","version":"4.0","S":20,"tau":0.15,"fee":0.00044,"capital":20000.0,"H":12.0,"A":61.2,"R":11600.0,"T":3.0,"rev":false,"P":58.4,"created_at":"2026-11-10T22:00:00+09:00","active":false}]},"vr":{"config":{"fee":0.00044,"unit":1,"trde":"00","addPool":true,"note":"샘플"},"profiles":[{"id":"vr6","name":"6기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"pool":96.4,"H":32.0,"A":51.5,"invest":1648.0,"cyc":1,"cycStart":"2026-12-14","cycEnd":"2026-12-25","daysLeft":18,"H_units":32,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":33,"price":48.36,"cash":48.36,"poolAfter":48.04,"denom":32},{"side":"buy","idx":1,"qty":1,"after":34,"price":46.89,"cash":46.89,"poolAfter":1.15,"denom":33}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":31,"price":65.42,"cash":65.42,"poolAfter":161.82,"denom":32},{"side":"sell","idx":1,"qty":1,"after":30,"price":67.53,"cash":67.53,"poolAfter":229.35,"denom":31},{"side":"sell","idx":2,"qty":1,"after":29,"price":69.79,"cash":69.79,"poolAfter":299.14,"denom":30},{"side":"sell","idx":3,"qty":1,"after":28,"price":72.19,"cash":72.19,"poolAfter":371.33,"denom":29},{"side":"sell","idx":4,"qty":1,"after":27,"price":74.77,"cash":74.77,"poolAfter":446.1,"denom":28},{"side":"sell","idx":5,"qty":1,"after":26,"price":77.54,"cash":77.54,"poolAfter":523.64,"denom":27},{"side":"sell","idx":6,"qty":1,"after":25,"price":80.52,"cash":80.52,"poolAfter":604.16,"denom":26},{"side":"sell","idx":7,"qty":1,"after":24,"price":83.74,"cash":83.74,"poolAfter":687.9,"denom":25},{"side":"sell","idx":8,"qty":1,"after":23,"price":87.23,"cash":87.23,"poolAfter":775.13,"denom":24},{"side":"sell","idx":9,"qty":1,"after":22,"price":91.02,"cash":91.02,"poolAfter":866.15,"denom":23},{"side":"sell","idx":10,"qty":1,"after":21,"price":95.16,"cash":95.16,"poolAfter":961.31,"denom":22},{"side":"sell","idx":11,"qty":1,"after":20,"price":99.69,"cash":99.69,"poolAfter":1061.0,"denom":21},{"side":"sell","idx":12,"qty":1,"after":19,"price":104.68,"cash":104.68,"poolAfter":1165.68,"denom":20},{"side":"sell","idx":13,"qty":1,"after":18,"price":110.19,"cash":110.19,"poolAfter":1275.87,"denom":19},{"side":"sell","idx":14,"qty":1,"after":17,"price":116.31,"cash":116.31,"poolAfter":1392.18,"denom":18},{"side":"sell","idx":15,"qty":1,"after":16,"price":123.15,"cash":123.15,"poolAfter":1515.33,"denom":17},{"side":"sell","idx":16,"qty":1,"after":15,"price":130.85,"cash":130.85,"poolAfter":1646.18,"denom":16},{"side":"sell","idx":17,"qty":1,"after":14,"price":139.57,"cash":139.57,"poolAfter":1785.75,"denom":15},{"side":"sell","idx":18,"qty":1,"after":13,"price":149.54,"cash":149.54,"poolAfter":1935.29,"denom":14},{"side":"sell","idx":19,"qty":1,"after":12,"price":161.04,"cash":161.04,"poolAfter":2096.33,"denom":13},{"side":"sell","idx":20,"qty":1,"after":11,"price":174.46,"cash":174.46,"poolAfter":2270.79,"denom":12},{"side":"sell","idx":21,"qty":1,"after":10,"price":190.32,"cash":190.32,"poolAfter":2461.11,"denom":11},{"side":"sell","idx":22,"qty":1,"after":9,"price":209.36,"cash":209.36,"poolAfter":2670.47,"denom":10},{"side":"sell","idx":23,"qty":1,"after":8,"price":232.62,"cash":232.62,"poolAfter":2903.09,"denom":9},{"side":"sell","idx":24,"qty":1,"after":7,"price":261.7,"cash":261.7,"poolAfter":3164.79,"denom":8},{"side":"sell","idx":25,"qty":1,"after":6,"price":299.08,"cash":299.08,"poolAfter":3463.87,"denom":7},{"side":"sell","idx":26,"qty":1,"after":5,"price":348.93,"cash":348.93,"poolAfter":3812.8,"denom":6},{"side":"sell","idx":27,"qty":1,"after":4,"price":418.72,"cash":418.72,"poolAfter":4231.52,"denom":5},{"side":"sell","idx":28,"qty":1,"after":3,"price":523.39,"cash":523.39,"poolAfter":4754.91,"denom":4},{"side":"sell","idx":29,"qty":1,"after":2,"price":697.86,"cash":697.86,"poolAfter":5452.77,"denom":3}],"sell_note":"","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"H":32.0,"pool":96.4},"reserveCount":32,"budget":96.4,"budgetTotal":96.4,"trades":[{"id":"s1","date":"2026-11-18","at":"2026-11-18T22:10:00+09:00","side":"buy","qty":5,"price":48.0,"fee":0.11,"note":""},{"id":"s2","date":"2026-11-27","at":"2026-11-27T22:05:00+09:00","side":"buy","qty":7,"price":44.0,"fee":0.14,"note":""}],"base":{"kind":"manual","day":"2026-11-10","V":1720.0,"pool":120.0,"H":20.0,"A":55.0,"fb":0.0}},{"id":"vr7","name":"7기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"pool":51.8,"H":15.0,"A":61.67,"invest":925.05,"cyc":1,"cycStart":"2026-11-30","cycEnd":"2026-12-11","daysLeft":4,"H_units":15,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":16,"price":46.05,"cash":46.05,"poolAfter":5.75,"denom":15}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":14,"price":62.3,"cash":62.3,"poolAfter":114.1,"denom":15},{"side":"sell","idx":1,"qty":1,"after":13,"price":66.75,"cash":66.75,"poolAfter":180.85,"denom":14},{"side":"sell","idx":2,"qty":1,"after":12,"price":71.88,"cash":71.88,"poolAfter":252.73,"denom":13},{"side":"sell","idx":3,"qty":1,"after":11,"price":77.87,"cash":77.87,"poolAfter":330.6,"denom":12},{"side":"sell","idx":4,"qty":1,"after":10,"price":84.95,"cash":84.95,"poolAfter":415.55,"denom":11},{"side":"sell","idx":5,"qty":1,"after":9,"price":93.45,"cash":93.45,"poolAfter":509.0,"denom":10},{"side":"sell","idx":6,"qty":1,"after":8,"price":103.83,"cash":103.83,"poolAfter":612.83,"denom":9},{"side":"sell","idx":7,"qty":1,"after":7,"price":116.81,"cash":116.81,"poolAfter":729.64,"denom":8},{"side":"sell","idx":8,"qty":1,"after":6,"price":133.5,"cash":133.5,"poolAfter":863.14,"denom":7},{"side":"sell","idx":9,"qty":1,"after":5,"price":155.75,"cash":155.75,"poolAfter":1018.89,"denom":6},{"side":"sell","idx":10,"qty":1,"after":4,"price":186.9,"cash":186.9,"poolAfter":1205.79,"denom":5},{"side":"sell","idx":11,"qty":1,"after":3,"price":233.62,"cash":233.62,"poolAfter":1439.41,"denom":4},{"side":"sell","idx":12,"qty":1,"after":2,"price":311.5,"cash":311.5,"poolAfter":1750.91,"denom":3},{"side":"sell","idx":13,"qty":1,"after":1,"price":467.24,"cash":467.24,"poolAfter":2218.15,"denom":2},{"side":"sell","idx":14,"qty":1,"after":0,"price":934.49,"cash":934.49,"poolAfter":3152.64,"denom":1}],"sell_note":"","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"H":15.0,"pool":51.8},"reserveCount":16,"budget":51.8,"budgetTotal":51.8,"trades":[{"id":"s3","date":"2026-12-01","at":"2026-12-01T22:02:00+09:00","side":"buy","qty":5,"price":57.0,"fee":0.13,"note":""}],"base":{"kind":"manual","day":"2026-11-20","V":790.0,"pool":60.0,"H":10.0,"A":64.0,"fb":0.0}}]},"report":{"cycles":[{"id":"cyc_sample_3","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-11-02","end":"2026-11-21","days":19,"buy_amount":15120.0,"sell_amount":17640.0,"profit":2520.0,"return_pct":16.67,"seed_amount":50000.0,"seed_pct":5.04,"currency":"USD","source":"sample"},{"id":"cyc_sample_2","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-09-28","end":"2026-10-24","days":26,"buy_amount":18940.0,"sell_amount":21030.5,"profit":2090.5,"return_pct":11.04,"seed_amount":50000.0,"seed_pct":4.18,"currency":"USD","source":"sample"},{"id":"cyc_sample_1","symbol":"TQQQ","tag":"tqqq20","version":"4.0","split":20,"start":"2026-08-10","end":"2026-09-04","days":25,"buy_amount":9240.0,"sell_amount":9730.0,"profit":490.0,"return_pct":5.3,"seed_amount":10000.0,"seed_pct":4.9,"currency":"USD","source":"sample"}],"tags":["soxl30","tqqq20"],"all":{"currency":"USD","usdkrw":1470.0,"profit":5100.5,"profit_krw":7497735,"return_pct":11.78,"buy_amount":43300.0,"buy_amount_krw":63651000,"sell_amount":48400.5,"sell_amount_krw":71148735,"cycles":3,"best_symbol":"SOXL","best_profit":4610.5,"years":["2026"]},"all_ranks":{"top_profit":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"top_return":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"shortest":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"}},"all_buckets":[{"label":"<20일","min":0,"max":19,"count":1},{"label":"20-40일","min":20,"max":40,"count":2},{"label":"40-60일","min":41,"max":60,"count":0},{"label":"60-90일","min":61,"max":90,"count":0},{"label":"90일+","min":91,"max":1000000,"count":0}]}};
+const SAMPLE = {"generated_at":"2026-12-07T16:00:00+09:00","usdkrw":1470.0,"v4":{"portfolio":{"id":"soxl30","symbol":"SOXL","exchange":"AMEX","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"book":{"H":232,"A":39.249451,"R":24800.0,"T":9.0,"rev":false,"recent":[37.76,38.12,38.33,38.66,39.18],"P":39.18,"rounds":2,"cap":50000.0,"cap_total":50000.0}},"dash":{"mode":"general","star_pct":8.000000000000002,"star_price":42.68548800000001,"limit_price":47.42832,"per":1666.67,"quarter":70,"three_q":210,"progress":30.0,"used":25200.0,"invest":9105.87,"used_pct":50.4,"progress_pct":30.0},"plan":{"kind":"general","orders":[{"role":"limit_sell","role_ko":"지정가 매도(3/4)","side":"sell","type":"limit","qty":210,"price":47.43,"ord_dvsn":"00","ord_dvsn_name":"지정가","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":9955.92},{"role":"quarter_sell","role_ko":"별지점 매도(1/4)","side":"sell","type":"loc","qty":70,"price":42.69,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":2986.99},{"role":"star_buy","role_ko":"별지점 매수","side":"buy","type":"loc","qty":13,"price":42.68,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":555.08},{"role":"avg_buy","role_ko":"평단 매수","side":"buy","type":"loc","qty":16,"price":39.52,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":632.6},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":39.37,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":39.39},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":38.1,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":38.12},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":36.9,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":36.92},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":35.79,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":35.81},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":34.73,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":34.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":33.74,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":33.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":32.8,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":32.81}],"close_ref":37.8,"ctx":{"t0":9.0,"buys_from":2,"half":false}},"cash_required":1439.23,"last_order":"2026-12-04","last_settle":"2026-12-05","auto_order_enabled":false,"auto_order_changed_at":"2026-12-07T09:10:00+09:00","auto_order_changed_by":"infinivr-pwa","trading_day":true,"current_round":{"start":null,"buy_amount":0.0,"sell_amount":0.0},"settle_history":[{"date":"2026-11-24","kind":"general","close":43.1,"round_closed":null,"before":{"H":200.0,"A":39.09},"after":{"H":120.0,"A":39.09},"trades":[{"side":"sell","qty":80,"price":43.1,"fee":1.52,"role":"limit_sell","h_before":200.0,"h_after":120.0,"avg_before":39.09,"avg_after":39.09}],"pf":"soxl30"},{"date":"2026-12-05","kind":"general","close":40.2,"round_closed":null,"before":{"H":120.0,"A":39.09},"after":{"H":280.0,"A":39.5236},"trades":[{"side":"buy","qty":80,"price":39.5,"fee":1.39,"role":"star_buy","h_before":120.0,"h_after":200.0,"avg_before":39.09,"avg_after":39.254},{"side":"buy","qty":80,"price":40.2,"fee":1.41,"role":"avg_buy","h_before":200.0,"h_after":280.0,"avg_before":39.254,"avg_after":39.5236}],"pf":"soxl30"}],"trade_log":{"symbol":"SOXL","currency":"USD","source":"샘플(합성 데이터)","prices":"샘플(합성 데이터)","count":15,"range":["2026-10-01","2026-11-11"],"note":"미리보기용 합성 체결·종가입니다. 실제 장부가 아닙니다.","book_end":{"H":232,"A":39.25},"trades":[{"d":"2026-10-01","s":"2026-10-01","side":"buy","qty":14,"price":38.27,"avg_before":0.0,"avg_after":38.27,"h_before":0,"h_after":14},{"d":"2026-10-05","s":"2026-10-05","side":"buy","qty":18,"price":39.84,"avg_before":38.27,"avg_after":39.15,"h_before":14,"h_after":32},{"d":"2026-10-07","s":"2026-10-07","side":"buy","qty":20,"price":39.65,"avg_before":39.15,"avg_after":39.34,"h_before":32,"h_after":52},{"d":"2026-10-09","s":"2026-10-09","side":"buy","qty":22,"price":39.03,"avg_before":39.34,"avg_after":39.25,"h_before":52,"h_after":74},{"d":"2026-10-13","s":"2026-10-13","side":"buy","qty":24,"price":39.54,"avg_before":39.25,"avg_after":39.32,"h_before":74,"h_after":98},{"d":"2026-10-15","s":"2026-10-15","side":"buy","qty":26,"price":39.11,"avg_before":39.32,"avg_after":39.28,"h_before":98,"h_after":124},{"d":"2026-10-19","s":"2026-10-19","side":"buy","qty":28,"price":38.05,"avg_before":39.28,"avg_after":39.05,"h_before":124,"h_after":152},{"d":"2026-10-21","s":"2026-10-21","side":"buy","qty":30,"price":39.62,"avg_before":39.05,"avg_after":39.14,"h_before":152,"h_after":182},{"d":"2026-10-26","s":"2026-10-26","side":"buy","qty":32,"price":40.8,"avg_before":39.14,"avg_after":39.39,"h_before":182,"h_after":214},{"d":"2026-10-28","s":"2026-10-28","side":"sell","qty":30,"price":40.74,"avg_before":39.39,"avg_after":39.39,"h_before":214,"h_after":184},{"d":"2026-10-29","s":"2026-10-29","side":"buy","qty":34,"price":40.7,"avg_before":39.39,"avg_after":39.6,"h_before":184,"h_after":218},{"d":"2026-11-02","s":"2026-11-02","side":"sell","qty":30,"price":39.76,"avg_before":39.6,"avg_after":39.6,"h_before":218,"h_after":188},{"d":"2026-11-03","s":"2026-11-03","side":"buy","qty":36,"price":39.01,"avg_before":39.6,"avg_after":39.5,"h_before":188,"h_after":224},{"d":"2026-11-05","s":"2026-11-05","side":"buy","qty":38,"price":37.76,"avg_before":39.5,"avg_after":39.25,"h_before":224,"h_after":262},{"d":"2026-11-09","s":"2026-11-09","side":"sell","qty":30,"price":38.33,"avg_before":39.25,"avg_after":39.25,"h_before":262,"h_after":232}],"series":[{"d":"2026-10-01","c":38.27,"a":38.27,"h":14},{"d":"2026-10-02","c":38.71,"a":38.27,"h":14},{"d":"2026-10-05","c":39.84,"a":39.15,"h":32},{"d":"2026-10-06","c":39.68,"a":39.15,"h":32},{"d":"2026-10-07","c":39.65,"a":39.34,"h":52},{"d":"2026-10-08","c":39.8,"a":39.34,"h":52},{"d":"2026-10-09","c":39.03,"a":39.25,"h":74},{"d":"2026-10-12","c":39.17,"a":39.25,"h":74},{"d":"2026-10-13","c":39.54,"a":39.32,"h":98},{"d":"2026-10-14","c":40.17,"a":39.32,"h":98},{"d":"2026-10-15","c":39.11,"a":39.28,"h":124},{"d":"2026-10-16","c":38.77,"a":39.28,"h":124},{"d":"2026-10-19","c":38.05,"a":39.05,"h":152},{"d":"2026-10-20","c":39.09,"a":39.05,"h":152},{"d":"2026-10-21","c":39.62,"a":39.14,"h":182},{"d":"2026-10-22","c":38.58,"a":39.14,"h":182},{"d":"2026-10-23","c":39.87,"a":39.14,"h":182},{"d":"2026-10-26","c":40.8,"a":39.39,"h":214},{"d":"2026-10-27","c":40.81,"a":39.39,"h":214},{"d":"2026-10-28","c":40.74,"a":39.39,"h":184},{"d":"2026-10-29","c":40.7,"a":39.6,"h":218},{"d":"2026-10-30","c":41.13,"a":39.6,"h":218},{"d":"2026-11-02","c":39.76,"a":39.6,"h":188},{"d":"2026-11-03","c":39.01,"a":39.5,"h":224},{"d":"2026-11-04","c":38.56,"a":39.5,"h":224},{"d":"2026-11-05","c":37.76,"a":39.25,"h":262},{"d":"2026-11-06","c":38.12,"a":39.25,"h":262},{"d":"2026-11-09","c":38.33,"a":39.25,"h":232},{"d":"2026-11-10","c":38.66,"a":39.25,"h":232},{"d":"2026-11-11","c":39.18,"a":39.25,"h":232}],"pid":"soxl30"},"portfolios":[{"id":"soxl30","name":"SOXL","symbol":"SOXL","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"H":232,"A":39.25,"R":24800.0,"T":9.0,"rev":false,"P":39.18,"created_at":"2026-10-01T22:00:00+09:00","active":true},{"id":"tqqq20","name":"TQQQ 20분할","symbol":"TQQQ","tag":"#tqqq20","version":"4.0","S":20,"tau":0.15,"fee":0.00044,"capital":20000.0,"H":12.0,"A":61.2,"R":11600.0,"T":3.0,"rev":false,"P":58.4,"created_at":"2026-11-10T22:00:00+09:00","active":false}]},"vr":{"config":{"fee":0.00044,"unit":1,"trde":"00","addPool":true,"note":"샘플"},"profiles":[{"id":"vr6","name":"6기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"pool":96.4,"H":32.0,"A":51.5,"invest":1648.0,"cyc":1,"cycStart":"2026-12-14","cycEnd":"2026-12-25","daysLeft":18,"H_units":32,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":33,"price":48.36,"cash":48.36,"poolAfter":48.04,"denom":32},{"side":"buy","idx":1,"qty":1,"after":34,"price":46.89,"cash":46.89,"poolAfter":1.15,"denom":33}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":31,"price":65.42,"cash":65.42,"poolAfter":161.82,"denom":32},{"side":"sell","idx":1,"qty":1,"after":30,"price":67.53,"cash":67.53,"poolAfter":229.35,"denom":31},{"side":"sell","idx":2,"qty":1,"after":29,"price":69.79,"cash":69.79,"poolAfter":299.14,"denom":30},{"side":"sell","idx":3,"qty":1,"after":28,"price":72.19,"cash":72.19,"poolAfter":371.33,"denom":29},{"side":"sell","idx":4,"qty":1,"after":27,"price":74.77,"cash":74.77,"poolAfter":446.1,"denom":28},{"side":"sell","idx":5,"qty":1,"after":26,"price":77.54,"cash":77.54,"poolAfter":523.64,"denom":27},{"side":"sell","idx":6,"qty":1,"after":25,"price":80.52,"cash":80.52,"poolAfter":604.16,"denom":26},{"side":"sell","idx":7,"qty":1,"after":24,"price":83.74,"cash":83.74,"poolAfter":687.9,"denom":25},{"side":"sell","idx":8,"qty":1,"after":23,"price":87.23,"cash":87.23,"poolAfter":775.13,"denom":24},{"side":"sell","idx":9,"qty":1,"after":22,"price":91.02,"cash":91.02,"poolAfter":866.15,"denom":23},{"side":"sell","idx":10,"qty":1,"after":21,"price":95.16,"cash":95.16,"poolAfter":961.31,"denom":22},{"side":"sell","idx":11,"qty":1,"after":20,"price":99.69,"cash":99.69,"poolAfter":1061.0,"denom":21},{"side":"sell","idx":12,"qty":1,"after":19,"price":104.68,"cash":104.68,"poolAfter":1165.68,"denom":20},{"side":"sell","idx":13,"qty":1,"after":18,"price":110.19,"cash":110.19,"poolAfter":1275.87,"denom":19},{"side":"sell","idx":14,"qty":1,"after":17,"price":116.31,"cash":116.31,"poolAfter":1392.18,"denom":18},{"side":"sell","idx":15,"qty":1,"after":16,"price":123.15,"cash":123.15,"poolAfter":1515.33,"denom":17},{"side":"sell","idx":16,"qty":1,"after":15,"price":130.85,"cash":130.85,"poolAfter":1646.18,"denom":16},{"side":"sell","idx":17,"qty":1,"after":14,"price":139.57,"cash":139.57,"poolAfter":1785.75,"denom":15},{"side":"sell","idx":18,"qty":1,"after":13,"price":149.54,"cash":149.54,"poolAfter":1935.29,"denom":14},{"side":"sell","idx":19,"qty":1,"after":12,"price":161.04,"cash":161.04,"poolAfter":2096.33,"denom":13},{"side":"sell","idx":20,"qty":1,"after":11,"price":174.46,"cash":174.46,"poolAfter":2270.79,"denom":12},{"side":"sell","idx":21,"qty":1,"after":10,"price":190.32,"cash":190.32,"poolAfter":2461.11,"denom":11},{"side":"sell","idx":22,"qty":1,"after":9,"price":209.36,"cash":209.36,"poolAfter":2670.47,"denom":10},{"side":"sell","idx":23,"qty":1,"after":8,"price":232.62,"cash":232.62,"poolAfter":2903.09,"denom":9},{"side":"sell","idx":24,"qty":1,"after":7,"price":261.7,"cash":261.7,"poolAfter":3164.79,"denom":8},{"side":"sell","idx":25,"qty":1,"after":6,"price":299.08,"cash":299.08,"poolAfter":3463.87,"denom":7},{"side":"sell","idx":26,"qty":1,"after":5,"price":348.93,"cash":348.93,"poolAfter":3812.8,"denom":6},{"side":"sell","idx":27,"qty":1,"after":4,"price":418.72,"cash":418.72,"poolAfter":4231.52,"denom":5},{"side":"sell","idx":28,"qty":1,"after":3,"price":523.39,"cash":523.39,"poolAfter":4754.91,"denom":4},{"side":"sell","idx":29,"qty":1,"after":2,"price":697.86,"cash":697.86,"poolAfter":5452.77,"denom":3}],"sell_note":"","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"H":32.0,"pool":96.4},"reserveCount":32,"budget":96.4,"budgetTotal":96.4,"trades":[{"id":"s1","date":"2026-11-18","at":"2026-11-18T22:10:00+09:00","side":"buy","qty":5,"price":48.0,"fee":0.11,"note":""},{"id":"s2","date":"2026-11-27","at":"2026-11-27T22:05:00+09:00","side":"buy","qty":7,"price":44.0,"fee":0.14,"note":""}],"base":{"kind":"manual","day":"2026-11-10","V":1720.0,"pool":120.0,"H":20.0,"A":55.0,"fb":0.0}},{"id":"vr7","name":"7기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"pool":51.8,"H":15.0,"A":61.67,"invest":925.05,"cyc":1,"cycStart":"2026-11-30","cycEnd":"2026-12-11","daysLeft":4,"H_units":15,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":16,"price":46.05,"cash":46.05,"poolAfter":5.75,"denom":15}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":14,"price":62.3,"cash":62.3,"poolAfter":114.1,"denom":15},{"side":"sell","idx":1,"qty":1,"after":13,"price":66.75,"cash":66.75,"poolAfter":180.85,"denom":14},{"side":"sell","idx":2,"qty":1,"after":12,"price":71.88,"cash":71.88,"poolAfter":252.73,"denom":13},{"side":"sell","idx":3,"qty":1,"after":11,"price":77.87,"cash":77.87,"poolAfter":330.6,"denom":12},{"side":"sell","idx":4,"qty":1,"after":10,"price":84.95,"cash":84.95,"poolAfter":415.55,"denom":11},{"side":"sell","idx":5,"qty":1,"after":9,"price":93.45,"cash":93.45,"poolAfter":509.0,"denom":10},{"side":"sell","idx":6,"qty":1,"after":8,"price":103.83,"cash":103.83,"poolAfter":612.83,"denom":9},{"side":"sell","idx":7,"qty":1,"after":7,"price":116.81,"cash":116.81,"poolAfter":729.64,"denom":8},{"side":"sell","idx":8,"qty":1,"after":6,"price":133.5,"cash":133.5,"poolAfter":863.14,"denom":7},{"side":"sell","idx":9,"qty":1,"after":5,"price":155.75,"cash":155.75,"poolAfter":1018.89,"denom":6},{"side":"sell","idx":10,"qty":1,"after":4,"price":186.9,"cash":186.9,"poolAfter":1205.79,"denom":5},{"side":"sell","idx":11,"qty":1,"after":3,"price":233.62,"cash":233.62,"poolAfter":1439.41,"denom":4},{"side":"sell","idx":12,"qty":1,"after":2,"price":311.5,"cash":311.5,"poolAfter":1750.91,"denom":3},{"side":"sell","idx":13,"qty":1,"after":1,"price":467.24,"cash":467.24,"poolAfter":2218.15,"denom":2},{"side":"sell","idx":14,"qty":1,"after":0,"price":934.49,"cash":934.49,"poolAfter":3152.64,"denom":1}],"sell_note":"","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"H":15.0,"pool":51.8},"reserveCount":16,"budget":51.8,"budgetTotal":51.8,"trades":[{"id":"s3","date":"2026-12-01","at":"2026-12-01T22:02:00+09:00","side":"buy","qty":5,"price":57.0,"fee":0.13,"note":""}],"base":{"kind":"manual","day":"2026-11-20","V":790.0,"pool":60.0,"H":10.0,"A":64.0,"fb":0.0}}]},"report":{"cycles":[{"id":"cyc_sample_3","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-11-02","end":"2026-11-21","days":19,"buy_amount":15120.0,"sell_amount":17640.0,"profit":2520.0,"return_pct":16.67,"seed_amount":50000.0,"seed_pct":5.04,"currency":"USD","source":"sample"},{"id":"cyc_sample_2","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-09-28","end":"2026-10-24","days":26,"buy_amount":18940.0,"sell_amount":21030.5,"profit":2090.5,"return_pct":11.04,"seed_amount":50000.0,"seed_pct":4.18,"currency":"USD","source":"sample"},{"id":"cyc_sample_1","symbol":"TQQQ","tag":"tqqq20","version":"4.0","split":20,"start":"2026-08-10","end":"2026-09-04","days":25,"buy_amount":9240.0,"sell_amount":9730.0,"profit":490.0,"return_pct":5.3,"seed_amount":10000.0,"seed_pct":4.9,"currency":"USD","source":"sample"}],"tags":["soxl30","tqqq20"],"all":{"currency":"USD","usdkrw":1470.0,"profit":5100.5,"profit_krw":7497735,"return_pct":11.78,"buy_amount":43300.0,"buy_amount_krw":63651000,"sell_amount":48400.5,"sell_amount_krw":71148735,"cycles":3,"best_symbol":"SOXL","best_profit":4610.5,"years":["2026"]},"all_ranks":{"top_profit":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"top_return":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"shortest":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"}},"all_buckets":[{"label":"<20일","min":0,"max":19,"count":1},{"label":"20-40일","min":20,"max":40,"count":2},{"label":"40-60일","min":41,"max":60,"count":0},{"label":"60-90일","min":61,"max":90,"count":0},{"label":"90일+","min":91,"max":1000000,"count":0}]}};
 /* 미리보기: 장부별 자동 주문 스위치가 다른 모습을 보여 준다 */
 if(SAMPLE.v4 && Array.isArray(SAMPLE.v4.portfolios)){
   SAMPLE.v4.portfolios.forEach((p,i)=>{ if(typeof p.auto_order_enabled !== 'boolean') p.auto_order_enabled = (i === 1); });
@@ -2224,7 +2420,7 @@ async function pfDoSwitch(id){
   if(MODE !== 'live' || !TOKEN){ openGate(null); return; }
   toast('바꾸는 중…');
   try{
-    const st = await pfSave(JSON.parse(JSON.stringify(full)), 'v4: 포트폴리오 전환 → ' + id + ' (FireGate PWA)');
+    const st = await pfSave(JSON.parse(JSON.stringify(full)), 'v4: 포트폴리오 전환 → ' + id + ' (InfiniVR PWA)');
     STATE = st;
     mergeState(); saveCache(); renderAll();
     toast((full.name || id) + ' 로 바꿨어요. 다음 정산·주문부터 이 장부로 돌아갑니다.');
@@ -2284,7 +2480,7 @@ async function pfSave(newPf, message){
     cat.forEach(p=>{ if(p && p.id && typeof p.auto_order_enabled !== 'boolean') p.auto_order_enabled = false; });
     st.auto_order_enabled = cat.some(p=>p && p.auto_order_enabled);
     st.updated_at = kstIso();
-    st.updated_by = 'firegate-pwa';
+    st.updated_by = 'infinivr-pwa';
     return st;
   };
   let sha = meta.sha, st = apply(await readText(meta));
@@ -2355,7 +2551,7 @@ function applyPfDelete(st, pid){
   if(st.portfolio) st.portfolio.auto_order_enabled = !!st.portfolio.auto_order_enabled;
   st.auto_order_enabled = rest.some(p=>p.auto_order_enabled);   // 옛 화면 호환 합계
   st.updated_at = kstIso();
-  st.updated_by = 'firegate-pwa';
+  st.updated_by = 'infinivr-pwa';
   return st;
 }
 
@@ -2416,7 +2612,7 @@ async function pfDeleteSave(pid){
   const put = (st, sha)=> fetch(API + 'v4/state.json', {
     method:'PUT',
     headers: Object.assign(ghHeaders(), {'Content-Type':'application/json'}),
-    body: JSON.stringify({message:'v4: 장부 삭제 — ' + pid + ' (FireGate PWA)', branch:BRANCH, sha:sha,
+    body: JSON.stringify({message:'v4: 장부 삭제 — ' + pid + ' (InfiniVR PWA)', branch:BRANCH, sha:sha,
                           content:b64enc(JSON.stringify(st, null, 2) + '\n')})
   });
   let meta = await read();
@@ -2485,6 +2681,235 @@ function pfDeleteLocal(pid, label){
   }
   renderPfChips(); renderSettings(); renderMeta();
   toast('미리보기 — ' + label + ' 장부를 지웠어요(저장 안 됨).');
+}
+
+/* ═══════════ 오늘의 주문 — VR 주문표와 같은 매수표 · 매도표 ═══════════
+   줄마다 [체결 완료] · [주문 완료] · [미주문] 상태를 붙이고, 이미 주문·체결된 줄은
+   체크·주문에서 잠근다. 상태는 ① 이 브라우저에 남긴 수동 주문 기록(localStorage)
+   ② v4/state.json의 그날 계획·주문·정산 기록 두 곳에서 읽는다. */
+var V4_TAB = 'buy';                        /* 매수표(buy) / 매도표(sell) */
+var V4_SELD = {buy:{}, sell:{}};           /* 사용자가 체크를 끈 줄 — 기본은 전부 선택 */
+var V4_ORD_LEFT = -1;                      /* 아직 주문 안 된 줄 수 (-1 = 주문표 없음) */
+var V4_ORD_DONE = 0;                       /* 이미 주문·체결된 줄 수 */
+var V4_SEQGAP = '';
+const LS_V4ORD = 'infinivr:v4orders';      /* { 서명: {at, keys:{줄키:true}} } */
+
+/* 한 줄을 알아보는 열쇠 — side|role|가격|수량 */
+function v4ordKey(o){
+  const p = (o && o.price != null) ? Number(o.price).toFixed(2) : 'moc';
+  return [String((o&&o.side)||''), String((o&&o.role)||''), p, Number((o&&o.qty)||0)].join('|');
+}
+function v4ordRows(v){
+  const plan = (v && v.plan) || null;
+  const orders = (plan && Array.isArray(plan.orders)) ? plan.orders : [];
+  return orders.map(function(o){ return {o:o, key:v4ordKey(o)}; });
+}
+function v4ordSig(v){
+  return String(((v&&v.portfolio)||{}).id || '') + '#' + v4ordRows(v).map(function(r){return r.key;}).join(';');
+}
+function v4ordStore(){
+  try{ return JSON.parse(localStorage.getItem(LS_V4ORD) || '{}') || {}; }catch(e){ return {}; }
+}
+function v4ordSaveStore(st){
+  try{ localStorage.setItem(LS_V4ORD, JSON.stringify(st)); }catch(e){}
+}
+function v4ordLocal(sig){
+  const st = v4ordStore();
+  const e = st[sig];
+  return (e && e.keys) ? e.keys : null;
+}
+/* state.json의 마지막 계획일 — 화면 주문표가 그 계획과 같을 때만 상태를 옮긴다 */
+function v4ordPlanDate(pid){
+  const S = STATE || {};
+  const byPf = (S.plans_by_pf || {})[pid] || {};
+  const keys = Object.keys(byPf).sort();
+  if(keys.length) return keys[keys.length-1];
+  const top = Object.keys(S.plans || {}).sort();
+  return top.length ? top[top.length-1] : '';
+}
+function v4ordSamePlan(saved, rows){
+  if(!saved || !Array.isArray(saved.orders) || saved.orders.length !== rows.length) return false;
+  const a = saved.orders.map(v4ordKey).sort().join(';');
+  const b = rows.map(function(r){return r.key;}).sort().join(';');
+  return a === b;
+}
+/* v4/state.json의 그날 기록 → 화면 주문표 줄 상태 */
+function v4ordStateMarks(v, rows){
+  const out = {date:'', ordered:{}, filled:{}};
+  if(!rows.length) return out;
+  const S = STATE || {};
+  const pid = ((v && v.portfolio) || {}).id || '';
+  const date = v4ordPlanDate(pid);
+  if(!date) return out;
+  const byPf = (S.plans_by_pf || {})[pid] || {};
+  const saved = ((byPf[date] || {}).plan) || (((S.plans || {})[date] || {}).plan) || null;
+  if(!v4ordSamePlan(saved, rows)) return out;        /* 지난 계획이면 지금 표에 표시하지 않는다 */
+  out.date = date;
+  const nd = String(date).replace(/-/g,'');
+  ((S.orders || {}).history || []).forEach(function(h){
+    if(String(h.pf||'') !== pid || h.status !== 'placed') return;
+    if(String(h.date||'').replace(/-/g,'') !== nd) return;
+    (h.orders || []).forEach(function(o){ out.ordered[v4ordKey(o)] = true; });
+  });
+  ((S.settle || {}).history || []).forEach(function(st){
+    if(String(st.pf||'') !== pid) return;
+    if(String(st.date||'').replace(/-/g,'') !== nd) return;
+    (st.trades || []).forEach(function(t){
+      rows.forEach(function(r){
+        const o = r.o;
+        if(String(o.side||'') !== String(t.side||'')) return;
+        if(String(o.role||'') !== String(t.role||'')) return;
+        if(o.role === 'ladder_buy' && t.price != null && o.price != null &&
+           Math.abs(Number(t.price) - Number(o.price)) > Math.max(0.02, Number(o.price)*0.015)) return;
+        out.filled[r.key] = true;
+      });
+    });
+  });
+  return out;
+}
+function v4ordStatusMap(v, rows){
+  const local = v4ordLocal(v4ordSig(v)) || {};
+  const marks = v4ordStateMarks(v, rows);
+  const map = {};
+  rows.forEach(function(r){
+    if(marks.filled[r.key]) map[r.key] = 'filled';
+    else if(marks.ordered[r.key] || local[r.key]) map[r.key] = 'ordered';
+    else map[r.key] = '';
+  });
+  return {map:map, marks:marks};
+}
+/* 수동 주문을 보낸 뒤 — 워크플로는 오늘 주문표 전체를 내므로 전 줄을 주문 완료로 남긴다 */
+function v4ordMarkPlaced(v){
+  const rows = v4ordRows(v);
+  if(!rows.length) return;
+  const sig = v4ordSig(v);
+  const st = v4ordStore();
+  const keys = {};
+  rows.forEach(function(r){ keys[r.key] = true; });
+  st[sig] = {at:new Date().toISOString(), keys:keys};
+  v4ordSaveStore(st);
+  renderV4Sheet(v);
+}
+function v4ordUnlock(){
+  const v = (DATA && DATA.v4) || {};
+  const sig = v4ordSig(v);
+  const st = v4ordStore();
+  if(!st[sig]){ toast('이 주문표에 지울 표시가 없습니다.'); return; }
+  delete st[sig];
+  v4ordSaveStore(st);
+  renderV4Sheet(v);
+  toast('주문 표시 잠금을 풀었습니다.');
+}
+function v4ordSelectAll(on){
+  const v = (DATA && DATA.v4) || {};
+  const all = v4ordRows(v);
+  const st = v4ordStatusMap(v, all);
+  all.filter(function(r){ return r.o.side === V4_TAB; }).forEach(function(r){
+    if(st.map[r.key]) V4_SELD[V4_TAB][r.key] = true;
+    else V4_SELD[V4_TAB][r.key] = !on;
+  });
+  renderV4Sheet(v);
+}
+function v4ordToggle(key){
+  if(!key) return;
+  const v = (DATA && DATA.v4) || {};
+  const rows = v4ordRows(v);
+  const hit = rows.filter(function(r){ return r.key === key; })[0];
+  if(!hit) return;
+  if(v4ordStatusMap(v, rows).map[key]) return;      /* 잠긴 줄은 그대로 둔다 */
+  V4_SELD[V4_TAB][key] = !V4_SELD[V4_TAB][key];
+  renderV4Sheet(v);
+}
+
+function renderV4Sheet(v){
+  const box = $('v4plan'), foot = $('v4OrdFoot'), ban = $('v4OrdBanner'), cnt = $('v4OrdCnt');
+  if(!box) return;
+  const plan = (v && v.plan) || null;
+  const all = v4ordRows(v);
+  const sm = v4ordStatusMap(v, all);
+  const map = sm.map;
+  const view = all.filter(function(r){ return r.o.side === V4_TAB; });
+  V4_ORD_LEFT = plan ? all.filter(function(r){ return !map[r.key]; }).length : -1;
+  V4_ORD_DONE = plan ? all.length - Math.max(0, V4_ORD_LEFT) : 0;
+  if(cnt) cnt.textContent = (plan && all.length) ? ('남은 ' + Math.max(0,V4_ORD_LEFT) + ' / ' + all.length + '건') : '';
+  if(ban) ban.className = 'ord-banner';
+
+  if(!plan){
+    box.innerHTML = v.planPending
+      ? '<div class="empty">이 포트폴리오의 주문표는 <b>다음 정산·주문 실행</b>에서 만들어집니다.<br>실행이 끝나면 여기에 오늘 주문이 나와요.</div>'
+      : '<div class="empty">주문표를 아직 계산할 수 없어요.<br>저장소의 <b>web/index.html</b> 스냅샷을 읽지 못했습니다. ⟳로 다시 시도해 주세요.</div>';
+    if(foot) foot.innerHTML = '';
+    if(ban) ban.innerHTML = '';
+    return;
+  }
+  if(!all.length){
+    box.innerHTML = '<div class="empty">오늘 낼 주문이 없습니다.</div>';
+    if(foot) foot.innerHTML = '';
+    if(ban) ban.innerHTML = '';
+    return;
+  }
+
+  /* ── 완료 안내 배너 ── */
+  const filledN = all.filter(function(r){ return map[r.key]==='filled'; }).length;
+  const orderedN = all.filter(function(r){ return map[r.key]==='ordered'; }).length;
+  const leftN = Math.max(0, V4_ORD_LEFT);
+  if(ban){
+    if(!filledN && !orderedN){ ban.innerHTML = ''; }
+    else if(!leftN){
+      ban.className = 'ord-banner done';
+      ban.innerHTML = '<div><b>오늘 주문·체결이 모두 끝나 추가로 낼 주문이 없습니다.</b>'
+        + '<span class="sub">체결 ' + filledN + '건 · 주문 ' + orderedN + '건 · 새 주문표는 다음 정산·실행에서 만들어집니다</span></div>';
+    }else{
+      ban.innerHTML = '<div>체결 <b>' + filledN + '</b>건 · 주문 <b>' + orderedN + '</b>건 완료 · 남은 주문 <b>' + leftN + '</b>건</div>';
+    }
+  }
+
+  /* ── 표 ── */
+  const valid = view.filter(function(r){ return !map[r.key]; }).map(function(r){ return r.key; });
+  const sel = valid.filter(function(k){ return !V4_SELD[V4_TAB][k]; });
+  const allOn = valid.length > 0 && sel.length === valid.length;
+  const mid = sel.length > 0 && !allOn;
+  if(!view.length){
+    box.innerHTML = '<div class="empty">이번 주문표에는 ' + (V4_TAB==='buy'?'매수':'매도') + ' 주문이 없습니다.</div>';
+  }else{
+    const head = '<div class="thead">'
+      + '<label class="allbox' + (allOn?' on':'') + (mid?' mid':'') + '" id="v4AllWrap" title="전체 선택/해제">'
+      + '<input type="checkbox" id="v4ChkAll" aria-label="전체 선택"' + (allOn?' checked':'') + '><span class="box"></span></label>'
+      + '<span class="c2">구분 / 주문유형</span><span class="c3">가격</span><span class="c4">수량</span>'
+      + '<span class="c5">예상금액</span><span class="c6">상태</span></div>';
+    const rowsHtml = view.map(function(r){
+      const o = r.o, stt = map[r.key], done = !!stt;
+      const on = !done && !V4_SELD[V4_TAB][r.key];
+      const sideKo = (o.side === 'buy') ? '매수' : '매도';
+      const badge = stt === 'filled' ? '<span class="stt filled">체결 완료</span>'
+        : (stt === 'ordered' ? '<span class="stt ordered">주문 완료</span>'
+        : '<span class="stt left">미주문</span>');
+      const how = String(o.ord_dvsn_name || '').split('(')[0] || (o.type === 'moc' ? 'MOC' : '지정가');
+      return '<div class="v4row ' + (o.side||'') + (on?' sel':'') + (done?(' done ' + stt):'') + '"'
+        + ' data-key="' + esc(r.key) + '"' + (done?' aria-disabled="true" tabindex="-1"':' tabindex="0"') + '>'
+        + '<span class="box"></span>'
+        + '<span class="role"><b>' + esc(o.role_ko || o.role || sideKo) + '</b><i>' + esc(sideKo + ' · ' + how) + '</i></span>'
+        + '<span class="nums"><span class="price">' + (o.price == null ? 'MOC' : usd(o.price)) + '</span>'
+        + '<span class="qty">' + num(o.qty,0) + '주</span>'
+        + '<span class="cash">' + usd(o.cash) + '</span></span>'
+        + badge + '</div>';
+    }).join('');
+    box.innerHTML = head + rowsHtml;
+  }
+
+  /* ── 아래쪽 합계 · 주문 버튼 ── */
+  const selRows = view.filter(function(r){ return sel.indexOf(r.key) >= 0; });
+  const qty = selRows.reduce(function(a,r){ return a + Number(r.o.qty||0); }, 0);
+  const amt = selRows.reduce(function(a,r){ return a + Number(r.o.cash||0); }, 0);
+  let note = '', canOrder = false;
+  if(!leftN){ note = '오늘 주문·체결이 모두 끝났습니다.'; }
+  else if(V4_ORD_DONE){ note = '일부 줄이 이미 주문되어 오늘은 추가 주문을 넣지 않습니다(중복 방지).'; }
+  else { canOrder = true; note = '체크는 확인 표시입니다 — 실행하면 오늘 주문표 전체가 한 번에 나갑니다.'; }
+  if(foot) foot.innerHTML = '<div class="sum"><b>' + sel.length + '건 선택 · ' + num(qty,0) + '주 · ' + usd(amt) + '</b>'
+    + '<span>' + esc(note) + '</span></div>'
+    + '<button class="btn dark" id="v4OrdGo" type="button"' + ((canOrder && sel.length) ? '' : ' disabled') + '>오늘 주문 넣기</button>';
+  const go = $('v4OrdGo');
+  if(go) go.onclick = function(){ openManualOrder(); };
 }
 
 function renderV4(){
@@ -2561,10 +2986,7 @@ function renderV4(){
         <span class="tag buy">매수</span>
         ${buys.length? buys.map(orderLine).join('')
           : '<div class="muted small">오늘 매수 주문 없음</div>'}
-        ${ladders.length?`<div class="small muted" style="margin-top:14px;font-weight:700">⚡ 폭락장 대비 추가 매수 ${ladders.length}건</div>
-          <div class="tbl-scroll"><table class="rows"><thead><tr><th>가격</th><th>수량</th><th>금액</th></tr></thead><tbody>
-          ${ladders.map(o=>`<tr><td>${usd(o.price)}</td><td>${num(o.qty,0)}주</td><td>${usd(o.cash)}</td></tr>`).join('')}
-          </tbody></table></div>`:''}
+        ${ladders.length?`<div class="small muted" style="margin-top:14px;font-weight:700">⚡ 폭락장 대비 추가 매수 ${ladders.length}건 — 오른쪽 <b>매수표</b>에 있습니다</div>`:''}
       </div>
       <div class="sect">
         <span class="tag sell">매도</span>
@@ -2580,21 +3002,7 @@ function renderV4(){
       <p class="hint">${esc(kindKo)} · 기준가 ${usd((plan&&plan.close_ref)||book.P)} · 시드 ${usd(pf.capital,0)} · 목표 ±${(Number(pf.tau||0)*100).toFixed(0)}% · ${num(pf.S,0)}분할</p>
     </div>`;
 
-  let planHtml;
-  if(!plan){
-    planHtml = v.planPending
-      ? '<div class="empty">이 포트폴리오의 주문표는 <b>다음 정산·주문 실행</b>에서 만들어집니다.<br>실행이 끝나면 여기에 오늘 주문이 나와요.</div>'
-      : '<div class="empty">주문표를 아직 계산할 수 없어요.<br>저장소의 <b>web/index.html</b> 스냅샷을 읽지 못했습니다. ⟳로 다시 시도해 주세요.</div>';
-  }else if(!orders.length){
-    planHtml = '<div class="empty">오늘 낼 주문이 없습니다.</div>';
-  }else{
-    planHtml = '<div class="tbl-scroll"><table class="rows"><thead><tr><th>구분</th><th>주문</th><th>가격</th><th>수량</th><th>금액</th></tr></thead><tbody>'
-      + orders.map(o=>`<tr><td>${o.side==='buy'?'<span style="color:var(--red);font-weight:700">매수</span>':'<span style="color:#2f74dd;font-weight:700">매도</span>'}</td>
-        <td>${esc(o.role_ko||o.role)}</td><td>${o.price==null?'MOC':usd(o.price)}</td><td>${num(o.qty,0)}주</td><td>${usd(o.cash)}</td></tr>`).join('')
-      + '</tbody></table></div>'
-      + `<p class="hint">${ladders.length ? '매수 합계 (최대 주문 증거금) ' + usd(v.cash_required) : '매수 합계 ' + usd(v.cash_required)}${ladders.length ? ' — 폭락 대비 사다리 ' + ladders.length + '건 포함' : ''} · 주문구분 LOC=34, 지정가=00, MOC=33</p>`;
-  }
-  $('v4plan').innerHTML = planHtml;
+  renderV4Sheet(v);
 
   $('v4auto').innerHTML = `
     <div class="row"><span class="l">이 장부(${esc(pfLabel)})</span><span>${autoOn?'<b style="color:var(--green)">ON</b> — 정기 실행이 주문함':'<b style="color:#8a5a00">OFF</b> — 정기 실행 중지'}</span></div>
@@ -3212,7 +3620,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'firegate-shell-v10';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v1';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -3285,8 +3693,8 @@ async function bioRegister(){
   }
   const cred = await navigator.credentials.create({publicKey:{
     challenge: randBytes(32),
-    rp: { id: location.hostname, name: 'FireGate' },
-    user: { id: randBytes(16), name: 'firegate@' + location.hostname, displayName: 'FireGate' },
+    rp: { id: location.hostname, name: 'InfiniVR' },
+    user: { id: randBytes(16), name: 'infinivr@' + location.hostname, displayName: 'InfiniVR' },
     pubKeyCredParams: [{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
     timeout: 60000,
     attestation: 'none',
@@ -3506,7 +3914,12 @@ function renderQuick(){
   const live = (MODE === 'live' && !!TOKEN);
   const sample = (MODE === 'sample');
   const mo = $('manualOrderBtn'), rb = $('refreshAccountBtn');
-  if(mo) mo.disabled = !live;
+  if(mo){
+    const blocked = (V4_ORD_LEFT === 0) || (V4_ORD_DONE > 0);
+    mo.disabled = !live || blocked;
+    mo.title = !live ? '' : (V4_ORD_LEFT === 0 ? '오늘 주문·체결이 모두 끝났습니다'
+      : (V4_ORD_DONE > 0 ? '일부 주문이 이미 나가 오늘은 추가 주문을 넣지 않습니다' : ''));
+  }
   if(rb) rb.disabled = !live;
   const note = $('quickNote');
   if(note){
@@ -3578,7 +3991,8 @@ function openManualOrder(){
     closeModal();
     if(bioOn() && !(await bioGuard())) return;
     /* 화면에 보여 준 주문표가 그 장부의 것이므로, 실행도 지금 장부 하나로만 간다(서버가 활성 장부만 주문). */
-    runDispatch(RUNNERS.v4, {mode:'order', live:'true'}, '수동 주문 · ' + (pf.symbol || pf.id || ''));
+    const sent = await runDispatch(RUNNERS.v4, {mode:'order', live:'true'}, '수동 주문 · ' + (pf.symbol || pf.id || ''));
+    if(sent) v4ordMarkPlaced(v);          /* 보낸 줄은 오늘 주문표에서 [주문 완료]로 잠근다 */
   };
 }
 
@@ -3590,11 +4004,11 @@ function dispatchBalance(){
 }
 
 async function runDispatch(R, inputs, label){
-  if(!R) return;
+  if(!R) return false;
   const cur = R.st;
   if(cur && cur.status && cur.status !== 'completed' && cur.timer && !cur.error){
     toast('이미 실행 중인 요청이 있어요. 끝난 뒤에 다시 눌러 주세요.');
-    return;
+    return false;
   }
   R.st = { label, at: Date.now(), id: null, url: null, status: 'dispatching', conclusion: null, polls: 0, misses: 0, timer: null, error: null };
   renderRunLine(R);
@@ -3615,6 +4029,7 @@ async function runDispatch(R, inputs, label){
     saveRun(R); renderRunLine(R);
     toast(label + ' 실행을 요청했어요. 진행 상태를 확인합니다.');
     startPoll(R);
+    return true;
   }catch(err){
     const code = (err && err.message) || 'ERR';
     const msg = {
@@ -3626,6 +4041,7 @@ async function runDispatch(R, inputs, label){
     R.st.error = msg; R.st.status = 'error';
     renderRunLine(R);
     toast(msg);
+    return false;
   }
 }
 
@@ -3683,6 +4099,54 @@ async function pollRun(R){
 }
 
 $('manualOrderBtn').onclick = openManualOrder;
+
+/* ── 오늘의 주문(매수표·매도표) — 탭·전체 선택·줄 클릭·메뉴 ── */
+(function v4ordWire(){
+  const tabs = $('v4OrdTabs');
+  if(tabs){
+    tabs.addEventListener('click', (e)=>{
+      const b = e.target.closest('button[data-side]');
+      if(!b) return;
+      V4_TAB = (b.dataset.side === 'sell') ? 'sell' : 'buy';
+      tabs.querySelectorAll('button[data-side]').forEach(function(x){
+        const on = x.dataset.side === V4_TAB;
+        x.classList.toggle('on', on);
+        x.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      renderV4Sheet((DATA && DATA.v4) || {});
+    });
+  }
+  const plan = $('v4plan');
+  if(plan){
+    plan.addEventListener('click', (e)=>{
+      const allWrap = e.target.closest('#v4AllWrap');
+      if(allWrap){ v4ordSelectAll(!allWrap.classList.contains('on')); return; }
+      const row = e.target.closest('.v4row');
+      if(!row) return;
+      v4ordToggle(row.getAttribute('data-key'));
+    });
+    plan.addEventListener('keydown', (e)=>{
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      const row = e.target.closest && e.target.closest('.v4row');
+      if(!row) return;
+      e.preventDefault();
+      v4ordToggle(row.getAttribute('data-key'));
+    });
+  }
+  const mb = $('v4OrdMenuBtn'), mbox = $('v4OrdMenuBox');
+  if(mb && mbox){
+    mb.onclick = function(e){ e.stopPropagation(); mbox.hidden = !mbox.hidden; };
+    mbox.addEventListener('click', function(e){
+      const b = e.target.closest('button[data-m]');
+      if(!b) return;
+      mbox.hidden = true;
+      if(b.dataset.m === 'unlock') v4ordUnlock();
+    });
+    document.addEventListener('click', function(e){
+      if(!mbox.hidden && !mbox.contains(e.target) && e.target !== mb) mbox.hidden = true;
+    });
+  }
+})();
 $('refreshAccountBtn').onclick = dispatchBalance;
 
 /* ═══════════ 자동 주문 스위치 — 포트폴리오별 ═══════════ */
@@ -3740,7 +4204,7 @@ function applyAutoFlag(st, pid, want){
   st.portfolios = cat;
   st.auto_order_enabled = cat.some(p=>p && p.auto_order_enabled);   // 옛 화면 호환 합계
   st.auto_order_changed_at = kstIso();
-  st.auto_order_changed_by = 'firegate-pwa';
+  st.auto_order_changed_by = 'infinivr-pwa';
   return st;
 }
 
@@ -3748,7 +4212,7 @@ function applyAutoFlag(st, pid, want){
 async function setAutoOrder(pid, want){
   toast('저장 중…');
   const edit = (st)=>applyAutoFlag(st, pid, want);
-  const msg = 'v4: 자동 주문 ' + (want?'ON':'OFF') + ' — ' + pid + ' (FireGate PWA)';
+  const msg = 'v4: 자동 주문 ' + (want?'ON':'OFF') + ' — ' + pid + ' (InfiniVR PWA)';
   const put = (st, sha)=> fetch(API + 'v4/state.json', {
     method:'PUT',
     headers: Object.assign(ghHeaders(), {'Content-Type':'application/json'}),
@@ -4103,7 +4567,7 @@ async function vrSaveProfile(pid, fn, message){
     fn(p);
     f.arr[f.i] = p;
     st.profiles = f.arr;
-    st.updated_at = kstIso(); st.updated_by = 'firegate-pwa';
+    st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
     return st;
   }, message);
   VRSTATE = obj;
@@ -5661,8 +6125,8 @@ $('rulesText').innerHTML = `
 
 
 /* ════════════════════════════════════════════════════════════════════════
-   FireGate VR 탭 — 키움 VR 예약 주문표 미니앱 화면을 그대로 옮긴 부분.
-   위쪽은 미니앱 코드를 이름만 바꿔 들여온 것이고, 이 아래가 FireGate 연결부다.
+   InfiniVR VR 탭 — 키움 VR 예약 주문표 미니앱 화면을 그대로 옮긴 부분.
+   위쪽은 미니앱 코드를 이름만 바꿔 들여온 것이고, 이 아래가 InfiniVR 연결부다.
    · 장부는 vr/state.json(비공개 저장소)이 정본 — 브라우저는 읽어서 계산만 한다.
    · 실주문·잔고조회는 vr-manual.yml(GitHub Actions)을 workflow_dispatch 로 부른다.
    · 활동 일지(vru_LOG)는 미니앱처럼 이 기기(localStorage)에만 남는다.
@@ -5737,9 +6201,9 @@ async function vru_writeCfg(label){
         fee: Number(vru_CFG.fee) || 0, unit: Math.max(1, Math.floor(Number(vru_CFG.unit) || 1)),
         trde: vru_CFG.trde === '30' ? '30' : '00', addPool: !!vru_CFG.addPool
       });
-      st.updated_at = kstIso(); st.updated_by = 'firegate-pwa';
+      st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
       return st;
-    }, label || 'vr: 공통 설정 (FireGate PWA)');
+    }, label || 'vr: 공통 설정 (InfiniVR PWA)');
     VRSTATE = obj; saveCache(); vru_loadCfg();
     return true;
   }catch(err){ vru_writeErr(err); return false; }
@@ -5774,9 +6238,9 @@ async function vru_writeProfiles(list, label){
         if(i >= 0) st.profiles[i] = Object.assign({}, st.profiles[i], raw);
         else st.profiles.push(raw);
       });
-      st.updated_at = kstIso(); st.updated_by = 'firegate-pwa';
+      st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
       return st;
-    }, label || 'vr: 장부 저장 (FireGate PWA)');
+    }, label || 'vr: 장부 저장 (InfiniVR PWA)');
     VRSTATE = obj; saveCache();
   }catch(err){ vru_writeErr(err); }
 }
@@ -5784,7 +6248,7 @@ async function vru_deleteProfileState(id, label){
   try{
     const obj = await ghWriteJson('vr/state.json', (st)=>{
       st.profiles = (Array.isArray(st.profiles) ? st.profiles : []).filter(x => x && x.id !== id);
-      st.updated_at = kstIso(); st.updated_by = 'firegate-pwa';
+      st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
       return st;
     }, label || ('vr: VR 삭제 — ' + id));
     VRSTATE = obj; saveCache();
@@ -5800,7 +6264,7 @@ function vru_queueSave(p){
   vru_saveTimer = setTimeout(()=>{
     const batch = Object.keys(vru_pending).map(k => vru_pending[k]);
     vru_pending = {};
-    vru_writeProfiles(batch, 'vr: 장부 저장 — ' + batch.map(x=>x.id).join(',') + ' (FireGate PWA)');
+    vru_writeProfiles(batch, 'vr: 장부 저장 — ' + batch.map(x=>x.id).join(',') + ' (InfiniVR PWA)');
   }, 700);
 }
 
@@ -5906,7 +6370,7 @@ function vru_confirmAction(o){
   $('vrcfGo').addEventListener('click', async ()=>{
     const fn = vru_CF && vru_CF.onConfirm;
     vru_closeConfirmAction();
-    if(bioOn() && !(await bioGuard())) return;          // FireGate 생체 인증 잠금
+    if(bioOn() && !(await bioGuard())) return;          // InfiniVR 생체 인증 잠금
     if(typeof fn === 'function') fn();
   });
 }
@@ -5985,7 +6449,7 @@ function vru_confirmDelete(){
     warn:'삭제한 VR은 되돌릴 수 없어요. 저장소 기록에는 남습니다.',
     onConfirm: async ()=>{
       const id = target.id;
-      const ok = (MODE === 'live' && TOKEN) ? await vru_deleteProfileState(id, 'vr: 프로필 삭제 — ' + id + ' (FireGate PWA)') : true;
+      const ok = (MODE === 'live' && TOKEN) ? await vru_deleteProfileState(id, 'vr: 프로필 삭제 — ' + id + ' (InfiniVR PWA)') : true;
       if(!ok) return;
       delete vru_PROFS[id];
       vru_IDS = vru_IDS.filter(x => x !== id);
@@ -6035,7 +6499,7 @@ function vru_dispatch(inputs, label){
 function vru_doConnect(){
   vru_confirmAction({
     icon:'🔑', title:'키움 키는 저장소에서 관리합니다',
-    desc:'FireGate는 정적 페이지라 App Key·Secret을 브라우저에 두지 않습니다. 실행에 쓰는 키는 비공개 저장소 <b>firegate-auto</b>의 Secrets에 있습니다.',
+    desc:'InfiniVR는 정적 페이지라 App Key·Secret을 브라우저에 두지 않습니다. 실행에 쓰는 키는 비공개 저장소 <b>firegate-auto</b>의 Secrets에 있습니다.',
     detail: vru_cfRow('저장 위치', 'Settings &gt; Secrets &gt; Actions') +
       vru_cfRow('이름', 'KIWOOM_APP_KEY · KIWOOM_SECRET_KEY') + vru_cfRow('환경', 'KIWOOM_ENV = live | mock'),
     changes:['저장소 Secrets 설정 화면을 새 창으로 엽니다'],
@@ -6206,7 +6670,7 @@ function vru_saveCfgAction(){
     onConfirm: async ()=>{
       vru_CFG.fee = feePct / 100;
       vru_CFG.addPool = !!$('c_addPool').checked;
-      const ok = await vru_writeCfg('vr: 공통 설정 (수수료 ' + (vru_CFG.fee) + ' · addPool ' + vru_CFG.addPool + ') — FireGate PWA');
+      const ok = await vru_writeCfg('vr: 공통 설정 (수수료 ' + (vru_CFG.fee) + ' · addPool ' + vru_CFG.addPool + ') — InfiniVR PWA');
       if(ok){ vru_recalc(); vru_toast('공통 설정을 저장했어요.'); }
     }
   });
@@ -6226,7 +6690,7 @@ function vru_saveLadderAction(){
     onConfirm: async ()=>{
       vru_CFG.unit = Number($('unitSel').value) || 1;
       vru_CFG.trde = $('l_trde').value === '30' ? '30' : '00';
-      const ok = await vru_writeCfg('vr: 사다리 조건 (단위 ' + vru_CFG.unit + ' · ' + vru_CFG.trde + ') — FireGate PWA');
+      const ok = await vru_writeCfg('vr: 사다리 조건 (단위 ' + vru_CFG.unit + ' · ' + vru_CFG.trde + ') — InfiniVR PWA');
       if(ok){ vru_recalc(); vru_toast('조건을 저장했어요.'); }
     }
   });
@@ -6625,7 +7089,7 @@ function applySchedule(st, times){
   });
   st.schedule = Object.assign({}, (st.schedule && typeof st.schedule === 'object') ? st.schedule : {}, clean);
   st.schedule_changed_at = kstIso();
-  st.schedule_changed_by = 'firegate-pwa';
+  st.schedule_changed_by = 'infinivr-pwa';
   return st;
 }
 function renderSchedule(){
@@ -6651,7 +7115,7 @@ async function saveSchedule(times){
   if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
   if(bioOn() && !(await bioGuard())) return;
   try{
-    const st = await ghWriteJson('v4/state.json', (s)=>applySchedule(s, times), 'v4: 알림·주문 시간 변경 (FireGate PWA)');
+    const st = await ghWriteJson('v4/state.json', (s)=>applySchedule(s, times), 'v4: 알림·주문 시간 변경 (InfiniVR PWA)');
     STATE = st;
     renderSettings();
     toast('알림·주문 시간을 저장했어요 — 예약 실행이 다음 차례부터 새 시각을 씁니다.');
