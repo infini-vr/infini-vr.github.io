@@ -7422,6 +7422,76 @@ $('period').onchange=(e)=>{ ui.period=e.target.value; renderReport(); };
 function renderAll(){
   renderV4(); renderVR(); renderReport();
   renderMeta(); renderSettings();
+  applyDeepLink();
+}
+
+/* ═══════════ 알림(ntfy) 딥링크 — ?tab=v4|vr|logs|settings&pf=·&profile=· ═══════════
+   푸시를 누르면 그 내용에 맞는 화면으로 바로 연다.
+     ?tab=v4        무한매수 탭 (+ &pf=장부id 면 그 장부를 화면에 올린다)
+     ?tab=vr        VR 탭     (+ &profile=기수id 면 그 VR 상세)
+     ?tab=logs      실행 로그 (VR 기수면 그 기수, 아니면 무한매수 실행 로그 카드)
+     ?tab=settings  설정 탭
+   pf 전환은 화면 표시만 바꾸고 state.json은 건드리지 않는다. */
+const DEEP = new URLSearchParams(location.search);
+let DEEP_DONE = false;
+function deepFindVr(id){
+  const list = ((VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles
+              : ((DATA && DATA.vr && DATA.vr.profiles) || []));
+  const key = String(id || '').toLowerCase();
+  return list.find(function(p){ return p && (String(p.id).toLowerCase() === key
+    || String(p.name || '').toLowerCase().startsWith(key)); }) || null;
+}
+function deepOpenVr(id){
+  if(typeof vru_init === 'function') vru_init();
+  const hit = deepFindVr(id);
+  if(!hit){ toast('그 VR을 찾지 못했어요 — VR 탭에서 골라 주세요.'); return null; }
+  if(typeof vru_openProfile === 'function') vru_openProfile(hit.id);
+  return hit;
+}
+function deepOpenPf(id){
+  const list = ((STATE && Array.isArray(STATE.portfolios)) ? STATE.portfolios
+              : ((DATA && DATA.v4 && DATA.v4.portfolios) || []));
+  const hit = list.find(function(p){ return p && String(p.id) === String(id); });
+  if(!hit){ toast('그 장부를 찾지 못했어요 — 무한매수 탭에서 골라 주세요.'); return null; }
+  if(typeof applyPortfolio === 'function') applyPortfolio(JSON.parse(JSON.stringify(hit)));
+  return hit;
+}
+function deepScrollTo(id){
+  const go = function(){ const el = $(id); if(el) el.scrollIntoView({block:'start', behavior:'smooth'}); };
+  setTimeout(go, 350);
+}
+function cleanDeepUrl(){
+  try{
+    const u = new URL(location.href);
+    let hit = false;
+    ['tab','pf','profile'].forEach(function(k){ if(u.searchParams.has(k)){ u.searchParams.delete(k); hit = true; } });
+    if(hit) history.replaceState(null, '', u.pathname + (u.search || '') + (location.hash || ''));
+  }catch(e){}
+}
+function applyDeepLink(){
+  if(DEEP_DONE || !DATA) return;
+  const tab = String(DEEP.get('tab') || '').toLowerCase();
+  if(!tab) { DEEP_DONE = true; return; }
+  DEEP_DONE = true;
+  cleanDeepUrl();
+  const id = String(DEEP.get('pf') || DEEP.get('profile') || '').trim();
+  if(tab === 'logs'){
+    const vr = id ? deepFindVr(id) : null;
+    if(vr){
+      showTab('vr');
+      if(typeof vru_openProfile === 'function') vru_openProfile(vr.id);
+      const pnl = $('pnlRuns'); if(pnl) pnl.open = true;
+      deepScrollTo('pnlRuns');
+    }else{
+      showTab('v4');
+      deepScrollTo('v4RunsCard');
+    }
+    return;
+  }
+  if(tab === 'vr'){ showTab('vr'); if(id) deepOpenVr(id); return; }
+  if(tab === 'settings'){ showTab('settings'); return; }
+  showTab('v4');
+  if(id) deepOpenPf(id);
 }
 
 /* ═══════════ 설정 탭 ═══════════ */
