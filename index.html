@@ -7724,7 +7724,7 @@ const VRS_DEFAULT = {
   cycle_alert:{on:true, at:'10:00', label:'사이클 갱신 알림', note:'사이클 종료 전 갱신 안내'},
   reserve_run:{on:true, at:'20:00', label:'예약 주문 자동 실행·확인', note:'다음 사이클 주문표를 미리 보내기'}
 };
-const VRS_WD_DEFAULT = {fill_check:[1,2,3,4,5], cycle_alert:[5], reserve_run:[6]};
+const VRS_WD_DEFAULT = {fill_check:[1,2,3,4,5], cycle_alert:[5], reserve_run:[6,0]};
 const WEEK_KO = ['월','화','수','목','금','토','일'];
 function wdText(list){
   const a = (Array.isArray(list) ? list : []).filter(n=>Number.isInteger(n) && n>=0 && n<=6).sort((x,y)=>x-y);
