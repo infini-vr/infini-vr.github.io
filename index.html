@@ -435,6 +435,8 @@
   .ord-foot .sum{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.45;min-width:0}
   .ord-foot .sum b{display:block;font-size:14px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
   .ord-foot .btn{padding:11px 14px;font-size:13px;flex:none}
+  /* 오른쪽 아래 '새 포트폴리오' 동그라미와 주문 버튼이 겹치지 않게 */
+  @media (max-width:900px){ .ord-foot{padding-right:64px} }
   @media (max-width:640px){
     .v4sheet .thead{display:none}
     .v4row{grid-template-columns:20px minmax(0,1fr) auto;gap:5px 8px;padding:11px 2px}
