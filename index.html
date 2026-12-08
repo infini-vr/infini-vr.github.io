@@ -412,6 +412,38 @@
   .v4row .stt.filled{background:var(--green-soft);color:var(--green);border-color:#bfe3cf}
   .v4row .stt.ordered{background:var(--blue-soft);color:var(--blue);border-color:#d3e2f8}
   .v4row .stt.left{background:#f4f6f9;color:#8a90a0;border-color:#e6e8ee}
+  .v4row .stt.failed{background:#fff1f1;color:#c0392b;border-color:#f2d4d4}
+  .v4row .stt.pending{background:#fffaf1;color:#8a5a00;border-color:#f0d6a8}
+  .v4row .why{display:block;font-size:10px;font-weight:700;color:#a92c2c;margin-top:2px;white-space:normal;line-height:1.35}
+  /* 주문 확인 팝업의 실제 API 코드 블록 */
+  .apibox{margin:10px 0 0;border:1px solid #23262e;border-radius:12px;background:#15171c;color:#e6e9ef;
+    padding:10px 12px;overflow:auto;max-height:230px;font:11.5px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+  .apibox .k{color:#8fd3ff}
+  .apibox .m{color:#ffd479;font-weight:800}
+  .apibox .c{color:#8a90a0}
+  .apinote{margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+  /* 요일 선택 칩 */
+  .wkchips{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 0}
+  .wkchips button{border:1px solid #d9dde6;background:#fff;color:#6b7280;border-radius:9px;
+    min-width:32px;padding:5px 0;font-size:11.5px;font-weight:800;cursor:pointer}
+  .wkchips button.on{background:#15171c;border-color:#15171c;color:#fff}
+  .sched-row.wk{flex-wrap:wrap}
+  .sched-row.wk .wkchips{flex:1 0 100%}
+  .warnline{margin:0 0 12px;border:1px solid #f0d6a8;background:#fffaf1;color:#7a5400;border-radius:12px;
+    padding:9px 11px;font-size:11.5px;line-height:1.6}
+  .warnline b{color:#5a3e00}
+  .runlog{margin:0}
+  .runlog .r{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 8px;background:#fff}
+  .runlog .r.ok{border-color:#bfe3cf;background:#f7fdfa}
+  .runlog .r.no{border-color:#f2d4d4;background:#fff8f8}
+  .runlog .h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12px}
+  .runlog .h b{font-size:12.5px}
+  .runlog .tag{font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px;background:#eef1f6;color:#5a606c}
+  .runlog .tag.ok{background:var(--green-soft);color:var(--green)}
+  .runlog .tag.no{background:#ffecec;color:#c0392b}
+  .runlog .s{margin-top:3px;font-size:12px;color:#31353d;line-height:1.55}
+  .runlog .n{margin-top:3px;font-size:11px;color:var(--muted);line-height:1.5}
+  .runlog .empty{font-size:12px;color:var(--muted)}
   .v4row.done{cursor:default;background:#fafbfd}
   .v4row.done:active{background:#fafbfd}
   .v4row.done .role b{color:#6b7280;font-weight:700}
@@ -1280,14 +1312,7 @@
 
     <!-- ═══════════ 무한매수 V4 ═══════════ -->
     <section class="tab on" id="tab-v4">
-      <button class="auto-banner off" id="autoBanner" type="button" aria-live="polite">
-        <span class="lamp"></span>
-        <span>
-          <span class="t" id="autoTitle">자동 주문 스위치</span>
-          <span class="s" id="autoSub">—</span>
-        </span>
-        <span class="sw" id="autoSw">—</span>
-      </button>
+      <!-- 자동 주문 스위치는 설정 탭의 장부별 스위치 하나로만 쓴다(상단 배너 없음) -->
 
       <!-- 여러 포트폴리오를 쓸 때만 보이는 전환 칩 -->
       <div class="pfs" id="pfChips" hidden></div>
@@ -1313,13 +1338,14 @@
               <span class="ord-cnt" id="v4OrdCnt"></span>
               <button class="ord-dots" id="v4OrdMenuBtn" type="button" aria-label="주문표 메뉴" title="주문표 메뉴">⋮</button>
               <div class="ord-menu" id="v4OrdMenuBox" hidden>
-                <button type="button" data-m="unlock">주문 표시 잠금 풀기</button>
+                <button type="button" data-m="unlock">화면 주문 표시 초기화</button>
               </div>
             </div>
             <div class="ord-seg" id="v4OrdTabs" role="tablist">
               <button type="button" data-side="buy" class="on" role="tab" aria-selected="true">매수표</button>
               <button type="button" data-side="sell" role="tab" aria-selected="false">매도표</button>
             </div>
+            <div class="warnline" id="v4WarnLine"></div>
             <div id="v4OrdBanner"></div>
             <div class="v4sheet" id="v4plan"></div>
             <div class="ord-foot" id="v4OrdFoot"></div>
@@ -1338,6 +1364,13 @@
           <div class="card" style="margin-top:16px">
             <h3 class="h" style="margin-top:0">거래 내역 <span class="muted small" id="v4TradeCount"></span></h3>
             <div id="v4trades"></div>
+          </div>
+          <div class="card" style="margin-top:16px" id="v4RunsCard">
+            <div class="ch-head">
+              <h3 class="h" style="margin:0">실행 로그</h3>
+              <span class="ch-sub">최근 10건 · 워크플로가 남긴 한글 기록</span>
+            </div>
+            <div id="v4runs" class="runlog"></div>
           </div>
         </div>
       </div>
@@ -1395,6 +1428,7 @@
           <button class="s" role="tab" data-tab="sell" aria-selected="false">매도표</button>
         </nav>
         <div id="sheetBanner"></div>
+        <div class="warnline" id="vruWarnLine"></div>
         <p class="qhelp" style="margin:10px 0 0"><b>주문표</b> 한 줄이 주문 한 건입니다. 줄을 누르면 선택이 켜지고 꺼집니다. <b>↗</b>는 그 줄만, 아래 <b>[당일 지정가]·[기간 잔량 예약]</b>은 선택한 줄 전체를 주문합니다. 표는 <b>사이클 기준</b>으로 고정되고, 이미 예약·체결된 줄은 잠깁니다.</p>
         <section class="sheet">
           <div class="sheet-head">
@@ -1453,10 +1487,7 @@
               </select></label>
             </div>
             <div class="grid3">
-              <label class="f">매매구분<select id="l_trde">
-                <option value="00">지정가 00</option>
-                <option value="30">LOC 30</option>
-              </select></label>
+              <label class="f">매매구분<span style="font-weight:700;color:var(--ink)">지정가(00) 고정</span><input type="hidden" id="l_trde" value="00"></label>
               <label class="f">예약 시작<input id="l_start" type="date" disabled title="예약 기간은 실행 시 이 VR의 이번 사이클 기간으로 보냅니다"></label>
               <label class="f">예약 종료<input id="l_end" type="date" disabled title="예약 기간은 실행 시 이 VR의 이번 사이클 기간으로 보냅니다"></label>
             </div>
@@ -1587,6 +1618,14 @@
               <button class="btn small ghost" id="btnSaveCfg">설정 저장</button>
               <button class="btn small ghost" id="btnResetCfg">기본값</button>
             </div>
+          </div>
+        </details>
+
+        <details class="panel" id="pnlRuns">
+          <summary>실행 로그 · 최근 실행</summary>
+          <div class="panel-body">
+            <p class="qhelp"><b>이 패널</b> 키움 실행(잔고 점검·예약주문·예약 내역)이 저장소 <b>vr/state.json</b>의 <b>last_runs</b>에 남긴 한글 기록입니다. GitHub에 들어가지 않아도 무슨 일이 있었는지 여기서 볼 수 있어요.</p>
+            <div id="vrRuns" class="runlog"></div>
           </div>
         </details>
 
@@ -1894,13 +1933,13 @@
               <h3>⏰ VR 알림 · 주문 시간</h3>
               <span class="pill" id="setVrSchedPill">—</span>
             </div>
-            <p class="set-desc">VR 체결 확인·사이클 갱신·예약 주문 실행 시각과 켜고 끄기입니다. 저장하면 <b>vr/state.json</b>의 <b>schedule</b>에 기록돼요.</p>
+            <p class="set-desc">VR 체결 확인·사이클 갱신·예약 주문 실행 <b>시각과 요일(월~일)</b>, 켜고 끄기입니다. 저장하면 <b>vr/state.json</b>의 <b>schedule</b>에 기록돼요.</p>
             <div class="set-body" id="setVrSchedBody"></div>
             <div class="set-btn-row">
               <button class="btn primary" id="setVrSchedSave" type="button">시간 저장</button>
               <button class="btn line" id="setVrSchedReset" type="button">기본값</button>
             </div>
-            <p class="set-tip">한국 시간(KST) 기준입니다. 저장은 이 앱이 하고, 실제 실행은 GitHub Actions·예약 작업이 이 값을 읽어 따릅니다.</p>
+            <p class="set-tip">한국 시간(KST) 기준입니다. 요일을 바꾸면 그 요일에만 알림·자동 실행이 돕니다. 저장은 이 앱이 하고, 실제 실행은 GitHub Actions·예약 작업이 이 값을 읽어 따릅니다.</p>
           </div>
 
         </div>
@@ -1935,6 +1974,25 @@
             <button class="btn danger" id="setDisconnectBtn" type="button">연결 해제</button>
           </div>
           <p class="set-tip">토큰은 이 브라우저에만 저장되고 GitHub API 호출에만 쓰여요. 연결을 해제하면 바로 지워집니다.</p>
+        </div>
+
+        <!-- 알림 푸시(ntfy) -->
+        <div class="card set-card">
+          <div class="set-head">
+            <h3>알림 푸시 (ntfy)</h3>
+            <span class="pill" id="setNtfyPill">—</span>
+          </div>
+          <p class="set-desc">잔고 점검·주문 결과·예약주문 결과를 휴대폰 알림으로 보냅니다. 토픽은 비공개 저장소 <b>v4/state.json</b>·<b>vr/state.json</b>의 <b>ntfy</b>에만 저장되고, 공개 페이지에는 절대 넣지 않습니다.</p>
+          <div class="set-body" id="setNtfyBody"></div>
+          <label class="f" style="display:block;margin-top:10px">토픽<input id="ntfyTopic" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="비공개 토픽"></label>
+          <label class="chk"><input type="checkbox" id="ntfyOn"> 알림 보내기</label>
+          <label class="chk"><input type="checkbox" id="ntfyRp"> 잔고가 충분해도 잔고 점검을 항상 보내기 (외화RP 매도 여부 확인)</label>
+          <div class="set-btn-row">
+            <button class="btn primary" id="ntfySave" type="button">저장</button>
+            <button class="btn line" id="ntfyShow" type="button">토픽 보기</button>
+            <button class="btn line" id="ntfyTest" type="button">테스트 푸시 보내기</button>
+          </div>
+          <p class="set-tip">토픽을 아는 사람은 알림을 읽을 수 있어요. 이 기기에 ntfy 앱을 설치하고 같은 토픽을 구독하면 휴대폰 알림으로 받습니다.</p>
         </div>
 
         <!-- 앱 관리 -->
@@ -2787,9 +2845,10 @@ function v4ordRows(v){
     .concat(opt.map(function(o){ return {o:o, key:v4ordKey(o), optional:true}; }));
 }
 /* 줄이 지금 체크돼 있는지 — 기본 줄은 기본 체크, 선택 추가 줄은 체크한 것만 */
+function v4ordLocked(st){ return st === 'filled' || st === 'ordered' || st === 'pending'; }
 function v4ordOn(r, map, tab){
   if(!r) return false;
-  if(map && map[r.key]) return false;                 /* 주문·체결된 줄은 잠김 */
+  if(v4ordLocked(map ? map[r.key] : '')) return false;   /* 주문·체결·확인 중인 줄은 잠김(실패 줄은 다시 선택 가능) */
   if(r.optional) return !!V4_OPTSEL[r.key];
   return !V4_SELD[tab || V4_TAB][r.key];
 }
@@ -2824,9 +2883,10 @@ function v4ordSamePlan(saved, rows){
   const b = base.map(function(r){return r.key;}).sort().join(';');
   return a === b;
 }
-/* v4/state.json의 그날 기록 → 화면 주문표 줄 상태 */
+/* v4/state.json의 그날 기록 → 화면 주문표 줄 상태(주문·체결·실패)
+   실제 워크플로가 끝나 state.json에 남긴 결과만 믿는다. 보내기만 한 요청은 잠그지 않는다. */
 function v4ordStateMarks(v, rows){
-  const out = {date:'', ordered:{}, filled:{}};
+  const out = {date:'', ordered:{}, filled:{}, failed:{}, attempted:0};
   if(!rows.length) return out;
   const S = STATE || {};
   const pid = ((v && v.portfolio) || {}).id || '';
@@ -2837,10 +2897,29 @@ function v4ordStateMarks(v, rows){
   if(!v4ordSamePlan(saved, rows)) return out;        /* 지난 계획이면 지금 표에 표시하지 않는다 */
   out.date = date;
   const nd = String(date).replace(/-/g,'');
+  const SKIP = {skipped_duplicate:'오늘 이미 주문 기록이 있어 건너뜀',
+                skipped_balance:'매수가능금액이 모자라 건너뜀',
+                failed:'주문 실패', partial:'일부 주문 실패'};
   ((S.orders || {}).history || []).forEach(function(h){
-    if(String(h.pf||'') !== pid || h.status !== 'placed') return;
+    if(String(h.pf||'') !== pid) return;
     if(String(h.date||'').replace(/-/g,'') !== nd) return;
-    (h.orders || []).forEach(function(o){ out.ordered[v4ordKey(o)] = true; });
+    const results = Array.isArray(h.results) ? h.results : [];
+    const rowsH = Array.isArray(h.orders) ? h.orders : [];
+    if(rowsH.length) out.attempted += 1;
+    rowsH.forEach(function(o){
+      const key = v4ordKey(o);
+      if(h.status === 'skipped_duplicate' || h.status === 'skipped_balance'){
+        out.failed[key] = SKIP[h.status]; return;
+      }
+      const r = results.find(function(x){
+        if(String(x.role||'') !== String(o.role||'')) return false;
+        if(x.price == null || o.price == null) return true;
+        return Math.abs(Number(x.price) - Number(o.price)) < 0.011;
+      });
+      if(r && r.error) out.failed[key] = String(r.error).slice(0, 140);
+      else out.ordered[key] = true;
+    });
+    if(!rowsH.length && h.status && h.status !== 'placed') out.attempted += 1;
   });
   ((S.settle || {}).history || []).forEach(function(st){
     if(String(st.pf||'') !== pid) return;
@@ -2858,46 +2937,85 @@ function v4ordStateMarks(v, rows){
   });
   return out;
 }
+/* 보내기만 한 요청 — 워크플로 결과가 state에 들어오기 전까지만 '확인 중'으로 둔다(잠금 아님) */
+const LS_V4PEND = 'infinivr:v4pending';
+function v4ordPending(sig){
+  try{
+    const st = JSON.parse(localStorage.getItem(LS_V4PEND) || '{}') || {};
+    const e = st[sig];
+    if(!e) return null;
+    if(Date.now() - Number(e.at || 0) > 40*60*1000) return null;
+    return e;
+  }catch(e){ return null; }
+}
+function v4ordSetPending(v, extras, at){
+  const sig = v4ordSig(v);
+  try{
+    const st = JSON.parse(localStorage.getItem(LS_V4PEND) || '{}') || {};
+    if(!at){ delete st[sig]; }
+    else {
+      const keys = {};
+      v4ordRows(v).forEach(function(r){ if(!r.optional) keys[r.key] = true; });
+      (extras || []).forEach(function(o){ keys[v4ordKey(o)] = true; });
+      st[sig] = {at:Number(at), keys:keys, pid:String(((v && v.portfolio) || {}).id || '')};
+    }
+    localStorage.setItem(LS_V4PEND, JSON.stringify(st));
+  }catch(e){}
+}
 function v4ordStatusMap(v, rows){
-  const local = v4ordLocal(v4ordSig(v)) || {};
   const marks = v4ordStateMarks(v, rows);
-  const map = {};
+  const pend = marks.attempted ? null : v4ordPending(v4ordSig(v));
+  const map = {}, reason = {};
   rows.forEach(function(r){
     if(marks.filled[r.key]) map[r.key] = 'filled';
-    else if(marks.ordered[r.key] || local[r.key]) map[r.key] = 'ordered';
+    else if(marks.ordered[r.key]) map[r.key] = 'ordered';
+    else if(marks.failed[r.key]){ map[r.key] = 'failed'; reason[r.key] = marks.failed[r.key]; }
+    else if(pend && pend.keys && pend.keys[r.key]) map[r.key] = 'pending';
     else map[r.key] = '';
   });
-  return {map:map, marks:marks};
+  return {map:map, marks:marks, reason:reason, pending:!!pend};
 }
-/* 수동 주문을 보낸 뒤 — 워크플로는 오늘 주문표의 기본 줄 전부와, 체크해 보낸 선택 추가 줄을 낸다 */
-function v4ordMarkPlaced(v, extras){
-  const rows = v4ordRows(v);
-  if(!rows.length) return;
-  const sig = v4ordSig(v);
-  const st = v4ordStore();
-  const keys = {};
-  rows.forEach(function(r){ if(!r.optional) keys[r.key] = true; });
-  (extras || []).forEach(function(o){ keys[v4ordKey(o)] = true; });
-  st[sig] = {at:new Date().toISOString(), keys:keys};
-  v4ordSaveStore(st);
+/* 한 줄이 오늘 끝난 줄인가 — 잠기는 것은 실제 주문·체결된 줄뿐이다(실패 줄은 다시 주문 가능) */
+function v4ordDoneKey(k, sm){ return sm.map[k] === 'filled' || sm.map[k] === 'ordered'; }
+/* 지금 화면 기준으로 주문 가능한 상태인지 — 기본 주문 전부/선택 추가만 재주문을 나눈다 */
+function v4ordPos(v){
+  const all = v4ordRows(v);
+  const sm = v4ordStatusMap(v, all);
+  const base = all.filter(function(r){ return !r.optional; });
+  const opt = all.filter(function(r){ return r.optional; });
+  const baseLeft = base.filter(function(r){ return !v4ordDoneKey(r.key, sm); }).length;
+  const baseDone = base.length - baseLeft;
+  const optLeft = opt.filter(function(r){ return !v4ordDoneKey(r.key, sm); }).length;
+  return {all:all, sm:sm, base:base, opt:opt, baseLeft:baseLeft, baseDone:baseDone, optLeft:optLeft,
+          pending:sm.pending};
+}
+/* 주문을 보낸 뒤 — 결과는 state.json이 알려 준다. 여기서는 '확인 중' 표시만 남기고 잠그지 않는다. */
+function v4ordMarkSent(v, extras){
+  if(!v4ordRows(v).length) return;
+  v4ordSetPending(v, extras, Date.now());
   renderV4Sheet(v);
 }
+/* 주문 결과를 state에서 확인했으면 '확인 중' 표시를 지운다 */
+function v4ordClearPending(v){ v4ordSetPending(v, [], 0); }
 function v4ordUnlock(){
   const v = (DATA && DATA.v4) || {};
   const sig = v4ordSig(v);
   const st = v4ordStore();
-  if(!st[sig]){ toast('이 주문표에 지울 표시가 없습니다.'); return; }
+  const pend = v4ordPending(sig);
+  if(!st[sig] && !pend){ toast('이 주문표에 지울 표시가 없습니다.'); return; }
   delete st[sig];
   v4ordSaveStore(st);
+  v4ordSetPending(v, [], 0);
   renderV4Sheet(v);
-  toast('주문 표시 잠금을 풀었습니다.');
+  renderQuick();
+  toast('화면 주문 표시를 초기화했습니다. 실제 주문 결과는 state.json을 따릅니다.');
 }
 function v4ordSelectAll(on){
   const v = (DATA && DATA.v4) || {};
   const all = v4ordRows(v);
   const st = v4ordStatusMap(v, all);
   all.filter(function(r){ return r.o.side === V4_TAB; }).forEach(function(r){
-    if(st.map[r.key]) return;                        /* 잠긴 줄은 그대로 */
+    if(v4ordLocked(st.map[r.key])) return;           /* 잠긴 줄은 그대로 */
     if(r.optional) V4_OPTSEL[r.key] = !!on;
     else V4_SELD[V4_TAB][r.key] = !on;
   });
@@ -2909,7 +3027,7 @@ function v4ordToggle(key){
   const rows = v4ordRows(v);
   const hit = rows.filter(function(r){ return r.key === key; })[0];
   if(!hit) return;
-  if(v4ordStatusMap(v, rows).map[key]) return;      /* 잠긴 줄은 그대로 둔다 */
+  if(v4ordLocked(v4ordStatusMap(v, rows).map[key])) return;      /* 잠긴 줄은 그대로 둔다 */
   if(hit.optional) V4_OPTSEL[key] = !V4_OPTSEL[key];
   else V4_SELD[V4_TAB][key] = !V4_SELD[V4_TAB][key];
   renderV4Sheet(v);
@@ -2920,13 +3038,15 @@ function renderV4Sheet(v){
   if(!box) return;
   const plan = (v && v.plan) || null;
   const all = v4ordRows(v);
-  const sm = v4ordStatusMap(v, all);
-  const map = sm.map;
-  const base = all.filter(function(r){ return !r.optional; });        /* 기본 주문만 남은·완료로 센다 */
+  const pos = v4ordPos(v);
+  const sm = pos.sm, map = sm.map, why = sm.reason || {};
+  const base = pos.base;                                             /* 기본 주문만 남은·완료로 센다 */
   const view = all.filter(function(r){ return r.o.side === V4_TAB; });
-  V4_ORD_LEFT = plan ? base.filter(function(r){ return !map[r.key]; }).length : -1;
-  V4_ORD_DONE = plan ? base.length - Math.max(0, V4_ORD_LEFT) : 0;
-  if(cnt) cnt.textContent = (plan && base.length) ? ('남은 ' + Math.max(0,V4_ORD_LEFT) + ' / ' + base.length + '건') : '';
+  V4_ORD_LEFT = plan ? pos.baseLeft : -1;
+  V4_ORD_DONE = plan ? pos.baseDone : 0;
+  const pendN = all.filter(function(r){ return map[r.key]==='pending'; }).length;
+  if(cnt) cnt.textContent = (plan && base.length) ? ('남은 ' + Math.max(0,V4_ORD_LEFT) + ' / ' + base.length + '건'
+      + (pendN ? ' · 확인 중 ' + pendN : '')) : '';
   if(ban) ban.className = 'ord-banner';
 
   if(!plan){
@@ -2944,12 +3064,22 @@ function renderV4Sheet(v){
     return;
   }
 
-  /* ── 완료 안내 배너 ── */
+  /* ── 완료·실패 안내 배너 ── */
   const filledN = all.filter(function(r){ return map[r.key]==='filled'; }).length;
   const orderedN = all.filter(function(r){ return map[r.key]==='ordered'; }).length;
+  const failedN = all.filter(function(r){ return map[r.key]==='failed'; }).length;
   const leftN = Math.max(0, V4_ORD_LEFT);
   if(ban){
-    if(!filledN && !orderedN){ ban.innerHTML = ''; }
+    if(!filledN && !orderedN && !failedN && !pendN){ ban.innerHTML = ''; }
+    else if(failedN){
+      ban.innerHTML = '<div>주문 결과 — 체결 <b>' + filledN + '</b>건 · 주문 <b>' + orderedN
+        + '</b>건 · 실패 <b style="color:#a92c2c">' + failedN + '</b>건</div>'
+        + '<span class="sub">실패한 줄은 잠그지 않았습니다. 아래에서 사유를 확인하고 다시 주문할 수 있어요.</span>';
+    }
+    else if(pendN && !leftN){
+      ban.innerHTML = '<div>주문을 보냈습니다 — <b>결과 확인 중</b></div>'
+        + '<span class="sub">워크플로가 끝나면 이 화면이 실제 결과(주문·체결)로 바뀝니다. 확인 중에는 다시 보낼 수 없어요.</span>';
+    }
     else if(!leftN){
       ban.className = 'ord-banner done';
       ban.innerHTML = '<div><b>오늘 주문·체결이 모두 끝나 추가로 낼 주문이 없습니다.</b>'
@@ -2959,8 +3089,20 @@ function renderV4Sheet(v){
     }
   }
 
+  /* ── 상시 주의사항 — 버튼을 누르기 전에도 화면에 보이게 ── */
+  const warnBox = $('v4WarnLine');
+  if(warnBox){
+    const w = [];
+    if(!v.auto_order_enabled) w.push('<b>자동 주문 OFF</b> — 평일 정기 실행은 주문을 내지 않습니다. 지금은 수동 주문만 나갑니다.');
+    if(plan && (plan.kind === 'reverse')) w.push('<b>리버스 모드</b> — 폭락 대비 사다리는 기본 주문에 없습니다. 매수표의 <b>선택 추가</b> 줄을 체크해야 함께 나갑니다(기본 주문이 나간 뒤에는 그 줄만 따로 낼 수 있어요).');
+    const dup = v4dupInfo((v.portfolio||{}), plan);
+    if(dup.warn) w.push('<b>중복 주문 방지</b> — ' + esc(dup.text));
+    w.push('<b>장 운영시간</b> — 미국 정기장 22:30~05:00(KST, 서머타임 21:30~04:00). LOC·지정가 주문은 개장 전에 내야 그날 체결되고, 늦으면 다음 정규장으로 넘어갑니다.');
+    warnBox.innerHTML = w.join('<br>');
+  }
+
   /* ── 표 ── */
-  const open = view.filter(function(r){ return !map[r.key]; });
+  const open = view.filter(function(r){ return !v4ordDoneKey(r.key, sm) && map[r.key] !== 'pending'; });
   const valid = open.map(function(r){ return r.key; });
   const sel = open.filter(function(r){ return v4ordOn(r, map); }).map(function(r){ return r.key; });
   const allOn = valid.length > 0 && sel.length === valid.length;
@@ -2975,18 +3117,22 @@ function renderV4Sheet(v){
       + '<span class="c2">구분 / 주문유형</span><span class="c3">가격</span><span class="c4">수량</span>'
       + '<span class="c5">예상금액</span><span class="c6">상태</span></div>';
     const rowsHtml = view.map(function(r){
-      const o = r.o, stt = map[r.key], done = !!stt;
-      const on = !done && v4ordOn(r, map);
+      const o = r.o, stt = map[r.key], done = v4ordDoneKey(r.key, sm);
+      const on = !done && stt !== 'pending' && v4ordOn(r, map);
       const sideKo = (o.side === 'buy') ? '매수' : '매도';
       const badge = stt === 'filled' ? '<span class="stt filled">체결 완료</span>'
         : (stt === 'ordered' ? '<span class="stt ordered">주문 완료</span>'
-        : '<span class="stt left">미주문</span>');
-      const how = String(o.ord_dvsn_name || '').split('(')[0] || (o.type === 'moc' ? 'MOC' : '지정가');
-      const why = r.optional ? '<span class="optbadge">선택 추가 (리버스)</span>' : '';
-      return '<div class="v4row ' + (o.side||'') + (r.optional?' opt':'') + (on?' sel':'') + (done?(' done ' + stt):'') + '"'
-        + ' data-key="' + esc(r.key) + '"' + (done?' aria-disabled="true" tabindex="-1"':' tabindex="0"') + '>'
+        : (stt === 'pending' ? '<span class="stt pending">결과 확인 중</span>'
+        : (stt === 'failed' ? '<span class="stt failed">실패 · 재주문</span>'
+        : '<span class="stt left">미주문</span>')));
+      const whyCss = String(o.ord_dvsn_name || '').split('(')[0] || (o.type === 'moc' ? 'MOC' : '지정가');
+      const optBadge = r.optional ? '<span class="optbadge">선택 추가 (리버스)</span>' : '';
+      return '<div class="v4row ' + (o.side||'') + (r.optional?' opt':'') + (on?' sel':'') + (done?(' done ' + stt):'')
+        + (stt==='failed'?' failed':'') + '"'
+        + ' data-key="' + esc(r.key) + '"' + ((done||stt==='pending')?' aria-disabled="true" tabindex="-1"':' tabindex="0"') + '>'
         + '<span class="box"></span>'
-        + '<span class="role"><b>' + esc(o.role_ko || o.role || sideKo) + '</b><i>' + why + esc(sideKo + ' · ' + how) + '</i></span>'
+        + '<span class="role"><b>' + esc(o.role_ko || o.role || sideKo) + '</b><i>' + optBadge + esc(sideKo + ' · ' + whyCss) + '</i>'
+        + (stt==='failed' && why[r.key] ? '<span class="why">' + esc(why[r.key]) + '</span>' : '') + '</span>'
         + '<span class="nums"><span class="price">' + (o.price == null ? 'MOC' : usd(o.price)) + '</span>'
         + '<span class="qty">' + num(o.qty,0) + '주</span>'
         + '<span class="cash">' + usd(o.cash) + '</span></span>'
@@ -3001,9 +3147,18 @@ function renderV4Sheet(v){
   const selOpt = selRows.filter(function(r){ return r.optional; }).length;
   const qty = selRows.reduce(function(a,r){ return a + Number(r.o.qty||0); }, 0);
   const amt = selRows.reduce(function(a,r){ return a + Number(r.o.cash||0); }, 0);
+  const extraOnly = (pos.baseLeft === 0 && pos.baseDone > 0);      /* 기본은 이미 나갔고, 선택 추가만 더 내는 경우 */
   let note = '', canOrder = false;
-  if(!leftN){ note = '오늘 기본 주문·체결이 모두 끝났습니다.'; }
-  else if(V4_ORD_DONE){ note = '일부 줄이 이미 주문되어 오늘은 추가 주문을 넣지 않습니다(중복 방지).'; }
+  if(pos.pending){ note = '주문을 보냈고 결과를 확인 중입니다 — 결과가 오기 전에는 다시 보낼 수 없어요.'; }
+  else if(extraOnly && !pos.optLeft){ note = '오늘 기본 주문·체결이 모두 끝났습니다.'; }
+  else if(extraOnly){
+    canOrder = selOpt > 0;
+    note = selOpt ? ('기본 주문은 이미 나갔습니다 — 체크한 선택 추가 ' + selOpt + '건만 따로 나갑니다.')
+                  : '기본 주문은 이미 나갔습니다. 폭락 대비 선택 추가 줄을 체크하면 그 줄만 더 낼 수 있어요.';
+  }
+  else if(pos.baseLeft > 0 && pos.baseDone > 0){
+    note = '일부 줄이 이미 주문되어 남은 기본 줄만 다시 낼 수는 없습니다(중복 방지) — 사유를 확인하거나 주문표 잠금을 풀어 주세요.';
+  }
   else if(selOpt){ canOrder = true; note = '기본 주문 전부 + 체크한 선택 추가 ' + selOpt + '건이 함께 나갑니다.'; }
   else if(all.some(function(r){ return r.optional; })){
     canOrder = true; note = '기본 주문은 실행하면 한 번에 나가요 — 선택 추가 줄은 체크한 것만 함께 나갑니다.';
@@ -3011,7 +3166,8 @@ function renderV4Sheet(v){
   else { canOrder = true; note = '체크는 확인 표시입니다 — 실행하면 오늘 주문표 전체가 한 번에 나갑니다.'; }
   if(foot) foot.innerHTML = '<div class="sum"><b>' + sel.length + '건 선택 · ' + num(qty,0) + '주 · ' + usd(amt) + '</b>'
     + '<span>' + esc(note) + '</span></div>'
-    + '<button class="btn dark" id="v4OrdGo" type="button"' + ((canOrder && sel.length) ? '' : ' disabled') + '>오늘 주문 넣기</button>';
+    + '<button class="btn dark" id="v4OrdGo" type="button"' + ((canOrder && sel.length) ? '' : ' disabled') + '>'
+    + (extraOnly ? '선택 추가만 주문' : '오늘 주문 넣기') + '</button>';
   const go = $('v4OrdGo');
   if(go) go.onclick = function(){ openManualOrder(); };
 }
@@ -3025,14 +3181,6 @@ function renderV4(){
   const autoOn = !!v.auto_order_enabled;
   const pfName = (pf.name || pf.symbol || pf.id || '이 장부');
   const pfLabel = pfName + (pf.id ? ' (#' + pf.id + ')' : '');
-  const banner = $('autoBanner');
-  banner.className = 'auto-banner ' + (autoOn ? 'on' : 'off');
-  $('autoTitle').textContent = autoOn ? ('자동 주문 ON — ' + pfLabel + ' 정기 실행이 주문합니다')
-                                      : ('자동 주문 OFF — ' + pfLabel + ' 주문을 내지 않습니다');
-  $('autoSub').textContent = (autoOn ? '이 장부만 켜집니다 · 개장 30분 전에만 주문해요.'
-                                     : '이 장부만 꺼집니다 · 수동 주문·정산은 그대로 동작해요.')
-    + ' · 눌러서 ' + (autoOn?'끄기':'켜기');
-  $('autoSw').textContent = autoOn ? 'ON' : 'OFF';
 
   const plan = v.plan || null;
   const kind = (plan && plan.kind) || d.mode || 'general';
@@ -3077,8 +3225,8 @@ function renderV4(){
       </div>
       <div class="statbox">
         <div class="sb-title">매입 정보</div>
-        <div class="statrow"><span class="muted">평단가</span><b>${usd(book.A)}</b></div>
-        <div class="statrow"><span class="muted">보유 수량</span><b>${num(book.H,0)}주</b></div>
+        <div class="statrow"><span class="muted">평단(A)</span><b>${usd(book.A)}</b></div>
+        <div class="statrow"><span class="muted">보유 수량(H)</span><b>${num(book.H,0)}주</b></div>
         <div class="statrow"><span class="muted">매입 금액</span><b>${usd(Number(book.H||0)*Number(book.A||0))}</b></div>
       </div>
       <div class="statbox">
@@ -3102,10 +3250,12 @@ function renderV4(){
       </div>
       ${revBox}
       <div class="kpi">
-        <div><span>잔금 R</span><b>${usd(book.R)}</b></div>
-        <div><span>T / S</span><b>${num(book.T,3)} / ${num(pf.S,0)}</b></div>
-        <div><span>직전 종가 P</span><b>${usd(book.P)}</b></div>
+        <div><span>잔여 시드(R)</span><b>${usd(book.R)}</b></div>
+        <div><span>진행률(T) / 분할(S)</span><b>${num(book.T,3)} / ${num(pf.S,0)}</b></div>
+        <div><span>별지점(%)</span><b>${d.star_pct==null?'—':pct(d.star_pct)}</b></div>
+        <div><span>직전 종가(P)</span><b>${usd(book.P)}</b></div>
       </div>
+      <p class="hint" style="margin-top:8px">라오어 무한매수 V4.0 공식 용어 — <b>T</b> 진행률 · <b>별지점</b> 평단 대비 목표(%) · <b>A</b> 평단 · <b>R</b> 잔여 시드 · <b>H</b> 보유 수량 · <b>S</b> 분할 수</p>
       <p class="hint">${esc(kindKo)} · 기준가 ${usd((plan&&plan.close_ref)||book.P)} · 시드 ${usd(pf.capital,0)} · 목표 ±${(Number(pf.tau||0)*100).toFixed(0)}% · ${num(pf.S,0)}분할</p>
     </div>`;
 
@@ -3128,8 +3278,45 @@ function renderV4(){
 
   renderV4Trades();
   renderV4Chart();
+  renderV4Runs();
   renderPfChips();
   renderQuick();
+}
+
+/* ═══════════ 실행 로그 — 워크플로가 state.last_runs에 남긴 한글 기록 ═══════════ */
+function runLogHTML(list, opts){
+  const rows = Array.isArray(list) ? list : [];
+  if(!rows.length){
+    return '<div class="empty">아직 기록이 없습니다. 잔고 점검·주문·정산을 한 번 실행하면 여기에 한글로 남습니다.</div>';
+  }
+  return rows.map(function(e){
+    const ok = !!e.ok;
+    const when = String(e.at || '').replace('T', ' ').slice(0, 16);
+    const nums = (e.orders || []).map(function(o){ return o.order_no || o.rsrv_ord_no; }).filter(Boolean);
+    const bal = e.balance || {};
+    const balTxt = bal.available == null ? ''
+      : ('매수가능 ' + usd(bal.available) + (bal.need == null ? '' : ' · 필요 ' + usd(bal.need))
+         + (bal.short ? ' · 부족 ' + usd(bal.short) : '')
+         + (bal.rp_sell_needed == null ? '' : (bal.rp_sell_needed ? ' · 외화RP 매도 필요' : ' · 외화RP 매도 불필요')));
+    return '<div class="r ' + (ok ? 'ok' : 'no') + '">'
+      + '<div class="h"><span class="tag ' + (ok ? 'ok' : 'no') + '">' + (ok ? '성공' : '실패') + '</span>'
+      + '<b>' + esc(e.mode || '') + (e.pf ? ' · ' + esc(e.pf) : '') + '</b>'
+      + (e.source === 'infinivr-pwa' ? '<span class="tag">화면 기록</span>' : '<span class="tag">워크플로</span>')
+      + '<span class="muted">' + esc(when) + '</span></div>'
+      + '<div class="s">' + esc(e.summary || '') + '</div>'
+      + (e.reason ? '<div class="n" style="color:#a92c2c">사유: ' + esc(e.reason) + '</div>' : '')
+      + (nums.length ? '<div class="n">주문번호 ' + esc(nums.slice(0, 8).join(', ')) + (nums.length > 8 ? ' …' : '') + '</div>' : '')
+      + (balTxt ? '<div class="n">' + esc(balTxt) + '</div>' : '')
+      + '</div>';
+  }).join('');
+}
+function renderV4Runs(){
+  const box = $('v4runs');
+  if(!box) return;
+  const list = (STATE && Array.isArray(STATE.last_runs)) ? STATE.last_runs : [];
+  const pid = ((DATA && DATA.v4 && DATA.v4.portfolio) || {}).id || '';
+  const mine = list.filter(function(e){ return !e.pf || !pid || String(e.pf) === String(pid); });
+  box.innerHTML = runLogHTML(mine.length ? mine : list);
 }
 
 /* ═══════════ 거래 내역(체결) ═══════════ */
@@ -3727,7 +3914,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v2';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v3';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -4022,10 +4209,17 @@ function renderQuick(){
   const sample = (MODE === 'sample');
   const mo = $('manualOrderBtn'), rb = $('refreshAccountBtn');
   if(mo){
-    const blocked = (V4_ORD_LEFT === 0) || (V4_ORD_DONE > 0);
+    let blocked = false, why = '';
+    const v = (DATA && DATA.v4) || {};
+    if(!v.plan){ blocked = true; why = '오늘 주문표가 없습니다 — 먼저 잔고·주문표를 새로고침해 주세요'; }
+    else {
+      const pos = v4ordPos(v);
+      if(pos.pending){ blocked = true; why = '주문 결과 확인 중입니다 — 결과가 들어온 뒤에 다시 주문해 주세요'; }
+      else if(pos.baseLeft > 0 && pos.baseDone > 0){ blocked = true; why = '일부 줄이 이미 주문되어 남은 줄만 다시 낼 수 없습니다'; }
+      else if(pos.baseLeft === 0 && !pos.optLeft){ blocked = true; why = '오늘 주문·체결이 모두 끝났습니다'; }
+    }
     mo.disabled = !live || blocked;
-    mo.title = !live ? '' : (V4_ORD_LEFT === 0 ? '오늘 주문·체결이 모두 끝났습니다'
-      : (V4_ORD_DONE > 0 ? '일부 주문이 이미 나가 오늘은 추가 주문을 넣지 않습니다' : ''));
+    mo.title = !live ? '' : why;
   }
   if(rb) rb.disabled = !live;
   const note = $('quickNote');
@@ -4063,12 +4257,22 @@ function openManualOrder(){
 
   const kind = plan.kind || (v.dash && v.dash.mode) || 'general';
   const kindKo = {first:'첫 매수', general:'일반', reverse:'리버스'}[kind] || kind;
-  /* 매수표에서 체크한 '선택 추가(리버스)' 줄만 수동 주문에 더한다(기본 주문은 언제나 전부 나간다). */
+  /* 매수표에서 체크한 '선택 추가(리버스)' 줄 — 기본 주문이 이미 나간 뒤에는 이 줄만 따로 낸다. */
   const rows = v4ordRows(v);
-  const sm = v4ordStatusMap(v, rows);
-  const extras = rows.filter(function(r){ return r.optional && !sm.map[r.key] && V4_OPTSEL[r.key]; })
+  const pos = v4ordPos(v);
+  const sm = pos.sm;
+  const extras = rows.filter(function(r){ return r.optional && !v4ordDoneKey(r.key, sm)
+        && sm.map[r.key] !== 'pending' && V4_OPTSEL[r.key]; })
                      .map(function(r){ return r.o; });
-  const lines = orders.concat(extras);
+  const extraOnly = (pos.baseLeft === 0 && pos.baseDone > 0);
+  if(pos.pending){ toast('이미 주문을 보내 결과를 확인 중입니다. 결과가 들어온 뒤에 다시 주문해 주세요.'); return; }
+  if(extraOnly && !extras.length){
+    toast('기본 주문은 이미 나갔습니다. 폭락 대비 선택 추가 줄을 체크하면 그 줄만 더 낼 수 있어요.'); return;
+  }
+  if(!extraOnly && pos.baseDone > 0 && pos.baseLeft > 0){
+    toast('일부 줄이 이미 주문되어 남은 줄만 다시 낼 수 없습니다(중복 방지). 주문표 잠금을 풀거나 잔고를 확인해 주세요.'); return;
+  }
+  const lines = extraOnly ? extras.slice() : orders.concat(extras);
   const buys = lines.filter(o=>o.side==='buy' && o.role!=='ladder_buy' && o.role!=='ladder_opt');
   const ladders = lines.filter(o=>o.role==='ladder_buy');
   const sells = lines.filter(o=>o.side==='sell');
@@ -4077,26 +4281,29 @@ function openManualOrder(){
   const row = (o)=>`<tr><td>${o.side==='buy'?'<b style="color:#e03a3a">매수</b>':'<b style="color:#2f74dd">매도</b>'}</td>
     <td>${esc(o.role_ko || o.role)}${o.optional?' <span class="optbadge">선택</span>':''}</td><td>${esc(String(o.ord_dvsn_name||'').split('(')[0])}</td>
     <td>${o.price==null?'MOC':usd(o.price)}</td><td>${num(o.qty,0)}</td><td>${usd(o.cash)}</td></tr>`;
+  const dup = v4dupInfo(pf, plan);
 
   card.innerHTML = `
-    <h3>지금 수동 주문을 넣을까요?</h3>
+    <h3>${extraOnly ? '선택 추가(리버스) 주문을 넣을까요?' : '지금 수동 주문을 넣을까요?'}</h3>
     <p>한국투자증권 <b>실계좌</b>로 아래 주문이 바로 나갑니다. 내용을 확인해 주세요.</p>
     <div class="kv"><span>장부</span><b>${esc((pf.name || pf.symbol || '—') + (pf.id ? ' (#' + pf.id + ')' : ''))}</b></div>
     <div class="kv"><span>종목</span><b>${esc(pf.symbol || '—')} · ${esc(kindKo)}</b></div>
     <div class="kv"><span>기준가</span><b>${usd((plan && plan.close_ref) || (pf.book && pf.book.P))}</b></div>
     <div class="kv"><span>매수 합계${(ladders.length||extras.length) ? ' (최대 주문 증거금)' : ''}</span><b>${usd(buyTotal)}</b>${ladders.length ? ' <span class="muted small">(사다리 '+ladders.length+'건 포함)</span>' : ''}</div>
     <div class="kv"><span>매도 합계</span><b>${usd(sellTotal)}</b></div>
-    <div class="kv"><span>선택 추가(리버스)</span><b>${extras.length ? extras.length + '건 포함' : '없음'}</b></div>
+    <div class="kv"><span>선택 추가(리버스)</span><b>${extras.length ? (extraOnly ? extras.length + '건만 전송' : extras.length + '건 포함') : '없음'}</b></div>
     <div class="kv"><span>주문 건수</span><b>매수 ${buys.length+ladders.length+extras.length} · 매도 ${sells.length}</b></div>
+    <div class="kv"><span>중복 주문 확인</span><b style="color:${dup.warn ? '#a92c2c' : 'var(--green)'}">${esc(dup.text)}</b></div>
     <div class="ord-scroll"><table class="ord-tbl"><thead><tr><th>구분</th><th>주문</th><th>방식</th><th>가격</th><th>수량</th><th>금액</th></tr></thead>
       <tbody>${lines.map(row).join('')}</tbody></table></div>
-    ${extras.length ? '<p class="hint" style="margin:6px 0 0">체크한 선택 추가 ' + extras.length + '건은 주문 직전에 저장소 <b>v4/state.json</b>에 남겨 워크플로가 함께 냅니다. 보내지 못하면 다음 주문표에도 남지 않습니다.</p>' : ''}
+    ${extras.length ? '<p class="hint" style="margin:6px 0 0">체크한 선택 추가 ' + extras.length + '건은 주문 직전에 저장소 <b>v4/state.json</b>에 남겨 워크플로가 ' + (extraOnly ? '이 줄만 다시 냅니다' : '함께 냅니다') + '. 보내지 못하면 다음 주문표에도 남지 않습니다.</p>' : ''}
+    ${v4apiPreview(pf, lines)}
     <label class="chk"><input type="checkbox" id="moChk">
       <span>위 주문 내용을 확인했고, 실제 계좌로 주문이 나가는 것에 동의합니다.</span></label>
     ${bioOn() ? '<p class="tiny muted" style="margin:8px 0 0;font-size:11.5px">🔒 지문·얼굴 확인 후 실행돼요.</p>' : ''}
     <div class="btns">
       <button class="btn line" id="moCancel">취소</button>
-      <button class="btn dark" id="moOk" disabled>주문 넣기</button>
+      <button class="btn dark" id="moOk" disabled>${extraOnly ? '선택 추가 ' + lines.length + '건 넣기' : '주문 넣기'}</button>
     </div>`;
   $('modal').hidden = false;
   $('moCancel').onclick = closeModal;
@@ -4107,7 +4314,7 @@ function openManualOrder(){
     if(bioOn() && !(await bioGuard())) return;
     /* 선택 추가 줄은 워크플로가 다시 계산하므로, 고른 가격을 v4/state.json에 먼저 남긴다. */
     if(extras.length || (STATE && STATE.manual_ladder_pick)){
-      const okPick = await v4writeLadderPick(pf, extras);
+      const okPick = await v4writeLadderPick(pf, extras, extraOnly);
       if(!okPick){
         toast('선택한 추가 매수 목록을 저장하지 못해 주문을 보내지 않았어요. 잠시 뒤 다시 시도해 주세요.');
         return;
@@ -4119,27 +4326,75 @@ function openManualOrder(){
     const inputs = {mode:'order', live:'true'};
     const ref = Number((plan && plan.close_ref) || (pf.book && pf.book.P) || 0);
     if(ref > 0) inputs.price = String(ref);
-    const sent = await runDispatch(RUNNERS.v4, inputs, '수동 주문 · ' + (pf.symbol || pf.id || ''));
-    if(sent) v4ordMarkPlaced(v, extras);   /* 보낸 줄(기본 + 체크한 선택 추가)만 [주문 완료]로 잠근다 */
+    if(extraOnly) inputs.force = 'true';      /* 오늘 기본 주문이 이미 나갔으니 선택 추가 줄만 다시 낸다 */
+    const sent = await runDispatch(RUNNERS.v4, inputs,
+      (extraOnly ? '선택 추가 주문 · ' : '수동 주문 · ') + (pf.symbol || pf.id || ''));
+    /* 보내기만으로 [주문 완료]로 잠그지 않는다 — 실제 결과는 워크플로가 state.json에 남긴다. */
+    if(sent){
+      v4ordMarkSent(v, extras);
+      toast('주문 요청을 보냈어요. 결과(주문·체결·실패)는 워크플로가 끝나면 이 표에 반영됩니다.');
+    }
   };
 }
 
+/* 중복 주문 점검 — 오늘(미국 날짜) 주문·체결 기록과 지금 주문표를 비교해 팝업에 보여 준다. */
+function v4dupInfo(pf, plan){
+  const S = STATE || {};
+  const pid = String((pf && pf.id) || '');
+  const date = plan ? (v4ordPlanDate(pid) || '') : '';
+  const nd = String(date).replace(/-/g, '');
+  const hist = (((S.orders || {}).history) || []).filter(function(h){
+    return String(h.pf || '') === pid && String(h.date || '').replace(/-/g, '') === nd;
+  });
+  const placed = hist.filter(function(h){ return h.status === 'placed' || h.status === 'partial'; });
+  const settled = (((S.settle || {}).history) || []).filter(function(st){
+    return String(st.pf || '') === pid && String(st.date || '').replace(/-/g, '') === nd;
+  });
+  const filledN = settled.reduce(function(a, st){ return a + ((st.trades || []).length); }, 0);
+  if(!date) return {warn:false, text:'중복 주문 없음 (오늘 주문 기록이 없습니다)'};
+  if(placed.length || filledN){
+    return {warn:true, text:'기존 당일 주문 ' + placed.length + '건 · 체결 ' + filledN + '건 있음 — 새 기본 주문은 중복 방지로 건너뜁니다'};
+  }
+  return {warn:false, text:'중복 주문 없음 (미국 ' + nd + ' 기준 주문·체결 기록 0건)'};
+}
+
+/* 주문 확인 팝업의 '실제 API 코드' — 증권사로 나가는 메서드·URL·TR_ID·요청 JSON을 그대로,
+   AppKey/Secret/계좌번호만 가린다. */
+function v4apiPreview(pf, lines){
+  const host = 'https://openapi.koreainvestment.com:9443';
+  const path = '/uapi/overseas-stock/v1/trading/order';
+  const blocks = (lines || []).slice(0, 12).map(function(o){
+    const tr = o.side === 'sell' ? 'TTTT1006U' : 'TTTT1002U';
+    const body = {CANO:'********', ACNT_PRDT_CD:'**', OVRS_EXCG_CD:(o.exchange || pf.exchange || 'AMEX'),
+      PDNO:(o.symbol || pf.symbol), ORD_QTY:String(o.qty),
+      OVRS_ORD_UNPR:(o.price == null ? '0' : Number(o.price).toFixed(2)),
+      ORD_SVR_DVSN_CD:'0', ORD_DVSN:(o.ord_dvsn || '00')};
+    return '<span class="c"># ' + esc(o.role_ko || o.role || '') + ' ' + (o.side==='buy'?'매수':'매도') + ' ' + num(o.qty,0) + '주</span>\n'
+      + '<span class="m">POST</span> ' + host + path + '\n'
+      + 'Content-Type: application/json; charset=utf-8\n'
+      + 'authorization: Bearer ****\nappkey: ****\nappsecret: ****\n'
+      + '<span class="k">tr_id</span>: ' + tr + '\ncusttype: P\nhashkey: ****\n\n'
+      + esc(JSON.stringify(body));
+  });
+  return '<div class="apibox">' + blocks.join('\n\n') + (lines.length > 12 ? '\n\n<span class="c">… ' + (lines.length - 12) + '건 더 (같은 형식)</span>' : '') + '</div>'
+    + '<p class="apinote">한국투자증권 실제 주문 API로 나가는 요청입니다. 키·시크릿·계좌번호는 가렸습니다(****). LOC 주문은 ORD_DVSN 34, 지정가는 00입니다.</p>';
+}
+
 /* 매수표에서 체크한 '선택 추가(리버스)' 가격을 v4/state.json에 남긴다 — 워크플로(kis_v4.py)가 읽어 함께 낸다. */
-async function v4writeLadderPick(pf, extras){
+async function v4writeLadderPick(pf, extras, extraOnly){
   const prices = (extras || []).map(function(o){ return Number(o.price); })
     .filter(function(p){ return isFinite(p) && p > 0; });
   try{
+    const entry = prices.length
+      ? {pid:String((pf && pf.id) || ''), prices:prices, extra_only:!!extraOnly, at:kstIso(), by:'infinivr-pwa'}
+      : null;
     await ghWriteJson('v4/state.json', (st)=>{
-      if(prices.length){
-        st.manual_ladder_pick = {pid:String((pf && pf.id) || ''), prices:prices, at:kstIso(), by:'infinivr-pwa'};
-      }else{
-        delete st.manual_ladder_pick;
-      }
+      if(entry) st.manual_ladder_pick = entry;
+      else delete st.manual_ladder_pick;
       st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
       return st;
-    }, 'v4: 선택 추가(리버스) ' + prices.length + '건 — InfiniVR PWA');
-    if(STATE) STATE.manual_ladder_pick = prices.length
-      ? {pid:String((pf && pf.id) || ''), prices:prices, at:kstIso(), by:'infinivr-pwa'} : null;
+    }, 'v4: 선택 추가(리버스) ' + prices.length + '건' + (extraOnly ? ' (기본 주문 외 추가)' : '') + ' — InfiniVR PWA');
+    if(STATE) STATE.manual_ladder_pick = entry;
     return true;
   }catch(err){
     const code = (err && err.message) || 'ERR';
@@ -4243,8 +4498,16 @@ async function pollRun(R){
     if(hit.status === 'completed'){
       stopPoll(R);
       const ok = hit.conclusion === 'success';
+      /* 보내기만 했던 '확인 중' 표시를 지운다 — 성공이면 state의 실제 결과(주문·체결)가,
+         실패면 남은 주문표가 다시 주문 가능한 상태로 보인다. */
+      if(R === RUNNERS.v4 && DATA && DATA.v4){
+        v4ordClearPending(DATA.v4);
+        renderV4Sheet(DATA.v4);
+        renderQuick();
+      }
       toast(ok ? '실행이 끝났어요(성공). 장부를 새로 불러옵니다.'
-               : '실행이 ' + (hit.conclusion === 'cancelled' ? '취소됐어요' : '실패했어요') + '. 실행 로그를 확인해 주세요.');
+               : '실행이 ' + (hit.conclusion === 'cancelled' ? '취소됐어요' : '실패했어요') + '. 실행 로그에서 사유를 확인해 주세요.');
+      if(R === RUNNERS.vr) vru_logRunResult(R, ok, hit.conclusion, hit.html_url);
       if(ok) setTimeout(()=>{ if(MODE === 'live' && TOKEN) loadLive({keep:true}); }, 4000);
     }
   }catch(err){
@@ -4304,8 +4567,8 @@ $('manualOrderBtn').onclick = openManualOrder;
 })();
 $('refreshAccountBtn').onclick = dispatchBalance;
 
-/* ═══════════ 자동 주문 스위치 — 포트폴리오별 ═══════════ */
-$('autoBanner').onclick = () => openAutoModal(((DATA.v4 && DATA.v4.portfolio) || {}).id);
+/* ═══════════ 자동 주문 스위치 — 포트폴리오별(설정 탭 ↔ 무한매수 탭 '자동 실행' 카드) ═══════════ */
+function openAutoFromCard(){ openAutoModal(((DATA.v4 && DATA.v4.portfolio) || {}).id); }
 
 function openAutoModal(pid){
   const p = pfList().find(x => x.id === pid) || null;
@@ -5330,7 +5593,7 @@ function vru_renderSheet(){
   $('sheetTitle').textContent = vru_TAB==='buy'? '매수표' : '매도표';
   const lim = vru_P ? vru_pctOrd(vru_usageLimit(vru_P)) : '—';
   $('sheetMeta').textContent = (vru_P? vru_P.symbol : '') + ' · ' +
-    ((vru_CFG.trde==='30'?'LOC':'지정가') + ' · 기간 잔량 · 한도 ' + lim + (vru_P? ' ('+vru_usd(vru_budgetTotal(vru_P))+')' : ''));
+    ('지정가(00) 고정 · 기간 잔량 · 한도 ' + lim + (vru_P? ' ('+vru_usd(vru_budgetTotal(vru_P))+')' : ''));
   if(!data.length){
     box.innerHTML = `<div class="empty">${(vru_LADDER.notes && vru_LADDER.notes[vru_TAB]) || '표시할 구간이 없습니다.'}</div>`;
   } else {
@@ -5392,6 +5655,15 @@ function vru_renderSheetBanner(){
     }
   }
   box.innerHTML = html;
+  const wl = $('vruWarnLine');
+  if(wl){
+    const w = [];
+    const auto = !!(vru_P.auto_order_enabled || vru_P.auto_cycle_order);
+    if(!auto) w.push('<b>테마 자동 주문 OFF</b> — 이 VR은 사이클이 끝나도 자동 정산·예약 전송을 하지 않습니다. 지금은 아래 버튼으로 직접 보내야 합니다.');
+    w.push('<b>주문 방식</b> — 지정가(지정가 00) 고정 · 기간 잔량 예약입니다. LOC는 쓰지 않습니다.');
+    w.push('<b>미리 체크하지 않는 것</b> — 예약주문은 증거금·잔고·가격제한폭을 미리 확인하지 않으므로 접수 때 거부될 수 있고, 정규장 개시 후 접수하면 익일 정규장으로 넘어갑니다.');
+    wl.innerHTML = w.join('<br>');
+  }
 }
 
 /* 하단 주문 버튼 — 이 탭에 남은 줄이 없으면 잠근다 */
@@ -5473,6 +5745,38 @@ function vru_renderSnaps(){
   box.innerHTML = baseRow + (rows || '<div class="tempty">사이클 갱신 이력이 없습니다.</div>');
 }
 
+/* 키움 실행은 워크플로 권한이 읽기 전용이라 스크립트가 state를 커밋하지 못한다.
+   그래서 화면이 실행 결과(성공/실패)를 vr/state.json last_runs에 직접 한 줄 남긴다. */
+async function vru_logRunResult(R, ok, conclusion, url){
+  if(!(MODE === 'live' && TOKEN)) return;
+  if(!(VRSTATE && Array.isArray(VRSTATE.profiles))) return;
+  const label = (R && R.st && R.st.label) || 'VR 실행';
+  const entry = {at: kstIso(), mode:'vr', pf:(vru_P ? vru_P.id : ''), ok:!!ok,
+    summary: label + ' — ' + (ok ? '실행 성공' : '실행 실패'),
+    reason: ok ? '' : ('워크플로 결론: ' + (conclusion || '실패') + ' — GitHub 실행 로그를 확인하세요'),
+    orders:[], balance:{}, detail:[], url:(url || ''), source:'infinivr-pwa', by:'화면 기록'};
+  try{
+    const obj = await ghWriteJson('vr/state.json', (s)=>{
+      const runs = Array.isArray(s.last_runs) ? s.last_runs : [];
+      runs.unshift(entry);
+      s.last_runs = runs.slice(0, 10);
+      s.updated_at = kstIso(); s.updated_by = 'infinivr-pwa';
+      return s;
+    }, 'vr: 실행 기록 — ' + label);
+    VRSTATE = obj;
+    vru_renderRuns();
+  }catch(e){ /* 기록 실패는 실행 결과를 막지 않는다 */ }
+}
+
+function vru_renderRuns(){
+  const box = $('vrRuns');
+  if(!box) return;
+  if(!vru_P){ box.innerHTML = ''; return; }
+  const list = (VRSTATE && Array.isArray(VRSTATE.last_runs)) ? VRSTATE.last_runs : [];
+  const mine = list.filter(function(e){ return !e.pf || String(e.pf) === String(vru_P.id); });
+  box.innerHTML = runLogHTML(mine.length ? mine : list);
+}
+
 function vru_recalc(){
   if(!vru_P) return;
   vru_syncBands(vru_P);
@@ -5498,7 +5802,7 @@ function vru_recalc(){
       vru_SEL[t] = (vru_SEL[t]||[]).filter(i => valid.indexOf(i) >= 0);
     }
   });
-  vru_renderDetail(); vru_renderBook(); vru_renderSheet(); vru_renderLog(); vru_renderTrades(); vru_renderSnaps();
+  vru_renderDetail(); vru_renderBook(); vru_renderSheet(); vru_renderLog(); vru_renderTrades(); vru_renderSnaps(); vru_renderRuns();
 }
 function vru_pushLog(act, extra){
   if(!vru_P) return;
@@ -5933,7 +6237,7 @@ vrg('l_price').addEventListener('change', e=>{
   const v = Number(e.target.value)||0;
   vru_P.price = v; vru_persist(); vru_recalc();
 });
-vrg('l_trde').addEventListener('change', e=>{ vru_CFG.trde = e.target.value; vru_save(vru_K.cfg, vru_CFG); vru_recalc(); });
+/* 매매구분은 지정가(00) 고정 — 선택 UI 없음 */
 vrg('unitSel').addEventListener('change', e=>{ vru_CFG.unit = Number(e.target.value)||1; vru_save(vru_K.cfg, vru_CFG); vru_SEL = {buy:[],sell:[]}; vru_recalc(); });
 vrg('l_start').addEventListener('change', e=>{ vru_CFG.rsrvStart = e.target.value; vru_save(vru_K.cfg, vru_CFG); });
 vrg('l_end').addEventListener('change', e=>{ vru_CFG.rsrvEnd = e.target.value; vru_save(vru_K.cfg, vru_CFG); });
@@ -6345,7 +6649,7 @@ function vru_loadCfg(){
   const c = (VRSTATE && VRSTATE.config) || {};
   vru_CFG.fee = (c.fee == null) ? vru_CFG0.fee : Number(c.fee);
   vru_CFG.unit = Math.max(1, Math.floor(Number(c.unit) || 1));
-  vru_CFG.trde = (c.trde === '30') ? '30' : '00';
+  vru_CFG.trde = '00';        /* VR 주문 방식은 지정가(00) 고정 — LOC 선택 없음 */
   vru_CFG.addPool = !(c.addPool === false);
 }
 async function vru_writeCfg(label){
@@ -6357,7 +6661,7 @@ async function vru_writeCfg(label){
     const obj = await ghWriteJson('vr/state.json', (st)=>{
       st.config = Object.assign({}, st.config || {}, {
         fee: Number(vru_CFG.fee) || 0, unit: Math.max(1, Math.floor(Number(vru_CFG.unit) || 1)),
-        trde: vru_CFG.trde === '30' ? '30' : '00', addPool: !!vru_CFG.addPool
+        trde: '00', addPool: !!vru_CFG.addPool
       });
       st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
       return st;
@@ -6499,7 +6803,7 @@ function vru_fillBookInputs(){
   $('l_start').value = vru_P.cycStart || '';
   $('l_end').value = vru_P.cycEnd || '';
   $('l_days').value = Math.max(1, vru_diffDays(vru_P.cycStart, vru_P.cycEnd));
-  $('l_trde').value = vru_CFG.trde;
+  if($('l_trde')) $('l_trde').value = '00';
   $('unitSel').value = String(vru_CFG.unit);
   $('f_date').value = vru_todayStr();
   const cc = $('c_cycleDays'); if(cc) cc.value = vru_P.cycleDays;
@@ -6730,6 +7034,28 @@ function vru_doRsrv(){
 }
 
 /* ── 주문 확인·전송 ────────────────────────────────────────────────────── */
+/* 키움 실제 예약주문 API 코드 미리보기 — 메서드·URL·api-id·TR 요청 JSON. 계좌·키는 가린다. */
+function vru_apiPreview(p, rows, side){
+  const host = 'https://api.kiwoom.com';
+  const path = '/api/us/ordr';
+  const apiId = side === 'buy' ? 'ust21200' : 'ust21201';
+  const start = (p.cycStart || '').replace(/-/g, '');
+  const end = (p.cycEnd || '').replace(/-/g, '');
+  const blocks = (rows || []).slice(0, 12).map(function(r){
+    const body = {stex_tp:(p.stex || 'ND'), stk_cd:String(p.symbol || '').toUpperCase(),
+      ord_qty:String(Number(r.qty) || 1), trde_tp:'00', rsrv_ord_tp:'2',
+      rsrv_strt_dt:start, rsrv_end_dt:end, ord_uv:Number(r.price).toFixed(2)};
+    return '<span class="c"># ' + vru_n0(r.qty) + '주 @ ' + vru_usd(r.price) + '</span>\n'
+      + '<span class="m">POST</span> ' + host + path + '\n'
+      + 'Content-Type: application/json;charset=UTF-8\n'
+      + '<span class="k">api-id</span>: ' + apiId + '\nauthorization: Bearer ****\ncont-yn: N\nnext-key: \n\n'
+      + esc(JSON.stringify(body));
+  });
+  return '<div class="apibox">' + blocks.join('\n\n')
+    + (rows.length > 12 ? '\n\n<span class="c">… ' + (rows.length - 12) + '건 더 (같은 형식)</span>' : '') + '</div>'
+    + '<p class="apinote">키움증권 실제 기간예약 주문 API로 나가는 요청입니다(api-id ust21200 매수 / ust21201 매도, trde_tp 00 지정가, rsrv_ord_tp 2 기간예약). 앱키·시크릿·계좌번호는 가렸습니다(****).</p>';
+}
+
 function vru_openConfirm(idxList, source, orderKind){
   if(!vru_P){ vru_toast('VR을 먼저 선택해 주세요.'); return; }
   const data = vru_LADDER[vru_TAB] || [];
@@ -6737,13 +7063,15 @@ function vru_openConfirm(idxList, source, orderKind){
   const side = vru_TAB;
   const kind = orderKind || 'reserve';
   const sideLabel = side === 'buy' ? '매수' : '매도';
-  const trdeLabel = vru_CFG.trde === '30' ? 'LOC' : '지정가';
+  const trdeLabel = '지정가';
   /* 사이클 고정 표에서 아직 주문하지 않은 줄만 보낼 수 있다 */
   const whole = (vru_buildLadder(vru_sheetBase(vru_P), side) || {rows:[]}).rows
     .filter(r=> r && r.qty && !vru_rowState(vru_P, side, r));
   const total = whole.reduce((s,r)=> s + (side === 'buy' ? (r.cash || r.qty*r.price) : r.qty*r.price), 0);
   const acct = vru_P.account ? ('실전 · ' + vru_maskAcct(vru_P.account)) : '실전 · 저장소 Secrets';
   const period = (vru_P.cycStart ? vru_P.cycStart.replace(/-/g,'.') : '—') + ' ~ ' + (vru_P.cycEnd ? vru_P.cycEnd.replace(/-/g,'.') : '—');
+  const doneNow = ((vru_sheetOf(vru_P).orders) || []).length;
+  const dupN = doneNow;
   if(!whole.length){
     vru_toast('이번 사이클 ' + sideLabel + '는 예약·체결이 끝나 보낼 주문이 남아 있지 않습니다.');
     return;
@@ -6773,17 +7101,19 @@ function vru_openConfirm(idxList, source, orderKind){
     <div style="border:1px solid var(--rule);border-radius:10px;padding:10px 12px;margin:8px 0 10px;background:var(--paper)">
       <div class="kv"><span>계좌</span><span><b>실전</b> (${esc(acct)})</span></div>
       <div class="kv"><span>구분</span><span style="color:${side==='buy'?'var(--buy)':'var(--sell)'}"><b>${sideLabel} 주문입니다</b></span></div>
-      <div class="kv"><span>주문 방식</span><span><b>기간 잔량 예약 · ${trdeLabel}</b></span></div>
+      <div class="kv"><span>주문 방식</span><span><b>기간 잔량 예약 · ${trdeLabel}(00)</b></span></div>
       <div class="kv"><span>예약 기간</span><span><b>${period}</b></span></div>
       <div class="kv"><span>종목 · 건수</span><span><b>${esc(vru_P.symbol)}</b> (${esc(vru_P.stex||'ND')}) · ${whole.length}건</span></div>
+      <div class="kv"><span>중복 주문 확인</span><span><b style="color:${dupN ? '#a92c2c' : 'var(--ok)'}">${dupN ? ('기존 예약·체결 ' + dupN + '건 있음 — 같은 줄은 건너뜀') : '중복 주문 없음 (이번 사이클 예약·체결 기록 0건)'}</b></span></div>
     </div>
     <div class="lines">${whole.map(r=>`<div class="line"><span>${vru_n0(r.qty)}주</span><span>@ ${vru_n2(r.price)}</span><span class="t">${vru_usd(r.qty*r.price)}</span></div>`).join('')}</div>
     <div class="kv" style="margin-top:6px"><span>총 주문 금액</span><span><b>${vru_usd(total)}</b></span></div>
     ${picked.length && picked.length !== whole.length
       ? `<div class="warn">줄 ${picked.length}개를 골랐지만, 지금 워크플로는 <b>고른 줄만 보내는 기능이 없어</b> 이 VR의 ${sideLabel} 사다리 ${whole.length}건이 모두 전송됩니다.</div>` : ''}
+    ${vru_apiPreview(vru_P, whole, side)}
     <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 6px;padding:10px 12px;border:1px solid var(--sell);border-radius:10px;cursor:pointer;font-size:13.5px;line-height:1.4">
       <input type="checkbox" id="chkConfirmOrder" style="margin-top:3px;width:16px;height:16px;flex:0 0 auto">
-      <span>위 내용(<b>${sideLabel} · 기간 잔량 예약 · ${trdeLabel}</b>)을 확인했으며 <b>실전 계좌</b>로 주문을 보냅니다.</span>
+      <span>위 내용(<b>${sideLabel} · 기간 잔량 예약 · ${trdeLabel}(00)</b>)을 확인했으며 <b>실전 계좌</b>로 주문을 보냅니다.</span>
     </label>
     <div class="warn" style="border-color:var(--rule);color:var(--muted);background:transparent">
       예약주문은 증거금·잔고·가격제한폭을 미리 체크하지 않습니다. 실제 주문 시점에 거부될 수 있고,
@@ -6805,7 +7135,7 @@ async function vru_sendOrders(list, side, live, orderKind){
   if(bioOn() && !(await bioGuard())) return;
   const nm = vru_P.name || vru_P.id;
   vru_dispatch({mode:'reserve', live:'true', profile:vru_P.id,
-    trde:(vru_CFG.trde === '30' ? '30' : '00'), confirm:'LIVE'},
+    trde:'00', confirm:'LIVE'},
     'VR 예약주문 · ' + nm + ' · ' + (side === 'buy' ? '매수' : '매도') + ' ' + list.length + '건');
   /* 보낸 줄은 이번 사이클에서 '예약 완료'로 잠근다(같은 줄을 또 보내지 않도록) */
   vru_markOrders(side, list, 'reserved');
@@ -6837,7 +7167,7 @@ function vru_saveCfgAction(){
 /* ── 조건 저장(사다리 패널) ────────────────────────────────────────────── */
 function vru_saveLadderAction(){
   const unitTxt = ({'1':'1주','10':'10주','100':'100주'})[$('unitSel').value] || $('unitSel').value;
-  const trdeTxt = $('l_trde').value === '30' ? 'LOC' : '지정가';
+  const trdeTxt = '지정가(00) 고정';
   vru_confirmAction({
     icon:'💾', title:'조건 저장',
     desc:'지금 고른 <b>표기 단위·매매구분</b>을 비공개 저장소의 config에 저장합니다. 다음 주문표와 예약주문에 이 조건이 쓰입니다.',
@@ -6847,7 +7177,7 @@ function vru_saveLadderAction(){
     unchanged:['키움 계좌에 주문은 나가지 않습니다','장부(V·Pool·보유)는 그대로입니다'],
     onConfirm: async ()=>{
       vru_CFG.unit = Number($('unitSel').value) || 1;
-      vru_CFG.trde = $('l_trde').value === '30' ? '30' : '00';
+      vru_CFG.trde = '00';                   /* VR 주문 방식은 지정가(00) 고정 */
       const ok = await vru_writeCfg('vr: 사다리 조건 (단위 ' + vru_CFG.unit + ' · ' + vru_CFG.trde + ') — InfiniVR PWA');
       if(ok){ vru_recalc(); vru_toast('조건을 저장했어요.'); }
     }
@@ -6863,28 +7193,13 @@ function vru_reload(){
 /* 새 버튼 연결 */
 (function vru_wire(){
   const on = (id, fn)=>{ const el = $(id); if(el) el.addEventListener('click', fn); };
-  on('btnPlan', ()=>{
-    vru_confirmAction({
-      icon:'🧮', title:'주문표만 계산',
-      desc:'네트워크 호출 없이 저장소 장부로 <b>예약 주문표</b>만 다시 계산해 실행 로그에 남깁니다. 주문은 나가지 않습니다.',
-      detail: vru_cfRow('실행', 'plan · dry-run') + vru_cfRow('대상', vru_P ? (vru_P.name||vru_P.id) : '전체'),
-      changes:['실행 로그에 사다리·예약주문 예정 건수가 남습니다'],
-      unchanged:['장부·주문표·계좌는 그대로입니다','주문은 나가지 않습니다'],
-      onConfirm: ()=> vru_dispatch({mode:'plan', live:'false', profile: vru_P ? vru_P.id : ''}, 'VR 주문표 계산(드라이런)')
-    });
-  });
+  on('btnPlan', ()=> vru_dispatch({mode:'plan', live:'false', profile: vru_P ? vru_P.id : ''}, 'VR 주문표 계산(드라이런)'));
   on('btnSaveCfg', vru_saveCfgAction);
   on('btnSaveLadder', vru_saveLadderAction);
   on('btnCycleDates', ()=>{
     if(!vru_P) return;
-    vru_confirmAction({
-      icon:'📆', title:'이번 사이클 기간',
-      desc:'이 VR의 이번 사이클 기간을 보여 줍니다. 예약 기간은 실행할 때 워크플로가 이 값을 그대로 보냅니다.',
-      detail: vru_cfRow('이번 사이클', vru_rangeTxt(vru_P.cycStart, vru_P.cycEnd)) + vru_cfRow('실행 방식', '기간 잔량 예약'),
-      changes:['아래 칸에 이번 사이클 기간을 다시 채웁니다'],
-      unchanged:['장부와 주문 금액·수량은 그대로입니다','주문은 나가지 않습니다'],
-      onConfirm: ()=>{ vru_fillBookInputs(); vru_toast('이번 사이클 기간으로 채웠어요 — ' + vru_rangeTxt(vru_P.cycStart, vru_P.cycEnd)); }
-    });
+    vru_fillBookInputs();
+    vru_toast('이번 사이클 기간으로 채웠어요 — ' + vru_rangeTxt(vru_P.cycStart, vru_P.cycEnd));
   });
   on('btnSecrets', ()=>{});
   on('btnActions', ()=>{});
@@ -7221,6 +7536,98 @@ function renderSettings(){
   renderSchedule();
   setSettingsPane(SET_PANE);
   renderVrSettings();
+  renderNtfySettings();
+}
+
+/* ═══════════ 알림 푸시(ntfy) ═══════════ */
+const NTFY_PUBLISH = 'https://ntfy.sh/';
+let NTFY_SHOWN = false;
+function ntfyNow(){
+  const a = (STATE && STATE.ntfy) || {};
+  const b = (VRSTATE && VRSTATE.ntfy) || {};
+  const pick = function(k, dflt){
+    if(a[k] !== undefined && a[k] !== null) return a[k];
+    if(b[k] !== undefined && b[k] !== null) return b[k];
+    return dflt;
+  };
+  return {enabled: pick('enabled', true) !== false,
+          topic: String(pick('topic', '') || ''),
+          rp: pick('rp_always_notify', true) !== false};
+}
+function ntfyMask(t){ return t ? (t.slice(0, 6) + '••••••' + t.slice(-3)) : '—'; }
+function renderNtfySettings(){
+  const body = $('setNtfyBody');
+  if(!body) return;
+  const n = ntfyNow();
+  const pill = $('setNtfyPill');
+  if(pill){
+    pill.className = 'pill' + (n.topic && n.enabled ? ' green' : '');
+    pill.textContent = !n.topic ? '없음' : (n.enabled ? '켜짐' : '꺼짐');
+  }
+  body.innerHTML =
+    `<div class="row"><span class="l">토픽</span><span>${esc(NTFY_SHOWN ? n.topic : ntfyMask(n.topic))}</span></div>
+     <div class="row"><span class="l">알림</span><span>${n.enabled ? '보냄' : '보내지 않음'}</span></div>
+     <div class="row"><span class="l">잔고 점검</span><span>${n.rp ? '항상 보냄 (RP 매도 여부 확인)' : '모자랄 때만 보냄'}</span></div>
+     <div class="row"><span class="l">받는 곳</span><span>ntfy.sh 앱 · 같은 토픽 구독</span></div>`;
+  if($('ntfyTopic')) $('ntfyTopic').value = n.topic;
+  if($('ntfyTopic')) $('ntfyTopic').type = NTFY_SHOWN ? 'text' : 'password';
+  if($('ntfyOn')) $('ntfyOn').checked = !!n.enabled;
+  if($('ntfyRp')) $('ntfyRp').checked = !!n.rp;
+  const live = (MODE === 'live' && !!TOKEN);
+  ['ntfySave','ntfyTest'].forEach(function(id){ if($(id)) $(id).disabled = !live; });
+}
+function applyNtfy(st, cfg){
+  st.ntfy = Object.assign({}, (st.ntfy && typeof st.ntfy === 'object') ? st.ntfy : {},
+    {enabled: !!cfg.enabled, topic: String(cfg.topic || ''), rp_always_notify: !!cfg.rp});
+  st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
+  return st;
+}
+async function saveNtfySettings(){
+  if(MODE === 'sample'){ toast('미리보기 모드에서는 저장할 수 없어요.'); return; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
+  const topic = String(($('ntfyTopic') || {}).value || '').trim();
+  if(!/^[A-Za-z0-9_-]{6,64}$/.test(topic)){
+    toast('토픽은 영문·숫자·-·_ 로 6~64자입니다. (예: infinivr-xxxx)'); return;
+  }
+  const cfg = {enabled: !!($('ntfyOn') || {}).checked, topic: topic, rp: !!($('ntfyRp') || {}).checked};
+  if(bioOn() && !(await bioGuard())) return;
+  try{
+    STATE = await ghWriteJson('v4/state.json', (st)=>applyNtfy(st, cfg), 'v4: 알림(ntfy) 설정 — InfiniVR PWA');
+    const vrObj = await ghWriteJson('vr/state.json', (st)=>applyNtfy(st, cfg), 'vr: 알림(ntfy) 설정 — InfiniVR PWA');
+    VRSTATE = vrObj;
+    saveCache(); renderNtfySettings();
+    toast('알림 설정을 저장했어요 — 다음 실행부터 이 토픽으로 보냅니다.');
+  }catch(err){
+    const code = (err && err.message) || 'ERR';
+    toast(({TOKEN401:'토큰이 만료됐어요. 설정 탭에서 다시 연결해 주세요.',
+            FORBIDDEN:'토큰에 쓰기 권한(Contents: Read and write)이 없어요.',
+            NOFILE:'저장소에서 state.json을 찾지 못했어요.'}[code])
+          || ('알림 설정을 저장하지 못했어요 (' + code + ').'));
+  }
+}
+async function sendTestPush(){
+  if(MODE === 'sample'){ toast('미리보기 모드에서는 보낼 수 없어요.'); return; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
+  const n = ntfyNow();
+  const topic = String(($('ntfyTopic') || {}).value || n.topic || '').trim();
+  if(!topic){ toast('토픽을 먼저 넣어 주세요.'); return; }
+  const btn = $('ntfyTest');
+  if(btn){ btn.disabled = true; btn.textContent = '보내는 중…'; }
+  try{
+    const r = await fetch(NTFY_PUBLISH, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({topic: topic, title: 'InfiniVR 테스트 알림',
+        message: '알림 연결 확인 · ' + new Date().toLocaleString('ko-KR', {timeZone:'Asia/Seoul'}),
+        priority:'high', tags:['white_check_mark'], click:'https://infini-vr.github.io/'})
+    });
+    if(!r.ok) throw new Error('HTTP' + r.status);
+    toast('테스트 푸시를 보냈어요 — 휴대폰 알림을 확인해 주세요.');
+  }catch(err){
+    toast('테스트 푸시를 보내지 못했어요 (' + ((err && err.message) || 'network') + ').');
+  }finally{
+    if(btn){ btn.disabled = false; btn.textContent = '테스트 푸시 보내기'; }
+  }
 }
 
 /* ═══════════ 설정 서브탭 — 무한매수 · VR · 공통 ═══════════ */
@@ -7243,18 +7650,30 @@ function setSettingsPane(p){
      · 프로필마다 auto_order_enabled / auto_cycle_order (사이클 종료 시 자동 정산·다음 주문)
      · schedule { fill_check, cycle_alert, reserve_run } — 각 { on, at } */
 const VRS_DEFAULT = {
-  fill_check:{on:true,  at:'07:00', label:'VR 체결 확인 알림', note:'기본 07:00 · 전날 밤 체결을 확인해 장부에 반영'},
-  cycle_alert:{on:true, at:'10:00', label:'사이클 갱신 알림', note:'기본 토 10:00 · 사이클 종료 전 갱신 안내'},
-  reserve_run:{on:true, at:'20:00', label:'예약 주문 자동 실행·확인', note:'기본 일 20:00 · 다음 사이클 주문표를 미리 보내기'}
+  fill_check:{on:true,  at:'07:00', label:'VR 체결 확인 알림', note:'전날 밤 체결을 확인해 장부에 반영'},
+  cycle_alert:{on:true, at:'10:00', label:'사이클 갱신 알림', note:'사이클 종료 전 갱신 안내'},
+  reserve_run:{on:true, at:'20:00', label:'예약 주문 자동 실행·확인', note:'다음 사이클 주문표를 미리 보내기'}
 };
+const VRS_WD_DEFAULT = {fill_check:[1,2,3,4,5], cycle_alert:[5], reserve_run:[6]};
+const WEEK_KO = ['월','화','수','목','금','토','일'];
+function wdText(list){
+  const a = (Array.isArray(list) ? list : []).filter(n=>Number.isInteger(n) && n>=0 && n<=6).sort((x,y)=>x-y);
+  if(!a.length || a.length === 7) return '매일';
+  return a.map(i=>WEEK_KO[i]).join('·');
+}
+function wdValid(list){
+  return (Array.isArray(list) ? list : []).filter(n=>Number.isInteger(n) && n>=0 && n<=6);
+}
 function vrSchedNow(){
   const src = (VRSTATE && VRSTATE.schedule && typeof VRSTATE.schedule === 'object') ? VRSTATE.schedule : {};
   const out = {};
   Object.keys(VRS_DEFAULT).forEach(function(k){
     const d = VRS_DEFAULT[k], v = src[k] || {};
+    const wd = wdValid(v.weekdays);
     out[k] = {
       on: (typeof v.on === 'boolean') ? v.on : d.on,
-      at: schedValid(v.at) ? String(v.at) : d.at
+      at: schedValid(v.at) ? String(v.at) : d.at,
+      weekdays: wd.length ? wd : VRS_WD_DEFAULT[k].slice()
     };
   });
   return out;
@@ -7264,7 +7683,9 @@ function applyVrSchedule(st, times){
   const clean = {};
   Object.keys(VRS_DEFAULT).forEach(function(k){
     const t = (times || {})[k] || {};
-    clean[k] = { on: !!t.on, at: schedValid(t.at) ? String(t.at) : VRS_DEFAULT[k].at };
+    const wd = wdValid(t.weekdays);
+    clean[k] = { on: !!t.on, at: schedValid(t.at) ? String(t.at) : VRS_DEFAULT[k].at,
+                 weekdays: (wd.length ? wd : VRS_WD_DEFAULT[k].slice()).sort((a,b)=>a-b) };
   });
   st.schedule = Object.assign({}, (st.schedule && typeof st.schedule === 'object') ? st.schedule : {}, clean);
   st.schedule_changed_at = kstIso();
@@ -7327,15 +7748,21 @@ function renderVrSchedule(){
   const live = (MODE === 'live' && !!TOKEN);
   body.innerHTML = Object.keys(VRS_DEFAULT).map(function(k){
     const d = VRS_DEFAULT[k], cur = s[k];
-    return `<div class="sched-row">
-      <span class="sched-l"><b>${esc(d.label)}</b><span class="small">${esc(d.note)}</span></span>
+    const chips = WEEK_KO.map(function(name, i){
+      const on = cur.weekdays.indexOf(i) >= 0;
+      return `<button type="button" class="${on?'on':''}" data-vrwd="${k}:${i}"
+        aria-pressed="${on?'true':'false'}" aria-label="${esc(d.label)} ${name}요일" ${live?'':'disabled'}>${name}</button>`;
+    }).join('');
+    return `<div class="sched-row wk">
+      <span class="sched-l"><b>${esc(d.label)}</b><span class="small" data-vrnote="${k}">매주 ${esc(wdText(cur.weekdays))} ${esc(cur.at)} · ${esc(d.note)}</span></span>
       <button type="button" class="ao-sw ${cur.on?'on':'off'}" data-vrsch="${k}" role="switch"
         aria-checked="${cur.on?'true':'false'}" aria-label="${esc(d.label)}" ${live?'':'disabled'}>
         <i></i><b>${cur.on?'ON':'OFF'}</b></button>
-      <input type="time" class="sched-t" id="vrsch_${k}" value="${cur.at}" step="60" aria-label="${esc(d.label)}" ${live?'':'disabled'}>
+      <input type="time" class="sched-t" id="vrsch_${k}" value="${cur.at}" step="60" aria-label="${esc(d.label)} 실행 시각" ${live?'':'disabled'}>
+      <div class="wkchips">${chips}</div>
     </div>`;
   }).join('')
-  + `<p class="hint" style="font-size:12px;margin:10px 0 0">한국 시간(KST) 기준이에요. ${(VRSTATE && VRSTATE.schedule_changed_at) ? '마지막 저장 ' + esc(stamp(VRSTATE.schedule_changed_at)) : '아직 저장한 적이 없어 기본값을 써요.'}</p>`;
+  + `<p class="hint" style="font-size:12px;margin:10px 0 0">한국 시간(KST) 기준이에요. 요일을 바꾸면 저장한 뒤부터 그 요일에만 알림·자동 실행이 돕니다. ${(VRSTATE && VRSTATE.schedule_changed_at) ? '마지막 저장 ' + esc(stamp(VRSTATE.schedule_changed_at)) : '아직 저장한 적이 없어 기본값을 써요.'}</p>`;
   const pill = $('setVrSchedPill');
   if(pill){
     pill.className = 'pill' + ((VRSTATE && VRSTATE.schedule) ? ' green' : '');
@@ -7349,11 +7776,32 @@ function renderVrSchedule(){
       const cur = vrSchedNow()[k];
       if(!(MODE === 'live' && TOKEN)){ toast(MODE==='sample' ? '미리보기 모드에서는 바꿀 수 없어요.' : '토큰으로 연결해 주세요.'); return; }
       const el = $('vrsch_' + k);
-      saveVrScheduleFromDom({ [k]: { on: !cur.on, at: el ? el.value : cur.at } }, true);
+      saveVrScheduleFromDom({ [k]: { on: !cur.on, at: el ? el.value : cur.at, weekdays: cur.weekdays } }, true);
+    };
+  });
+  body.querySelectorAll('[data-vrwd]').forEach(function(b){
+    b.onclick = function(){
+      if(!(MODE === 'live' && TOKEN)){ toast(MODE==='sample' ? '미리보기 모드에서는 바꿀 수 없어요.' : '토큰으로 연결해 주세요.'); return; }
+      const parts = String(b.dataset.vrwd).split(':');
+      const k = parts[0], i = Number(parts[1]);
+      const cur = vrSchedNow()[k];
+      const wd = cur.weekdays.indexOf(i) >= 0
+        ? cur.weekdays.filter(n=>n !== i) : cur.weekdays.concat([i]).sort((a,b2)=>a-b2);
+      if(!wd.length){ toast('요일은 하루 이상 골라 주세요.'); return; }
+      const el = $('vrsch_' + k);
+      saveVrScheduleFromDom({ [k]: { on: cur.on, at: el ? el.value : cur.at, weekdays: wd } }, true);
+    };
+  });
+  body.querySelectorAll('input[type=time][id^=vrsch_]').forEach(function(el){
+    el.onchange = function(){ /* 저장 버튼으로 반영 — 바꾼 시각은 아래 문구에 바로 보인다 */
+      const k = el.id.replace('vrsch_', '');
+      const note = body.querySelector('[data-vrnote="' + k + '"]');
+      const cur = vrSchedNow()[k];
+      if(note) note.textContent = '매주 ' + wdText(cur.weekdays) + ' ' + (el.value || cur.at) + ' · ' + VRS_DEFAULT[k].note;
     };
   });
 }
-/* 화면의 시각·스위치를 모아 저장한다. patch 를 주면 그 항목만 바꾼다(스위치 즉시 반영). */
+/* 화면의 시각·요일·스위치를 모아 저장한다. patch 를 주면 그 항목만 바꾼다(스위치·요일 즉시 반영). */
 async function saveVrScheduleFromDom(patch, quick){
   if(MODE === 'sample'){ toast('미리보기 모드에서는 저장할 수 없어요.'); return; }
   if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
@@ -7362,16 +7810,16 @@ async function saveVrScheduleFromDom(patch, quick){
   Object.keys(VRS_DEFAULT).forEach(function(k){
     if(patch && patch[k]){ times[k] = patch[k]; return; }
     const el = $('vrsch_' + k);
-    times[k] = { on: cur[k].on, at: el ? el.value : cur[k].at };
+    times[k] = { on: cur[k].on, at: el ? el.value : cur[k].at, weekdays: cur[k].weekdays };
   });
   const bad = Object.keys(times).filter(k=>!schedValid(times[k].at));
   if(bad.length){ toast('시각을 HH:MM 형식으로 넣어 주세요.'); return; }
   if(!quick && bioOn() && !(await bioGuard())) return;
   try{
-    const obj = await ghWriteJson('vr/state.json', (st)=>applyVrSchedule(st, times), 'vr: 알림·주문 시간 변경 (InfiniVR PWA)');
+    const obj = await ghWriteJson('vr/state.json', (st)=>applyVrSchedule(st, times), 'vr: 알림·주문 시간·요일 변경 (InfiniVR PWA)');
     VRSTATE = obj;
     saveCache(); renderVrSettings();
-    toast('VR 알림·주문 시간을 저장했어요.');
+    toast('VR 알림·주문 시간과 요일을 저장했어요.');
   }catch(err){
     vrWriteErr(err);
   }
@@ -7518,7 +7966,7 @@ $('setVrSchedSave').onclick = ()=>{
   Object.keys(VRS_DEFAULT).forEach(function(k){
     const el = $('vrsch_' + k);
     const cur = vrSchedNow()[k];
-    times[k] = { on: cur.on, at: el ? el.value : cur.at };
+    times[k] = { on: cur.on, at: el ? el.value : cur.at, weekdays: cur.weekdays };
   });
   const bad = Object.keys(times).filter(k=>!schedValid(times[k].at));
   if(bad.length){ toast('시각을 HH:MM 형식으로 넣어 주세요.'); return; }
@@ -7536,6 +7984,10 @@ $('setLockNow').onclick = ()=>lockNow();
 $('setTokenBtn').onclick = ()=>openGate(null);
 $('setDisconnectBtn').onclick = ()=>openDisconnectModal();
 $('setRefreshBtn').onclick = ()=>refresh();
+if($('ntfySave')) $('ntfySave').onclick = ()=>saveNtfySettings();
+if($('ntfyShow')) $('ntfyShow').onclick = ()=>{ NTFY_SHOWN = !NTFY_SHOWN; renderNtfySettings();
+  const b = $('ntfyShow'); if(b) b.textContent = NTFY_SHOWN ? '토픽 숨기기' : '토픽 보기'; };
+if($('ntfyTest')) $('ntfyTest').onclick = ()=>sendTestPush();
 $('setInstallBtn').onclick = async ()=>{
   if(!deferredPrompt) return;
   deferredPrompt.prompt();
