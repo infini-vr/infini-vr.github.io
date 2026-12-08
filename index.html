@@ -422,6 +422,13 @@
   .v4row.done.filled .box{border-style:solid;border-color:#bfe3cf;background:var(--green-soft)}
   .v4row.done.filled .box:after{left:5px;top:1.5px;width:4px;height:9px;background:transparent;
     border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(42deg)}
+  /* 리버스 날 '선택 추가' 줄 — 기본 미선택, 체크할 때만 함께 주문된다 */
+  .v4row.opt .role b{color:#5a5f6b}
+  .v4row.opt.sel .role b{color:var(--ink)}
+  .v4row .optbadge{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:-.01em;
+    color:#8a5a00;background:#fdf4e3;border:1px solid #f0dfb8;border-radius:999px;
+    padding:0 6px;margin-right:5px;vertical-align:1px;white-space:nowrap}
+  .v4opt-note{margin:10px 0 0;font-size:11.5px;font-weight:600;color:#8a5a00;line-height:1.5}
   .v4sheet .empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:12.5px;
     border:1px dashed var(--line);border-radius:14px;line-height:1.6}
   .v4sheet .allbox{display:inline-flex;align-items:center;position:relative;cursor:pointer}
@@ -2759,9 +2766,10 @@ function pfDeleteLocal(pid, label){
    체크·주문에서 잠근다. 상태는 ① 이 브라우저에 남긴 수동 주문 기록(localStorage)
    ② v4/state.json의 그날 계획·주문·정산 기록 두 곳에서 읽는다. */
 var V4_TAB = 'buy';                        /* 매수표(buy) / 매도표(sell) */
-var V4_SELD = {buy:{}, sell:{}};           /* 사용자가 체크를 끈 줄 — 기본은 전부 선택 */
-var V4_ORD_LEFT = -1;                      /* 아직 주문 안 된 줄 수 (-1 = 주문표 없음) */
-var V4_ORD_DONE = 0;                       /* 이미 주문·체결된 줄 수 */
+var V4_SELD = {buy:{}, sell:{}};           /* 사용자가 체크를 끈 기본 줄 — 기본은 전부 선택 */
+var V4_OPTSEL = {};                        /* 체크한 '선택 추가(리버스)' 줄 — 기본은 전부 미선택 */
+var V4_ORD_LEFT = -1;                      /* 아직 주문 안 된 기본 줄 수 (-1 = 주문표 없음) */
+var V4_ORD_DONE = 0;                       /* 이미 주문·체결된 기본 줄 수 */
 var V4_SEQGAP = '';
 const LS_V4ORD = 'infinivr:v4orders';      /* { 서명: {at, keys:{줄키:true}} } */
 
@@ -2770,10 +2778,20 @@ function v4ordKey(o){
   const p = (o && o.price != null) ? Number(o.price).toFixed(2) : 'moc';
   return [String((o&&o.side)||''), String((o&&o.role)||''), p, Number((o&&o.qty)||0)].join('|');
 }
+/* 주문표 줄 — 기본 주문(plan.orders) + 리버스 날 '선택 추가' 줄(plan.optional_orders) */
 function v4ordRows(v){
   const plan = (v && v.plan) || null;
   const orders = (plan && Array.isArray(plan.orders)) ? plan.orders : [];
-  return orders.map(function(o){ return {o:o, key:v4ordKey(o)}; });
+  const opt = (plan && Array.isArray(plan.optional_orders)) ? plan.optional_orders : [];
+  return orders.map(function(o){ return {o:o, key:v4ordKey(o), optional:false}; })
+    .concat(opt.map(function(o){ return {o:o, key:v4ordKey(o), optional:true}; }));
+}
+/* 줄이 지금 체크돼 있는지 — 기본 줄은 기본 체크, 선택 추가 줄은 체크한 것만 */
+function v4ordOn(r, map, tab){
+  if(!r) return false;
+  if(map && map[r.key]) return false;                 /* 주문·체결된 줄은 잠김 */
+  if(r.optional) return !!V4_OPTSEL[r.key];
+  return !V4_SELD[tab || V4_TAB][r.key];
 }
 function v4ordSig(v){
   return String(((v&&v.portfolio)||{}).id || '') + '#' + v4ordRows(v).map(function(r){return r.key;}).join(';');
@@ -2799,9 +2817,11 @@ function v4ordPlanDate(pid){
   return top.length ? top[top.length-1] : '';
 }
 function v4ordSamePlan(saved, rows){
-  if(!saved || !Array.isArray(saved.orders) || saved.orders.length !== rows.length) return false;
+  if(!saved || !Array.isArray(saved.orders)) return false;
+  const base = rows.filter(function(r){ return !r.optional; });
+  if(saved.orders.length !== base.length) return false;
   const a = saved.orders.map(v4ordKey).sort().join(';');
-  const b = rows.map(function(r){return r.key;}).sort().join(';');
+  const b = base.map(function(r){return r.key;}).sort().join(';');
   return a === b;
 }
 /* v4/state.json의 그날 기록 → 화면 주문표 줄 상태 */
@@ -2830,7 +2850,7 @@ function v4ordStateMarks(v, rows){
         const o = r.o;
         if(String(o.side||'') !== String(t.side||'')) return;
         if(String(o.role||'') !== String(t.role||'')) return;
-        if(o.role === 'ladder_buy' && t.price != null && o.price != null &&
+        if((o.role === 'ladder_buy' || o.role === 'ladder_opt') && t.price != null && o.price != null &&
            Math.abs(Number(t.price) - Number(o.price)) > Math.max(0.02, Number(o.price)*0.015)) return;
         out.filled[r.key] = true;
       });
@@ -2849,14 +2869,15 @@ function v4ordStatusMap(v, rows){
   });
   return {map:map, marks:marks};
 }
-/* 수동 주문을 보낸 뒤 — 워크플로는 오늘 주문표 전체를 내므로 전 줄을 주문 완료로 남긴다 */
-function v4ordMarkPlaced(v){
+/* 수동 주문을 보낸 뒤 — 워크플로는 오늘 주문표의 기본 줄 전부와, 체크해 보낸 선택 추가 줄을 낸다 */
+function v4ordMarkPlaced(v, extras){
   const rows = v4ordRows(v);
   if(!rows.length) return;
   const sig = v4ordSig(v);
   const st = v4ordStore();
   const keys = {};
-  rows.forEach(function(r){ keys[r.key] = true; });
+  rows.forEach(function(r){ if(!r.optional) keys[r.key] = true; });
+  (extras || []).forEach(function(o){ keys[v4ordKey(o)] = true; });
   st[sig] = {at:new Date().toISOString(), keys:keys};
   v4ordSaveStore(st);
   renderV4Sheet(v);
@@ -2876,7 +2897,8 @@ function v4ordSelectAll(on){
   const all = v4ordRows(v);
   const st = v4ordStatusMap(v, all);
   all.filter(function(r){ return r.o.side === V4_TAB; }).forEach(function(r){
-    if(st.map[r.key]) V4_SELD[V4_TAB][r.key] = true;
+    if(st.map[r.key]) return;                        /* 잠긴 줄은 그대로 */
+    if(r.optional) V4_OPTSEL[r.key] = !!on;
     else V4_SELD[V4_TAB][r.key] = !on;
   });
   renderV4Sheet(v);
@@ -2888,7 +2910,8 @@ function v4ordToggle(key){
   const hit = rows.filter(function(r){ return r.key === key; })[0];
   if(!hit) return;
   if(v4ordStatusMap(v, rows).map[key]) return;      /* 잠긴 줄은 그대로 둔다 */
-  V4_SELD[V4_TAB][key] = !V4_SELD[V4_TAB][key];
+  if(hit.optional) V4_OPTSEL[key] = !V4_OPTSEL[key];
+  else V4_SELD[V4_TAB][key] = !V4_SELD[V4_TAB][key];
   renderV4Sheet(v);
 }
 
@@ -2899,10 +2922,11 @@ function renderV4Sheet(v){
   const all = v4ordRows(v);
   const sm = v4ordStatusMap(v, all);
   const map = sm.map;
+  const base = all.filter(function(r){ return !r.optional; });        /* 기본 주문만 남은·완료로 센다 */
   const view = all.filter(function(r){ return r.o.side === V4_TAB; });
-  V4_ORD_LEFT = plan ? all.filter(function(r){ return !map[r.key]; }).length : -1;
-  V4_ORD_DONE = plan ? all.length - Math.max(0, V4_ORD_LEFT) : 0;
-  if(cnt) cnt.textContent = (plan && all.length) ? ('남은 ' + Math.max(0,V4_ORD_LEFT) + ' / ' + all.length + '건') : '';
+  V4_ORD_LEFT = plan ? base.filter(function(r){ return !map[r.key]; }).length : -1;
+  V4_ORD_DONE = plan ? base.length - Math.max(0, V4_ORD_LEFT) : 0;
+  if(cnt) cnt.textContent = (plan && base.length) ? ('남은 ' + Math.max(0,V4_ORD_LEFT) + ' / ' + base.length + '건') : '';
   if(ban) ban.className = 'ord-banner';
 
   if(!plan){
@@ -2936,10 +2960,12 @@ function renderV4Sheet(v){
   }
 
   /* ── 표 ── */
-  const valid = view.filter(function(r){ return !map[r.key]; }).map(function(r){ return r.key; });
-  const sel = valid.filter(function(k){ return !V4_SELD[V4_TAB][k]; });
+  const open = view.filter(function(r){ return !map[r.key]; });
+  const valid = open.map(function(r){ return r.key; });
+  const sel = open.filter(function(r){ return v4ordOn(r, map); }).map(function(r){ return r.key; });
   const allOn = valid.length > 0 && sel.length === valid.length;
   const mid = sel.length > 0 && !allOn;
+  const optLeft = open.filter(function(r){ return r.optional; }).length;
   if(!view.length){
     box.innerHTML = '<div class="empty">이번 주문표에는 ' + (V4_TAB==='buy'?'매수':'매도') + ' 주문이 없습니다.</div>';
   }else{
@@ -2950,32 +2976,36 @@ function renderV4Sheet(v){
       + '<span class="c5">예상금액</span><span class="c6">상태</span></div>';
     const rowsHtml = view.map(function(r){
       const o = r.o, stt = map[r.key], done = !!stt;
-      const on = !done && !V4_SELD[V4_TAB][r.key];
+      const on = !done && v4ordOn(r, map);
       const sideKo = (o.side === 'buy') ? '매수' : '매도';
       const badge = stt === 'filled' ? '<span class="stt filled">체결 완료</span>'
         : (stt === 'ordered' ? '<span class="stt ordered">주문 완료</span>'
         : '<span class="stt left">미주문</span>');
       const how = String(o.ord_dvsn_name || '').split('(')[0] || (o.type === 'moc' ? 'MOC' : '지정가');
-      return '<div class="v4row ' + (o.side||'') + (on?' sel':'') + (done?(' done ' + stt):'') + '"'
+      const why = r.optional ? '<span class="optbadge">선택 추가 (리버스)</span>' : '';
+      return '<div class="v4row ' + (o.side||'') + (r.optional?' opt':'') + (on?' sel':'') + (done?(' done ' + stt):'') + '"'
         + ' data-key="' + esc(r.key) + '"' + (done?' aria-disabled="true" tabindex="-1"':' tabindex="0"') + '>'
         + '<span class="box"></span>'
-        + '<span class="role"><b>' + esc(o.role_ko || o.role || sideKo) + '</b><i>' + esc(sideKo + ' · ' + how) + '</i></span>'
+        + '<span class="role"><b>' + esc(o.role_ko || o.role || sideKo) + '</b><i>' + why + esc(sideKo + ' · ' + how) + '</i></span>'
         + '<span class="nums"><span class="price">' + (o.price == null ? 'MOC' : usd(o.price)) + '</span>'
         + '<span class="qty">' + num(o.qty,0) + '주</span>'
         + '<span class="cash">' + usd(o.cash) + '</span></span>'
         + badge + '</div>';
     }).join('');
-    box.innerHTML = head + rowsHtml;
+    box.innerHTML = head + rowsHtml
+      + (optLeft ? '<p class="v4opt-note">⚡ <b>선택 추가 (리버스)</b> ' + optLeft + '건은 폭락 대비 추가 매수예요 — 기본으로는 빠져 있고, 체크한 줄만 함께 나갑니다.</p>' : '');
   }
 
   /* ── 아래쪽 합계 · 주문 버튼 ── */
   const selRows = view.filter(function(r){ return sel.indexOf(r.key) >= 0; });
+  const selOpt = selRows.filter(function(r){ return r.optional; }).length;
   const qty = selRows.reduce(function(a,r){ return a + Number(r.o.qty||0); }, 0);
   const amt = selRows.reduce(function(a,r){ return a + Number(r.o.cash||0); }, 0);
   let note = '', canOrder = false;
-  if(!leftN){ note = '오늘 주문·체결이 모두 끝났습니다.'; }
+  if(!leftN){ note = '오늘 기본 주문·체결이 모두 끝났습니다.'; }
   else if(V4_ORD_DONE){ note = '일부 줄이 이미 주문되어 오늘은 추가 주문을 넣지 않습니다(중복 방지).'; }
-  else { canOrder = true; note = '체크는 확인 표시입니다 — 실행하면 오늘 주문표 전체가 한 번에 나갑니다.'; }
+  else if(selOpt){ canOrder = true; note = '기본 주문 전부 + 체크한 선택 추가 ' + selOpt + '건이 함께 나갑니다.'; }
+  else { canOrder = true; note = '기본 주문은 실행하면 한 번에 나가요 — 선택 추가 줄은 체크한 것만 함께 나갑니다.'; }
   if(foot) foot.innerHTML = '<div class="sum"><b>' + sel.length + '건 선택 · ' + num(qty,0) + '주 · ' + usd(amt) + '</b>'
     + '<span>' + esc(note) + '</span></div>'
     + '<button class="btn dark" id="v4OrdGo" type="button"' + ((canOrder && sel.length) ? '' : ' disabled') + '>오늘 주문 넣기</button>';
@@ -3010,6 +3040,7 @@ function renderV4(){
   const orders = (plan && plan.orders) || [];
   const buys = orders.filter(o=>o.side==='buy' && o.role!=='ladder_buy');
   const ladders = orders.filter(o=>o.role==='ladder_buy');
+  const optBuys = ((plan && plan.optional_orders) || []).filter(o=>o.side==='buy');
   const sells = orders.filter(o=>o.side==='sell');
   const cap = Number(pf.capital || book.cap_total || 1);
   const used = Number(d.used != null ? d.used : (cap - Number(book.R||0)));
@@ -3024,7 +3055,8 @@ function renderV4(){
   if(kind==='reverse'){
     revBox = `<div class="revbox"><div class="rt">리버스 모드</div>
       <div class="small" style="line-height:1.65;color:#7a4444">최근 5일 평균가를 별지점으로 삼아 보유의 <b>1/${num((pf.S||0)/2,0)}</b>씩 매도하고,
-      잔금의 1/4로 리버스 매수합니다. 폭락 대비 사다리는 직전 종가 아래로는 만들지 않아요.</div></div>`;
+      잔금의 1/4로 리버스 매수합니다. 폭락 대비 사다리는 기본으로 넣지 않지만,
+      오른쪽 <b>매수표</b>에서 직전 종가 아래 목표를 골라 함께 낼 수 있어요(기본 미선택).</div></div>`;
   }
 
   $('v4card').innerHTML = `
@@ -3058,6 +3090,7 @@ function renderV4(){
         ${buys.length? buys.map(orderLine).join('')
           : '<div class="muted small">오늘 매수 주문 없음</div>'}
         ${ladders.length?`<div class="small muted" style="margin-top:14px;font-weight:700">⚡ 폭락장 대비 추가 매수 ${ladders.length}건 — 오른쪽 <b>매수표</b>에 있습니다</div>`:''}
+        ${optBuys.length?`<div class="small muted" style="margin-top:14px;font-weight:700">⚡ 선택 추가(리버스) ${optBuys.length}건 — 오른쪽 <b>매수표</b>에서 <b>체크한 것만</b> 함께 주문해요</div>`:''}
       </div>
       <div class="sect">
         <span class="tag sell">매도</span>
@@ -3691,7 +3724,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v1';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v2';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -4027,13 +4060,19 @@ function openManualOrder(){
 
   const kind = plan.kind || (v.dash && v.dash.mode) || 'general';
   const kindKo = {first:'첫 매수', general:'일반', reverse:'리버스'}[kind] || kind;
-  const buys = orders.filter(o=>o.side==='buy' && o.role!=='ladder_buy');
-  const ladders = orders.filter(o=>o.role==='ladder_buy');
-  const sells = orders.filter(o=>o.side==='sell');
-  const buyTotal = orders.filter(o=>o.side==='buy').reduce((s,o)=>s+Number(o.cash||0), 0);
+  /* 매수표에서 체크한 '선택 추가(리버스)' 줄만 수동 주문에 더한다(기본 주문은 언제나 전부 나간다). */
+  const rows = v4ordRows(v);
+  const sm = v4ordStatusMap(v, rows);
+  const extras = rows.filter(function(r){ return r.optional && !sm.map[r.key] && V4_OPTSEL[r.key]; })
+                     .map(function(r){ return r.o; });
+  const lines = orders.concat(extras);
+  const buys = lines.filter(o=>o.side==='buy' && o.role!=='ladder_buy' && o.role!=='ladder_opt');
+  const ladders = lines.filter(o=>o.role==='ladder_buy');
+  const sells = lines.filter(o=>o.side==='sell');
+  const buyTotal = lines.filter(o=>o.side==='buy').reduce((s,o)=>s+Number(o.cash||0), 0);
   const sellTotal = sells.reduce((s,o)=>s+Number(o.cash||0), 0);
   const row = (o)=>`<tr><td>${o.side==='buy'?'<b style="color:#e03a3a">매수</b>':'<b style="color:#2f74dd">매도</b>'}</td>
-    <td>${esc(o.role_ko || o.role)}</td><td>${esc(String(o.ord_dvsn_name||'').split('(')[0])}</td>
+    <td>${esc(o.role_ko || o.role)}${o.optional?' <span class="optbadge">선택</span>':''}</td><td>${esc(String(o.ord_dvsn_name||'').split('(')[0])}</td>
     <td>${o.price==null?'MOC':usd(o.price)}</td><td>${num(o.qty,0)}</td><td>${usd(o.cash)}</td></tr>`;
 
   card.innerHTML = `
@@ -4042,11 +4081,13 @@ function openManualOrder(){
     <div class="kv"><span>장부</span><b>${esc((pf.name || pf.symbol || '—') + (pf.id ? ' (#' + pf.id + ')' : ''))}</b></div>
     <div class="kv"><span>종목</span><b>${esc(pf.symbol || '—')} · ${esc(kindKo)}</b></div>
     <div class="kv"><span>기준가</span><b>${usd((plan && plan.close_ref) || (pf.book && pf.book.P))}</b></div>
-    <div class="kv"><span>매수 합계${ladders.length ? ' (최대 주문 증거금)' : ''}</span><b>${usd(buyTotal)}</b>${ladders.length ? ' <span class="muted small">(사다리 '+ladders.length+'건 포함)</span>' : ''}</div>
+    <div class="kv"><span>매수 합계${(ladders.length||extras.length) ? ' (최대 주문 증거금)' : ''}</span><b>${usd(buyTotal)}</b>${ladders.length ? ' <span class="muted small">(사다리 '+ladders.length+'건 포함)</span>' : ''}</div>
     <div class="kv"><span>매도 합계</span><b>${usd(sellTotal)}</b></div>
-    <div class="kv"><span>주문 건수</span><b>매수 ${buys.length+ladders.length} · 매도 ${sells.length}</b></div>
+    <div class="kv"><span>선택 추가(리버스)</span><b>${extras.length ? extras.length + '건 포함' : '없음'}</b></div>
+    <div class="kv"><span>주문 건수</span><b>매수 ${buys.length+ladders.length+extras.length} · 매도 ${sells.length}</b></div>
     <div class="ord-scroll"><table class="ord-tbl"><thead><tr><th>구분</th><th>주문</th><th>방식</th><th>가격</th><th>수량</th><th>금액</th></tr></thead>
-      <tbody>${orders.map(row).join('')}</tbody></table></div>
+      <tbody>${lines.map(row).join('')}</tbody></table></div>
+    ${extras.length ? '<p class="hint" style="margin:6px 0 0">체크한 선택 추가 ' + extras.length + '건은 주문 직전에 저장소 <b>v4/state.json</b>에 남겨 워크플로가 함께 냅니다. 보내지 못하면 다음 주문표에도 남지 않습니다.</p>' : ''}
     <label class="chk"><input type="checkbox" id="moChk">
       <span>위 주문 내용을 확인했고, 실제 계좌로 주문이 나가는 것에 동의합니다.</span></label>
     ${bioOn() ? '<p class="tiny muted" style="margin:8px 0 0;font-size:11.5px">🔒 지문·얼굴 확인 후 실행돼요.</p>' : ''}
@@ -4061,10 +4102,45 @@ function openManualOrder(){
     if(!$('moChk').checked) return;
     closeModal();
     if(bioOn() && !(await bioGuard())) return;
+    /* 선택 추가 줄은 워크플로가 다시 계산하므로, 고른 가격을 v4/state.json에 먼저 남긴다. */
+    if(extras.length || (STATE && STATE.manual_ladder_pick)){
+      const okPick = await v4writeLadderPick(pf, extras);
+      if(!okPick){
+        toast('선택한 추가 매수 목록을 저장하지 못해 주문을 보내지 않았어요. 잠시 뒤 다시 시도해 주세요.');
+        return;
+      }
+    }
     /* 화면에 보여 준 주문표가 그 장부의 것이므로, 실행도 지금 장부 하나로만 간다(서버가 활성 장부만 주문). */
     const sent = await runDispatch(RUNNERS.v4, {mode:'order', live:'true'}, '수동 주문 · ' + (pf.symbol || pf.id || ''));
-    if(sent) v4ordMarkPlaced(v);          /* 보낸 줄은 오늘 주문표에서 [주문 완료]로 잠근다 */
+    if(sent) v4ordMarkPlaced(v, extras);   /* 보낸 줄(기본 + 체크한 선택 추가)만 [주문 완료]로 잠근다 */
   };
+}
+
+/* 매수표에서 체크한 '선택 추가(리버스)' 가격을 v4/state.json에 남긴다 — 워크플로(kis_v4.py)가 읽어 함께 낸다. */
+async function v4writeLadderPick(pf, extras){
+  const prices = (extras || []).map(function(o){ return Number(o.price); })
+    .filter(function(p){ return isFinite(p) && p > 0; });
+  try{
+    await ghWriteJson('v4/state.json', (st)=>{
+      if(prices.length){
+        st.manual_ladder_pick = {pid:String((pf && pf.id) || ''), prices:prices, at:kstIso(), by:'infinivr-pwa'};
+      }else{
+        delete st.manual_ladder_pick;
+      }
+      st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
+      return st;
+    }, 'v4: 선택 추가(리버스) ' + prices.length + '건 — InfiniVR PWA');
+    if(STATE) STATE.manual_ladder_pick = prices.length
+      ? {pid:String((pf && pf.id) || ''), prices:prices, at:kstIso(), by:'infinivr-pwa'} : null;
+    return true;
+  }catch(err){
+    const code = (err && err.message) || 'ERR';
+    toast({TOKEN401:'토큰이 만료됐어요. 설정 탭에서 다시 연결해 주세요.',
+           FORBIDDEN:'토큰에 v4/state.json 쓰기 권한(Contents: Read and write)이 없어요.',
+           NOFILE:'저장소에서 v4/state.json을 찾지 못했어요.'}[code]
+          || ('선택한 추가 매수 목록을 저장하지 못했어요 (' + code + ').'));
+    return false;
+  }
 }
 
 function dispatchBalance(){
