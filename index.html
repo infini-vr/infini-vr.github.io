@@ -378,6 +378,7 @@
     color:#555b67;background:transparent;cursor:pointer}
   .ord-seg button.on[data-side="buy"]{background:var(--red);color:#fff}
   .ord-seg button.on[data-side="sell"]{background:var(--blue);color:#fff}
+  .ord-banner:empty{display:none}
   .ord-banner{margin:0 0 12px;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.5;
     border:1px dashed #d9dde6;background:#fafbfd;color:#5a606c}
   .ord-banner b{color:var(--ink)}
@@ -1178,6 +1179,8 @@
   #tab-vr .row.sel{background:#f7f9fc}
   #tab-vr .row.sel .box{border-color:#15171c; background:#15171c}
   #tab-vr .qty b,#tab-vr .price{font-family:inherit; font-size:15px; font-weight:800; letter-spacing:-.02em}
+  #tab-vr .qty i,#tab-vr .price i,#tab-vr .pool i{font-size:9.5px; letter-spacing:0}
+  @media (max-width:420px){ #tab-vr .price i{display:none} }
   #tab-vr .qty i,#tab-vr .price i,#tab-vr .pool i{font-family:inherit; font-weight:600}
   #tab-vr .pool{font-family:inherit; font-size:13px; font-weight:700}
   #tab-vr .row .go{border-radius:9px; background:#fff}
