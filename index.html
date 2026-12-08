@@ -3005,7 +3005,10 @@ function renderV4Sheet(v){
   if(!leftN){ note = '오늘 기본 주문·체결이 모두 끝났습니다.'; }
   else if(V4_ORD_DONE){ note = '일부 줄이 이미 주문되어 오늘은 추가 주문을 넣지 않습니다(중복 방지).'; }
   else if(selOpt){ canOrder = true; note = '기본 주문 전부 + 체크한 선택 추가 ' + selOpt + '건이 함께 나갑니다.'; }
-  else { canOrder = true; note = '기본 주문은 실행하면 한 번에 나가요 — 선택 추가 줄은 체크한 것만 함께 나갑니다.'; }
+  else if(all.some(function(r){ return r.optional; })){
+    canOrder = true; note = '기본 주문은 실행하면 한 번에 나가요 — 선택 추가 줄은 체크한 것만 함께 나갑니다.';
+  }
+  else { canOrder = true; note = '체크는 확인 표시입니다 — 실행하면 오늘 주문표 전체가 한 번에 나갑니다.'; }
   if(foot) foot.innerHTML = '<div class="sum"><b>' + sel.length + '건 선택 · ' + num(qty,0) + '주 · ' + usd(amt) + '</b>'
     + '<span>' + esc(note) + '</span></div>'
     + '<button class="btn dark" id="v4OrdGo" type="button"' + ((canOrder && sel.length) ? '' : ' disabled') + '>오늘 주문 넣기</button>';
