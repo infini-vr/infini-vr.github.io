@@ -7,15 +7,22 @@
   var h = sp.get('t') || '';
   var w = document.getElementById('w');
   w.src = './index.html?' + q + (h ? '#' + h : '');
-  var target = sp.get('go') || '';
-  if(target){
+  var pane = sp.get('pane') || '', target = sp.get('go') || '';
+  if(pane || target){
     w.addEventListener('load', function(){
       setTimeout(function(){
         try{
-          var el = w.contentDocument.getElementById(target);
-          if(el) el.scrollIntoView({block:'start'});
+          var d = w.contentDocument;
+          if(pane){
+            var b = d.querySelector('#setSeg button[data-s="' + pane + '"]');
+            if(b) b.click();
+          }
+          if(target){
+            var el = d.getElementById(target);
+            if(el) el.scrollIntoView({block:'start'});
+          }
         }catch(e){}
-      }, 1400);
+      }, 1500);
     });
   }
 </script>
