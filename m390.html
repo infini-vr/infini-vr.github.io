@@ -47,6 +47,7 @@ function apply(){
     T(w, "renderAll(); showTab('" + tab + "')");
     if(tab === 'vr'){ T(w, "vru_openProfile('vr6')"); }
     if(tab === 'settings'){ T(w, "setSettingsPane('" + (q.get('pane') || 'v4') + "')"); }
+    if(q.get('focus')){ setTimeout(function(){ T(w, "deepFocus('" + q.get('focus') + "')"); }, 500); }
     setTimeout(function(){ try{ w.scrollTo(0, y); }catch(e){} }, 260);
     document.title = d + ' | tab=' + tab;
   }catch(e){ document.title = 'ERR ' + e.message; }
