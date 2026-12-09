@@ -343,7 +343,9 @@
   .quick-btns .btn{padding:13px 12px;font-size:13.5px;line-height:1.35}
   .quick .hint{margin-top:10px}
   .runline{margin-top:12px;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.55;
-    border:1px solid #c9dcf6;background:#f3f8ff;color:#1d4e8f;display:flex;gap:8px;align-items:flex-start}
+    border:1px solid #c9dcf6;background:#f3f8ff;color:#1d4e8f;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+  .runline .rl-line{flex-basis:100%;margin-top:6px;padding-top:7px;border-top:1px dashed rgba(0,0,0,.12);
+    font-weight:700;letter-spacing:-.01em;word-break:keep-all}
   .runline b{color:inherit}
   .runline.q{border-color:#f0d6a8;background:#fffaf1;color:#7a5400}
   .runline.done{border-color:#bfe3cf;background:#f4fcf7;color:#146c47}
@@ -1283,6 +1285,15 @@
   .runlast.no{border-color:#f2d4d4;background:#fff6f6;color:#9b1c1c}
   .runlast .rl-none{color:var(--muted);font-weight:500}
   .runlast + .runlog{margin-top:2px}
+  /* 실행 로그 카드 — 서술형 한 줄만 보이고, 개별 기록은 접어 둔다 */
+  details.runhist{margin-top:2px}
+  details.runhist>summary{list-style:none;cursor:pointer;font-size:11.5px;font-weight:700;color:var(--muted);
+    padding:6px 0 4px;-webkit-tap-highlight-color:transparent}
+  details.runhist>summary::-webkit-details-marker{display:none}
+  details.runhist>summary:before{content:"▸ ";font-size:10px}
+  details.runhist[open]>summary:before{content:"▾ "}
+  #tab-vr details.runhist{margin-top:8px;border-top:1px dashed var(--rule-soft)}
+  #tab-vr details.runhist>summary{padding:8px 0 4px}
 
   /* ── 공식 용어 — 눌러서 설명을 연다(모바일에서 title 은 안 보인다) ── */
   .termrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
@@ -1396,7 +1407,10 @@
                  target="_blank" rel="noopener">GitHub Actions ↗</a>
             </div>
             <div id="v4runLast" class="runlast"></div>
-            <div id="v4runs" class="runlog"></div>
+            <details class="runhist" id="v4runHist">
+              <summary id="v4runHistSum">이전 이력 보기</summary>
+              <div id="v4runs" class="runlog"></div>
+            </details>
           </div>
         </div>
       </div>
@@ -1652,7 +1666,10 @@
           <summary>실행 로그 · 최근 실행</summary>
           <div class="panel-body">
             <p class="qhelp"><b>이 패널</b> 키움 실행(잔고 점검·예약주문·예약 내역)이 저장소 <b>vr/state.json</b>의 <b>last_runs</b>에 남긴 한글 기록입니다. GitHub에 들어가지 않아도 무슨 일이 있었는지 여기서 볼 수 있어요.</p>
-            <div id="vrRuns" class="runlog"></div>
+            <details class="runhist" id="vrRunHist">
+              <summary id="vrRunHistSum">이전 이력 보기</summary>
+              <div id="vrRuns" class="runlog"></div>
+            </details>
           </div>
         </details>
 
@@ -3385,6 +3402,8 @@ function renderV4Runs(){
   const rows = mine.length ? mine : list;
   box.innerHTML = runLogHTML(rows);
   renderRunLast('v4runLast', rows);
+  const sum = $('v4runHistSum');
+  if(sum) sum.textContent = rows.length ? ('이전 이력 보기 · ' + rows.length + '건') : '이전 이력 보기';
 }
 
 /* ── 실행 로그 버튼 바로 아래 · 가장 최근 실행을 서술형 한 문장으로 ──
@@ -4041,7 +4060,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v4';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v5';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -4299,20 +4318,35 @@ function runStatusText(R){
   if(s === 'dispatching') return '요청 보내는 중';
   return s;
 }
+/* 그 화면에 해당하는 가장 최근 실행 기록 — 워크플로가 남긴 last_runs[0] */
+function lastRunOf(key){
+  const src = (key === 'vr') ? VRSTATE : STATE;
+  const list = (src && Array.isArray(src.last_runs)) ? src.last_runs : [];
+  const pid = (key === 'vr') ? ((vru_P && vru_P.id) || '')
+                             : (((DATA && DATA.v4 && DATA.v4.portfolio) || {}).id || '');
+  const mine = list.filter(function(e){ return !e.pf || !pid || String(e.pf) === String(pid); });
+  return (mine.length ? mine : list)[0] || null;
+}
+
 function renderRunLine(R){
   const el = $(R.line);
   if(!el) return;
   const st = R.st;
-  if(!st){ el.hidden = true; el.innerHTML = ''; return; }
+  const last = lastRunOf(R.key);
+  const line = last ? runSentence(last) : '';
+  if(!st && !line){ el.hidden = true; el.innerHTML = ''; return; }
   el.hidden = false;
-  const done = st.status === 'completed';
-  const cls = st.error ? 'err' : (done ? (st.conclusion === 'success' ? 'done' : 'err') : 'q');
+  const done = !!(st && st.status === 'completed');
+  const bad = !!(st && (st.error || (done && st.conclusion !== 'success'))) || !!(last && !last.ok);
+  const cls = bad ? 'err' : (st ? (done ? 'done' : 'q') : 'q');
   el.className = 'runline ' + cls;
-  const when = st.at ? kstShort(st.at) : '—';
-  el.innerHTML = `<span>${done || st.error ? '' : '<i class="pulse"></i>'}</span>
-    <span><b>${esc(st.label || '수동 실행')}</b> · ${esc(runStatusText(R))}
-      ${st.url ? ' · <a href="' + esc(st.url) + '" target="_blank" rel="noopener">실행 로그</a>' : ''}
-      <br><span class="muted">${esc(when)} 요청${st.error ? ' · ' + esc(st.error) : (done ? '' : ' · 몇 초마다 자동 확인')}</span></span>`;
+  const when = st && st.at ? kstShort(st.at) : '';
+  const statusTxt = st ? esc(runStatusText(R)) : '마지막 실행 결과';
+  el.innerHTML = `<span>${st && !done && !st.error ? '<i class="pulse"></i>' : ''}</span>
+    <span><b>${esc((st && st.label) || '수동 실행')}</b> · ${statusTxt}
+      ${st && st.url ? ' · <a href="' + esc(st.url) + '" target="_blank" rel="noopener">실행 로그</a>' : ''}
+      ${when ? '<br><span class="muted">' + esc(when) + ' 요청' + (st.error ? ' · ' + esc(st.error) : (done ? '' : ' · 몇 초마다 자동 확인')) + '</span>' : ''}</span>`
+    + (line ? `<div class="rl-line">${esc(line)}</div>` : '');
 }
 function saveRun(R){
   const st = R && R.st;
@@ -5905,6 +5939,8 @@ function vru_renderRuns(){
     const rows = mine.length ? mine : list;
     box.innerHTML = runLogHTML(rows);
     renderRunLast('vrRunLast', rows);
+    const sum = $('vrRunHistSum');
+    if(sum) sum.textContent = rows.length ? ('이전 이력 보기 · ' + rows.length + '건') : '이전 이력 보기';
   }
 }
 
