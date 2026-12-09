@@ -45,9 +45,12 @@ function apply(){
       T(w, "DATA.vr.profiles[1].trades.push({id:'demo2', date:'2026-12-05', side:'buy', qty:1, price:50.37, fee:0})");
     }
     if(!window.__done){ T(w, "renderAll(); showTab('" + tab + "')"); window.__done = true; }
-    if(tab === 'vr'){ T(w, "vru_openProfile('vr6')"); }
-    if(tab === 'settings'){ T(w, "setSettingsPane('" + (q.get('pane') || 'v4') + "')"); }
-    if(q.get('focus')){ setTimeout(function(){ T(w, "deepFocus('" + q.get('focus') + "')"); }, 500); }
+    if(!window.__done){
+      if(tab === 'vr'){ T(w, "vru_openProfile('vr6')"); }
+      if(tab === 'settings'){ T(w, "setSettingsPane('" + (q.get('pane') || 'v4') + "')"); }
+      if(q.get('focus')){ setTimeout(function(){ T(w, "deepFocus('" + q.get('focus') + "')"); }, 500); }
+      window.__done = true;
+    }
     setTimeout(function(){
       try{
         if(q.get('to')){ var el = w.document.getElementById(q.get('to')); if(el) el.scrollIntoView({block:'start', behavior:'instant'}); }
@@ -58,7 +61,7 @@ function apply(){
   }catch(e){ document.title = 'ERR ' + e.message; }
 }
 var n = 0;
-setTimeout(function(){ apply(); var t = setInterval(function(){ apply(); if(++n > 6) clearInterval(t); }, 700); }, 900);
+setTimeout(function(){ apply(); var t = setInterval(function(){ apply(); if(++n > 2) clearInterval(t); }, 800); }, 900);
 f.onload = function(){ n = 0; setTimeout(apply, 900); };
 </script>
 </body></html>
