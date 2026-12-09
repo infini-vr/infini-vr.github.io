@@ -4059,7 +4059,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v7';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v8';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -4317,6 +4317,9 @@ function runStatusText(R){
   if(s === 'dispatching') return '요청 보내는 중';
   return s;
 }
+const WF_URL = {v4: 'https://github.com/evaad83-max/firegate-auto/actions/workflows/v4-manual.yml',
+                vr: 'https://github.com/evaad83-max/firegate-auto/actions/workflows/vr-manual.yml'};
+
 /* 그 화면에 해당하는 가장 최근 실행 기록 — 워크플로가 남긴 last_runs[0] */
 function lastRunOf(key){
   const src = (key === 'vr') ? VRSTATE : STATE;
@@ -4341,9 +4344,11 @@ function renderRunLine(R){
   el.className = 'runline ' + cls;
   const when = st && st.at ? kstShort(st.at) : '';
   const statusTxt = st ? esc(runStatusText(R)) : '마지막 실행 결과';
+  const wfUrl = WF_URL[R.key] || 'https://github.com/evaad83-max/firegate-auto/actions';
+  const logHref = (st && st.url) ? st.url : (line ? wfUrl : '');
   el.innerHTML = `<span>${st && !done && !st.error ? '<i class="pulse"></i>' : ''}</span>
     <span><b>${esc((st && st.label) || '수동 실행')}</b> · ${statusTxt}
-      ${st && st.url ? ' · <a href="' + esc(st.url) + '" target="_blank" rel="noopener">실행 로그</a>' : ''}
+      ${logHref ? ' · <a href="' + esc(logHref) + '" target="_blank" rel="noopener">실행 로그</a>' : ''}
       ${when ? '<br><span class="muted">' + esc(when) + ' 요청' + (st.error ? ' · ' + esc(st.error) : (done ? '' : ' · 몇 초마다 자동 확인')) + '</span>' : ''}</span>`
     + (line ? `<div class="rl-line">${esc(line)}</div>` : '');
 }
