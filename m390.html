@@ -28,7 +28,17 @@ function apply(){
     var d = T(w, '1+1') + ' | renderAll=' + T(w, 'typeof renderAll') + ' | eval=' + (typeof w.eval)
           + ' | href=' + T(w, 'location.href') + ' | ready=' + T(w, 'document.readyState');
     document.title = d;
-    if(T(w, 'typeof renderAll') !== 'function') return;
+    if(T(w, 'typeof renderAll') !== 'function'){
+      try{
+        w.fetch('index.html?x=' + Date.now()).then(function(r){ return r.text(); }).then(function(t){
+          var i = t.lastIndexOf('<script>'), j = t.indexOf('</'+'script>', i);
+          var code = t.slice(i + 8, j);
+          try{ new w.Function(code); document.title = 'PARSE OK len=' + code.length + ' | ' + d; }
+          catch(e){ document.title = 'PARSE ERR ' + e.message + ' | ' + d; }
+        }).catch(function(e){ document.title = 'FETCH ERR ' + e.message; });
+      }catch(e){ document.title = 'DIAG ERR ' + e.message; }
+      return;
+    }
     T(w, "(document.getElementById('sampleBtn')||{click:function(){}}).click()");
     if(demo === 'vrfill'){
       T(w, "DATA.vr.profiles[0].trades.push({id:'demo', date:'2026-12-05', side:'buy', qty:2, price:50.37, fee:0})");
