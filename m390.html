@@ -12,6 +12,7 @@
   var f = document.getElementById('f');
   var y = parseInt(q.get('y') || '0', 10) || 0;
   var h = q.get('h') ? '#' + q.get('h') : '';
+  if(q.get('sample') === '1'){ try{ localStorage.setItem('fg_mode_v1','sample'); localStorage.removeItem('fg_pat_v1'); }catch(e){} }
   var V4 = [{at:'2026-12-09T08:46:00+09:00', mode:'order', pf:'soxl30', ok:false, kind:'주문',
              attempted:2, succeeded:0, skipped:true, summary:'중복 주문 확인으로 건너뜀',
              reason:'당일 체결 내역 있음(중복 주문 방지)',
