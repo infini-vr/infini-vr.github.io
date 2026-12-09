@@ -25,6 +25,7 @@
       var w = f.contentWindow;
       var d = w && w.document;
       if(!d || !d.getElementById('v4runLast')) return;
+      if(w.eval('typeof renderV4Runs + typeof runLogHTML + typeof renderRunLine') !== 'functionfunctionfunction') return;
       var v4 = JSON.stringify(V4), vr = JSON.stringify(VR);
       /* 실제 렌더 함수 그대로 쓰되, STATE는 건드리지 않고 최근 기록만 바꿔 끼운다 */
       w.eval('lastRunOf = function(k){ return (k === "vr") ? ' + JSON.stringify(VR[0]) + ' : ' + JSON.stringify(V4[0]) + '; };'
