@@ -264,6 +264,7 @@
   /* ───────── 평단 · 종가 그래프 ───────── */
   .ch-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
   .ch-sub{font-size:11.5px;color:var(--muted);font-weight:600}
+  a.ch-sub{text-decoration:none;color:#2f6fd0}
   .legend{display:flex;gap:13px;flex-wrap:wrap;margin:11px 0 0}
   .legend span{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#4a505c;font-weight:700}
   .legend i{width:15px;height:3px;border-radius:2px;display:inline-block;flex:none}
@@ -1275,6 +1276,33 @@
   #tab-vr .wiz h3{font-size:17px; font-weight:800}
   #tab-vr .wiz .lead{font-size:12.5px}
 
+  /* ── 실행 로그 버튼 바로 아래 · 최근 실행 서술형 한 줄 ── */
+  .runlast{margin:8px 0 10px;padding:9px 11px;border-radius:12px;font-size:12.5px;line-height:1.55;
+    font-weight:600;letter-spacing:-.01em;border:1px solid var(--line);background:#f7f8fb;color:#31353d}
+  .runlast.ok{border-color:#bfe3cf;background:#f2fcf6;color:#12653f}
+  .runlast.no{border-color:#f2d4d4;background:#fff6f6;color:#9b1c1c}
+  .runlast .rl-none{color:var(--muted);font-weight:500}
+  .runlast + .runlog{margin-top:2px}
+
+  /* ── 공식 용어 — 눌러서 설명을 연다(모바일에서 title 은 안 보인다) ── */
+  .termrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
+  .termrow .tt{font-size:11px;font-weight:700;color:var(--muted);margin-right:2px}
+  .term{display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:11.5px;font-weight:700;
+    color:#2d3748;background:#f1f4f9;border:1px solid #dfe4ee;border-radius:999px;padding:3px 9px;
+    cursor:pointer;line-height:1.35;-webkit-tap-highlight-color:transparent}
+  .term:active{background:#e6ebf5}
+  .term:after{content:"?";font-size:9px;font-weight:800;color:#7b8494}
+  #tab-vr .term{font-size:11px;padding:2px 8px}
+  .termpop{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;
+    padding:22px;background:rgba(15,20,32,.42)}
+  .termpop[hidden]{display:none}
+  .termpop .card2{width:min(360px,100%);background:#fff;border-radius:16px;padding:16px 16px 12px;
+    box-shadow:0 18px 48px rgba(15,20,32,.28)}
+  .termpop .card2 b{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em}
+  .termpop .card2 p{margin:8px 0 12px;font-size:13px;line-height:1.6;color:#31353d}
+  .termpop .card2 button{width:100%;border:1px solid var(--line);background:#f7f8fb;border-radius:11px;
+    padding:9px;font:inherit;font-size:13px;font-weight:700;color:#31353d;cursor:pointer}
+
 
 </style>
 </head>
@@ -1351,10 +1379,6 @@
             <div class="ord-foot" id="v4OrdFoot"></div>
           </div>
           <div class="card" style="margin-top:16px">
-            <h3 class="h" style="margin-top:0">자동 실행</h3>
-            <div id="v4auto"></div>
-          </div>
-          <div class="card" style="margin-top:16px">
             <div class="ch-head">
               <h3 class="h" style="margin:0">내 평단 변화 · <span id="v4ChartSym">SOXL</span> 종가</h3>
               <span class="ch-sub" id="v4ChartRange"></span>
@@ -1368,8 +1392,10 @@
           <div class="card" style="margin-top:16px" id="v4RunsCard">
             <div class="ch-head">
               <h3 class="h" style="margin:0">실행 로그</h3>
-              <span class="ch-sub">최근 10건 · 워크플로가 남긴 한글 기록</span>
+              <a class="ch-sub" href="https://github.com/evaad83-max/firegate-auto/actions/workflows/v4-manual.yml"
+                 target="_blank" rel="noopener">GitHub Actions ↗</a>
             </div>
+            <div id="v4runLast" class="runlast"></div>
             <div id="v4runs" class="runlog"></div>
           </div>
         </div>
@@ -1564,6 +1590,7 @@
               <a class="btn small ghost" id="btnActions" style="text-decoration:none;display:inline-block"
                  href="https://github.com/evaad83-max/firegate-auto/actions/workflows/vr-manual.yml" target="_blank" rel="noopener">실행 로그</a>
             </div>
+            <div class="runlast" id="vrRunLast"></div>
             <div class="runline" id="vrRunLine" hidden></div>
             <div id="apiOut" class="result"></div>
             <p class="hint">잔고·예약 내역은 실행 로그에 남습니다. 실행이 <b>8050(허용되지 않은 IP)</b>으로 실패하면 키움 포털 &gt; 계좌 APP KEY 관리의 허용 IP에 그 실행의 IP를 등록해야 합니다.</p>
@@ -2077,6 +2104,15 @@
 
 <div class="toast" id="toast" role="status"></div>
 
+<!-- 공식 용어 설명 — 용어 칩을 누르면 열린다(모바일 포함 모든 화면) -->
+<div class="termpop" id="termPop" hidden role="dialog" aria-modal="true" aria-labelledby="tpName">
+  <div class="card2">
+    <b id="tpName">용어</b>
+    <p id="tpDesc"></p>
+    <button type="button" id="tpClose">닫기</button>
+  </div>
+</div>
+
 <script>
 "use strict";
 /* ════════════════════════════════════════════════════════════════════
@@ -2144,6 +2180,48 @@ function md(s){
 }
 function dot(s){const y = normYmd(s); return y? y.replaceAll('-','.') : '—';}
 function stamp(s){return s? String(s).replace('T',' ').slice(0,16) : '—';}
+
+/* ───────── 공식 용어 — 눌러서 설명을 연다 ─────────
+   title 속성은 폰(터치)에서 안 보여서, 용어 칩을 누르면 뜨는 팝오버로 설명한다. */
+const TERMS = {
+  T:{n:'T · 진행률', d:'라오어 무한매수 V4의 진행률입니다. 1회 투자금을 몇 번 넣었는지(매수 원금이 시드의 몇 %)를 나타내요. T가 1이면 1회분 들어간 상태입니다.'},
+  A:{n:'A · 평단', d:'지금까지 산 주식의 평균 매입 단가입니다. 매수하면 바뀌고, 매도해도 그대로예요(전량 매도하면 0이 됩니다).'},
+  R:{n:'R · 잔여 시드', d:'아직 쓰지 않고 남은 원금입니다. 주문표는 이 R에서 1회 투자금을 빼 가며 다음 매수 줄을 만들어요.'},
+  H:{n:'H · 보유 수량', d:'지금 계좌에 있는 주식 수(주)입니다.'},
+  S:{n:'S · 분할 수', d:'시드를 몇 번에 나눠 투자하는지 정한 값입니다(보통 30·40분할).'},
+  STAR:{n:'별지점 · 목표 수익률', d:'평단 대비 얼마를 넘으면 매도할지를 정한 비율입니다(예: +20%). 매도 주문표의 가격이 이 값으로 정해져요.'},
+  REV:{n:'리버스 · 복귀선', d:'평단보다 크게 올라 리버스 모드로 바뀔 때 보는 기준선입니다. 이 선을 넘으면 리버스 규칙(매수·매도 동시)으로 주문해요.'},
+  LOC:{n:'LOC · 장마감 지정가', d:'미국 주문 방식 중 하나로, 종가 근처에서 체결되는 지정가 주문입니다. 무매 주문표는 뉴욕 개장 30분 전에 LOC로 나갑니다.'},
+  V:{n:'V 값', d:'VR의 기준 밸류(평가금액)입니다. 매수·매도 가격(밴드)을 이 값에서 계산해요.'},
+  BAND:{n:'밴드(Band)', d:'V 값의 ±% 범위입니다. 최소 밴드 가격에서 사고, 최대 밴드 가격에서 파는 주문표가 만들어져요.'},
+  POOL:{n:'Pool', d:'이번 사이클에 쓸 수 있는 운용 예산입니다. 매수하면 줄고, 매도하면 늘어나요.'},
+  LIMIT:{n:'Pool 사용 한도', d:'Pool 가운데 이번 사이클에 실제로 쓸 비율입니다(예: 100%면 전부 사용).'},
+  G:{n:'G값', d:'사이클마다 Pool을 나눠 쓰는 방식을 정하는 값입니다. 밴드 폭과 함께 주문 간격을 만들어요.'},
+  CYCLE:{n:'사이클', d:'VR 한 주기(보통 2주)입니다. 사이클이 끝나면 V·Pool을 갱신하고 다음 주문표를 만들어요.'}
+};
+function termChip(key, label){
+  const t = TERMS[key];
+  if(!t) return esc(label || key);
+  return '<button type="button" class="term" data-term="' + esc(key) + '">' + esc(label || t.n) + '</button>';
+}
+function openTerm(key){
+  const t = TERMS[key];
+  if(!t) return;
+  $('tpName').textContent = t.n;
+  $('tpDesc').textContent = t.d;
+  $('termPop').hidden = false;
+}
+function closeTerm(){ $('termPop').hidden = true; }
+const tpBtn = $('tpClose');
+if(tpBtn) tpBtn.onclick = closeTerm;
+const tpBox = $('termPop');
+if(tpBox) tpBox.addEventListener('click', function(ev){ if(ev.target === tpBox) closeTerm(); });
+document.addEventListener('click', function(ev){
+  const el = ev.target && ev.target.closest ? ev.target.closest('[data-term]') : null;
+  if(!el) return;
+  ev.preventDefault();
+  openTerm(el.getAttribute('data-term'));
+});
 
 /* ───────── 토스트 ───────── */
 let toastTimer = null;
@@ -3184,9 +3262,6 @@ function renderV4(){
   const pf = v.portfolio || {};
   const book = pf.book || {};
   const d = v.dash || localDash(pf);
-  const autoOn = !!v.auto_order_enabled;
-  const pfName = (pf.name || pf.symbol || pf.id || '이 장부');
-  const pfLabel = pfName + (pf.id ? ' (#' + pf.id + ')' : '');
 
   const plan = v.plan || null;
   const kind = (plan && plan.kind) || d.mode || 'general';
@@ -3261,26 +3336,11 @@ function renderV4(){
         <div><span>별지점(%)</span><b>${d.star_pct==null?'—':pct(d.star_pct)}</b></div>
         <div><span>직전 종가(P)</span><b>${usd(book.P)}</b></div>
       </div>
-      <p class="hint" style="margin-top:8px">라오어 무한매수 V4.0 공식 용어 — <b>T</b> 진행률 · <b>별지점</b> 평단 대비 목표(%) · <b>A</b> 평단 · <b>R</b> 잔여 시드 · <b>H</b> 보유 수량 · <b>S</b> 분할 수</p>
+      <div class="termrow"><span class="tt">공식 용어</span>${termChip('T','T 진행률')}${termChip('A','A 평단')}${termChip('R','R 잔여 시드')}${termChip('H','H 보유 수량')}${termChip('S','S 분할')}${termChip('STAR','별지점')}${termChip('REV','리버스')}${termChip('LOC','LOC')}</div>
       <p class="hint">${esc(kindKo)} · 기준가 ${usd((plan&&plan.close_ref)||book.P)} · 시드 ${usd(pf.capital,0)} · 목표 ±${(Number(pf.tau||0)*100).toFixed(0)}% · ${num(pf.S,0)}분할</p>
     </div>`;
 
   renderV4Sheet(v);
-
-  $('v4auto').innerHTML = `
-    <div class="row"><span class="l">이 장부(${esc(pfLabel)})</span><span>${autoOn?'<b style="color:var(--green)">ON</b> — 정기 실행이 주문함':'<b style="color:#8a5a00">OFF</b> — 정기 실행 중지'}</span></div>
-    <div class="row"><span class="l">전체 장부</span><span>${pfList().filter(p=>p.auto).length} / ${pfList().length}개 ON — 켜진 장부를 함께 주문합니다</span></div>
-    <div class="row"><span class="l">마지막 변경</span><span>${v.auto_order_changed_at?esc(stamp(v.auto_order_changed_at)):'—'}${v.auto_order_changed_by?' ('+esc(v.auto_order_changed_by)+')':''}</span></div>
-    <div class="row"><span class="l">정기 실행 시간</span><span>평일 21·22·23시(KST) 중 <b>뉴욕 개장 30분 전</b>에만</span></div>
-    <div class="row"><span class="l">아침 정산</span><span>화~토 07:00(KST) · 전날 체결로 장부 갱신</span></div>
-    <div class="row"><span class="l">마지막 주문</span><span>${esc(v.last_order||'없음')}</span></div>
-    <div class="row"><span class="l">마지막 정산</span><span>${esc(v.last_settle||'없음')}</span></div>
-    <div class="row"><span class="l">미국 휴장일</span><span>${v.trading_day==null?'—':(v.trading_day?'오늘 거래일':'오늘 휴장')}</span></div>
-    <p class="hint">중복 주문 방지: 미체결·당일 체결이 있으면 주문하지 않아요. 매수가능금액이 모자라면 경고만 남깁니다.</p>
-    <div class="btns" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
-      <a class="btn line" style="flex:1;min-width:130px;text-decoration:none" href="https://github.com/${OWNER}/${REPO}/actions/workflows/v4-manual.yml" target="_blank" rel="noopener">V4 수동 실행 (GitHub)</a>
-      <a class="btn line" style="flex:1;min-width:130px;text-decoration:none" href="https://github.com/${OWNER}/${REPO}/actions" target="_blank" rel="noopener">Actions 열기</a>
-    </div>`;
 
   renderV4Trades();
   renderV4Chart();
@@ -3322,7 +3382,52 @@ function renderV4Runs(){
   const list = (STATE && Array.isArray(STATE.last_runs)) ? STATE.last_runs : [];
   const pid = ((DATA && DATA.v4 && DATA.v4.portfolio) || {}).id || '';
   const mine = list.filter(function(e){ return !e.pf || !pid || String(e.pf) === String(pid); });
-  box.innerHTML = runLogHTML(mine.length ? mine : list);
+  const rows = mine.length ? mine : list;
+  box.innerHTML = runLogHTML(rows);
+  renderRunLast('v4runLast', rows);
+}
+
+/* ── 실행 로그 버튼 바로 아래 · 가장 최근 실행을 서술형 한 문장으로 ──
+   워크플로가 last_runs[0].line 에 문장을 만들어 두고, 옛 기록은 필드에서 같은 문장을 만든다. */
+function runWhen(at){
+  const s = String(at || '');
+  if(s.length >= 16 && s.charAt(4) === '-') return s.slice(5,7) + '/' + s.slice(8,10) + ' ' + s.slice(11,16);
+  return stamp(s);
+}
+function runSentence(e){
+  if(!e) return '';
+  if(e.line) return String(e.line);
+  const when = runWhen(e.at);
+  const ok = !!e.ok;
+  const kind = e.kind || '주문';
+  const n = Number(e.attempted != null ? e.attempted : ((e.orders||[]).length)) || 0;
+  const s = Number(e.succeeded != null ? e.succeeded : (ok ? n : 0)) || 0;
+  if(!n){
+    return (ok ? '✅ ' : '❌ ') + when + ' · ' + (e.summary || '실행 결과') +
+      (!ok && e.reason ? ' — ' + e.reason : '');
+  }
+  if(ok){
+    return '✅ ' + when + ' · ' + n + '건 ' + kind + '했는데 ' + (s >= n ? n + '건 모두 정상 접수됐습니다.'
+      : s + '건 접수됐습니다.');
+  }
+  let body = n + '건 ' + kind + '했는데 ';
+  if(s > 0) body += s + '건은 접수되고 ';
+  body += (e.reason ? '[' + e.reason + '] 사유로 ' + (s > 0 ? (n - s) + '건이 ' : '') + '실패했습니다.' : '실패했습니다.');
+  if(e.hint) body += ' 해결 방법: ' + e.hint;
+  return '❌ ' + when + ' · ' + body;
+}
+function renderRunLast(id, list){
+  const el = $(id);
+  if(!el) return;
+  const rows = Array.isArray(list) ? list : [];
+  const row = rows[0];
+  if(!row){
+    el.className = 'runlast';
+    el.innerHTML = '<span class="rl-none">아직 실행 기록이 없습니다. 잔고 점검·주문·정산을 한 번 실행하면 여기에 한글로 남습니다.</span>';
+    return;
+  }
+  el.className = 'runlast ' + (row.ok ? 'ok' : 'no');
+  el.textContent = runSentence(row);
 }
 
 /* ═══════════ 거래 내역(체결) ═══════════ */
@@ -3564,6 +3669,8 @@ function renderV4Chart(){
   const cross = box.querySelector('#chCross');
   const dotC = box.querySelector('#chDotC');
   const dotA = box.querySelector('#chDotA');
+  let lastType = 'mouse';      /* 마지막 입력이 마우스인지 터치인지 — 터치 툴팁이 손 뗄 때 사라지지 않게 */
+  let tipTimer = null;
   const hide = ()=>{ tip.classList.remove('on'); cross.setAttribute('opacity','0');
                     dotC.setAttribute('opacity','0'); dotA.setAttribute('opacity','0'); };
   const showAt = (i)=>{
@@ -3595,9 +3702,23 @@ function renderV4Chart(){
     const step = (W - P.l - P.r) / (n - 1 || 1);
     showAt(Math.round((px - P.l) / step));
   };
-  svg.addEventListener('pointerdown', (ev)=>{ at(ev); });
-  svg.addEventListener('pointermove', (ev)=>{ if(ev.pointerType !== 'mouse' && ev.buttons === 0 && ev.pointerType === 'pen') return; at(ev); });
-  svg.addEventListener('pointerleave', hide);
+  svg.addEventListener('pointerdown', (ev)=>{ lastType = ev.pointerType || 'mouse'; at(ev); });
+  svg.addEventListener('pointermove', (ev)=>{
+    const ty = ev.pointerType || 'mouse';
+    if(ty === 'mouse'){ lastType = 'mouse'; at(ev); return; }
+    if(ev.buttons > 0) at(ev);          /* 터치·펜으로 끌면 그 지점 값을 따라간다 */
+  });
+  svg.addEventListener('pointerleave', ()=>{ if(lastType === 'mouse') hide(); });
+  /* 터치 — 탭한 지점 값을 보여 주고, 끌면 따라간다. 손을 떼도 잠시 남겨 읽게 한다. */
+  const touchAt = (ev)=>{ const t = ev.touches && ev.touches[0]; if(t) at(t); };
+  svg.addEventListener('touchstart', touchAt, {passive:true});
+  svg.addEventListener('touchmove', touchAt, {passive:true});
+  svg.addEventListener('touchend', ()=>{ clearTimeout(tipTimer); tipTimer = setTimeout(hide, 4000); }, {passive:true});
+  /* 다른 곳을 누르면 툴팁을 닫는다 */
+  if(!svg.__bg){ svg.__bg = true; document.addEventListener('pointerdown', function(ev){
+    if(!svg.isConnected) return;
+    if(!svg.contains(ev.target)) hide();
+  }); }
 }
 
 /* 폰을 돌리거나 창을 줄이면 그래프를 그 폭에 맞춰 다시 그린다 */
@@ -3920,7 +4041,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v3';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v4';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -5510,9 +5631,9 @@ function vru_renderDetail(){
   $('sumCard').innerHTML = `
     <div class="sumtop"><span class="lbl">이번 사이클</span>
       <span class="rng">${vru_rangeTxt(p.cycStart, p.cycEnd)}${pre? ' · 시작 전 D-'+vru_diffDays(vru_todayStr(),p.cycStart) : (due? ' · 갱신 시점' : '')}</span></div>
-    <div class="vrow"><span class="lbl">V 값</span><b>${vru_usd(p.V)}</b></div>
+    <div class="vrow"><span class="lbl">${termChip('V','V 값')}</span><b>${vru_usd(p.V)}</b></div>
     <div class="darks">
-      <div class="dk"><span>밴드 범위</span>
+      <div class="dk"><span>${termChip('BAND','밴드 범위')}</span>
         <i>최소 밴드</i><b>${vru_usd(p.mn)}</b>
         <i>최대 밴드</i><b>${vru_usd(p.mx)}</b>
       </div>
@@ -5537,7 +5658,7 @@ function vru_renderDetail(){
     note = `이번 사이클은 사용 한도 ${vru_pctOrd(limit)}인 <b>${vru_usd(budget)}</b>까지 사용할 예정입니다. (거치식 · 추가 투자 없음)`;
   }
   $('poolCard').innerHTML = `
-    <div class="phead"><span class="t">Pool</span>
+    <div class="phead"><span class="t">${termChip('POOL','Pool')}</span>
       <button class="pencil" id="btnPoolEdit" aria-label="Pool 수정">✎</button></div>
     <div class="plbl">이번 사이클 운용 Pool</div>
     <div class="pamt"><b>${vru_usd(p.csp)}</b><span class="now">현재 잔액<b>${vru_usd(p.pool)}</b></span></div>
@@ -5553,9 +5674,9 @@ function vru_renderDetail(){
     <div class="setgrid">
       <div class="st"><span>VR 유형</span><b>${vru_kindName(p.kind)}</b></div>
       <div class="st"><span>${p.kind==='draw'?'인출금':'적립금'}</span><b>${p.kind==='lump'? '없음' : vru_usd0(Math.abs(Number(p.deposit)||0))}</b></div>
-      <div class="st"><span>Band</span><b>${vru_pctOrd(p.band)}</b></div>
-      <div class="st"><span>G값</span><b>${vru_n0(p.g)}</b></div>
-      <div class="st"><span>Pool 사용 한도</span><b>${vru_pctOrd(limit)}</b></div>
+      <div class="st"><span>${termChip('BAND','Band')}</span><b>${vru_pctOrd(p.band)}</b></div>
+      <div class="st"><span>${termChip('G','G값')}</span><b>${vru_n0(p.g)}</b></div>
+      <div class="st"><span>${termChip('LIMIT','Pool 사용 한도')}</span><b>${vru_pctOrd(limit)}</b></div>
       <div class="st"><span>운용 주기</span><b>${vru_n0(p.cycleDays/7)}주 (${vru_n0(p.cycleDays)}일)</b></div>
       <div class="st"><span>생성일자</span><b>${dot(p.createdAt)}</b></div>
       <div class="st"><span>마지막 갱신</span><b>${dot(p.lastRefresh)}</b></div>
@@ -5777,10 +5898,14 @@ async function vru_logRunResult(R, ok, conclusion, url){
 function vru_renderRuns(){
   const box = $('vrRuns');
   if(!box) return;
-  if(!vru_P){ box.innerHTML = ''; return; }
-  const list = (VRSTATE && Array.isArray(VRSTATE.last_runs)) ? VRSTATE.last_runs : [];
-  const mine = list.filter(function(e){ return !e.pf || String(e.pf) === String(vru_P.id); });
-  box.innerHTML = runLogHTML(mine.length ? mine : list);
+  if(!vru_P){ box.innerHTML = ''; }
+  else {
+    const list = (VRSTATE && Array.isArray(VRSTATE.last_runs)) ? VRSTATE.last_runs : [];
+    const mine = list.filter(function(e){ return !e.pf || String(e.pf) === String(vru_P.id); });
+    const rows = mine.length ? mine : list;
+    box.innerHTML = runLogHTML(rows);
+    renderRunLast('vrRunLast', rows);
+  }
 }
 
 function vru_recalc(){
