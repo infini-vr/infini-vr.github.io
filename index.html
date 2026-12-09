@@ -1665,6 +1665,7 @@
           <summary>실행 로그 · 최근 실행</summary>
           <div class="panel-body">
             <p class="qhelp"><b>이 패널</b> 키움 실행(잔고 점검·예약주문·예약 내역)이 저장소 <b>vr/state.json</b>의 <b>last_runs</b>에 남긴 한글 기록입니다. GitHub에 들어가지 않아도 무슨 일이 있었는지 여기서 볼 수 있어요.</p>
+            <div id="vrRunLast" class="runlast"></div>
             <details class="runhist" id="vrRunHist">
               <summary id="vrRunHistSum">이전 이력 보기</summary>
               <div id="vrRuns" class="runlog"></div>
@@ -3399,10 +3400,18 @@ function renderV4Runs(){
   const pid = ((DATA && DATA.v4 && DATA.v4.portfolio) || {}).id || '';
   const mine = list.filter(function(e){ return !e.pf || !pid || String(e.pf) === String(pid); });
   const rows = mine.length ? mine : list;
-  box.innerHTML = runLogHTML(rows);
+  /* 서술형 박스(v4runLast)에 이미 보여 준 최신 1건은 목록에서 뺀다 — 같은 기록이 두 번 보이지 않게 */
+  const prev = rows.slice(1);
+  box.innerHTML = runLogHTML(prev);
   renderRunLast('v4runLast', rows);
+  hideRunHist('v4runHist', prev.length);
   const sum = $('v4runHistSum');
-  if(sum) sum.textContent = rows.length ? ('이전 이력 보기 · ' + rows.length + '건') : '이전 이력 보기';
+  if(sum) sum.textContent = prev.length ? ('이전 이력 보기 · ' + prev.length + '건') : '이전 이력 보기';
+}
+/* 이전 이력이 한 건도 없으면 접기 버튼 자체를 감춘다(빈 접기 버튼 방지) */
+function hideRunHist(id, count){
+  const hist = $(id);
+  if(hist) hist.hidden = !count;
 }
 
 /* ── 실행 로그 버튼 바로 아래 · 가장 최근 실행을 서술형 한 문장으로 ──
@@ -4059,7 +4068,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v9';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v10';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -5938,15 +5947,24 @@ async function vru_logRunResult(R, ok, conclusion, url){
 function vru_renderRuns(){
   const box = $('vrRuns');
   if(!box) return;
-  if(!vru_P){ box.innerHTML = ''; }
-  else {
-    const list = (VRSTATE && Array.isArray(VRSTATE.last_runs)) ? VRSTATE.last_runs : [];
-    const mine = list.filter(function(e){ return !e.pf || String(e.pf) === String(vru_P.id); });
-    const rows = mine.length ? mine : list;
-    box.innerHTML = runLogHTML(rows);
-    const sum = $('vrRunHistSum');
-    if(sum) sum.textContent = rows.length ? ('이전 이력 보기 · ' + rows.length + '건') : '이전 이력 보기';
+  if(!vru_P){
+    box.innerHTML = '';
+    renderRunLast('vrRunLast', []);
+    hideRunHist('vrRunHist', 0);
+    const s0 = $('vrRunHistSum');
+    if(s0) s0.textContent = '이전 이력 보기';
+    return;
   }
+  const list = (VRSTATE && Array.isArray(VRSTATE.last_runs)) ? VRSTATE.last_runs : [];
+  const mine = list.filter(function(e){ return !e.pf || String(e.pf) === String(vru_P.id); });
+  const rows = mine.length ? mine : list;
+  /* 서술형 박스(vrRunLast)에 이미 보여 준 최신 1건은 빼고, 이전 기록만 접이 목록에 보여 준다 */
+  const prev = rows.slice(1);
+  box.innerHTML = runLogHTML(prev);
+  renderRunLast('vrRunLast', rows);
+  hideRunHist('vrRunHist', prev.length);
+  const sum = $('vrRunHistSum');
+  if(sum) sum.textContent = prev.length ? ('이전 이력 보기 · ' + prev.length + '건') : '이전 이력 보기';
 }
 
 function vru_recalc(){
