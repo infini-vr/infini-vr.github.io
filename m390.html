@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>InfiniVR 390 viewer</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  html,body{margin:0;background:#dfe3ea;font:12px/1.4 system-ui,-apple-system,sans-serif}
+  #wrap{position:absolute;left:8px;top:8px;width:390px;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+  #f{width:390px;height:844px;border:0;display:block;background:#fff}
+</style></head>
+<body>
+<!-- 임시 확인용: 앱을 390px 폭 iframe으로 열어 미리보기(샘플) 상태를 찍는다. 개인 장부는 넣지 않는다. -->
+<div id="wrap"><iframe id="f" src="./"></iframe></div>
+<script>
+var q = new URLSearchParams(location.search);
+var tab = q.get('tab') || 'briefing';
+var hgt = parseInt(q.get('h') || '844', 10) || 844;
+var y = parseInt(q.get('y') || '0', 10) || 0;
+var demo = q.get('demo') || '';
+var f = document.getElementById('f');
+document.getElementById('wrap').style.height = hgt + 'px';
+f.style.height = hgt + 'px';
+f.src = './?v=' + encodeURIComponent(q.get('v') || '1');
+
+function apply(){
+  try{
+    var w = f.contentWindow;
+    if(!w || !w.document || !w.document.getElementById('brV4')) return;
+    if(typeof w.eval('typeof renderAll') !== 'string') return;
+    w.eval("MODE='sample'; STATE=null; VRSTATE=null; DATA=JSON.parse(JSON.stringify(SAMPLE)); NO_PLAN=false;" +
+           "document.getElementById('gate').hidden=true; renderAll(); setChip('warn','미리보기');");
+    if(demo === 'vrfill'){
+      /* VR 체결 표 모양 확인용 — 미리보기 데이터에 12/05 체결 한 줄을 더한다(합성). */
+      w.eval("DATA.vr.profiles[0].trades.push({id:'demo', date:'2026-12-05', side:'buy', qty:2, price:50.37, fee:0});" +
+             "DATA.vr.profiles[1].trades.push({id:'demo2', date:'2026-12-05', side:'buy', qty:1, price:50.37, fee:0});");
+    }
+    w.eval("renderAll(); showTab('" + tab + "');");
+    if(tab === 'vr'){ try{ w.eval("vru_openProfile('vr6')"); }catch(e){} }
+    if(tab === 'settings'){ w.eval("setSettingsPane('" + (q.get('pane') || 'v4') + "')"); }
+    setTimeout(function(){ try{ w.scrollTo(0, " + y + "); }catch(e){} }, 260);
+  }catch(e){ document.title = 'ERR ' + e.message; }
+}
+var n = 0;
+setTimeout(function(){ apply(); var t = setInterval(function(){ apply(); if(++n > 10) clearInterval(t); }, 600); }, 900);
+f.onload = function(){ n = 0; setTimeout(apply, 900); };
+</script>
+</body></html>
