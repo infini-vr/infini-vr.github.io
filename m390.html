@@ -7,8 +7,16 @@
 </style></head>
 <body><div id="wrap"><iframe id="f" src="about:blank"></iframe></div>
 <script>
-  /* ?v= 캐시 버스터를 그대로 안쪽 페이지에 넘긴다(배포 직후 옛 화면이 잡히지 않게) */
-  var q = new URLSearchParams(location.search).get('v') || '1';
-  document.getElementById('f').src = 'https://infini-vr.github.io/?v=' + encodeURIComponent(q);
+  /* 촬영용: ?v=캐시버스터 · ?h=해시(탭) · ?y=스크롤 위치 */
+  var q = new URLSearchParams(location.search);
+  var f = document.getElementById('f');
+  var y = parseInt(q.get('y') || '0', 10) || 0;
+  var h = q.get('h') ? '#' + q.get('h') : '';
+  f.onload = function(){
+    setTimeout(function(){
+      try{ f.contentWindow.scrollTo(0, y); }catch(e){}
+    }, 600);
+  };
+  f.src = 'https://infini-vr.github.io/?v=' + encodeURIComponent(q.get('v') || '1') + h;
 </script>
 </body></html>
