@@ -3423,7 +3423,7 @@ function renderRunLast(id, list){
   const row = rows[0];
   if(!row){
     el.className = 'runlast';
-    el.innerHTML = '<span class="rl-none">아직 실행 기록이 없습니다. 잔고 점검·주문·정산을 한 번 실행하면 여기에 한글로 남습니다.</span>';
+    el.innerHTML = '<span class="rl-none">아직 실행 기록이 없습니다.</span>';
     return;
   }
   el.className = 'runlast ' + (row.ok ? 'ok' : 'no');
