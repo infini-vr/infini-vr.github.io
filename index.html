@@ -7793,10 +7793,16 @@ function brYmd(s){
                        : String(s || '').slice(0,10);
 }
 function brSession(){
-  const d = brYmd(((STATE && STATE.settle) || {}).last_settle_date || '');
-  if(d.length === 10) return d;
+  const cand = [];
+  const st = (STATE || {}).settle || {};
+  if(st.last_settle_date) cand.push(brYmd(st.last_settle_date));
+  if(DATA && DATA.v4 && DATA.v4.last_settle) cand.push(brYmd(DATA.v4.last_settle));
+  const hist = ((st.history || ((DATA && DATA.v4 && DATA.v4.settle_history) || [])));
+  if(hist.length) cand.push(brYmd(hist[hist.length-1].date));
   const ser = v4ChartSeries() || [];
-  return ser.length ? ser[ser.length-1].d : '';
+  if(ser.length) cand.push(ser[ser.length-1].d);
+  const ok = cand.find(function(d){ return d && d.length === 10; });
+  return ok || '';
 }
 function brDayLabel(d){
   if(!d || d.length !== 10) return '—';
@@ -7804,14 +7810,16 @@ function brDayLabel(d){
   return d.slice(5,7) + '/' + d.slice(8,10) + '(' + wd + ')';
 }
 function brSettleEntry(session, pid){
-  const hist = (((STATE || {}).settle || {}).history) || [];
   const key = String(session || '').replace(/-/g, '');
-  const rows = hist.filter(h=> h && brYmd(h.date) === session && (!pid || !h.pf || String(h.pf) === String(pid)));
-  return rows.length ? rows[rows.length-1] : null;
+  const pick = function(list){
+    const rows = (list || []).filter(h=> h && brYmd(h.date) === session && (!pid || !h.pf || String(h.pf) === String(pid)));
+    return rows.length ? rows[rows.length-1] : null;
+  };
+  return pick(((STATE || {}).settle || {}).history)
+      || pick((DATA && DATA.v4 && DATA.v4.settle_history) || []);   /* 미리보기(샘플)용 */
 }
 function brLastBalance(pid){
-  const runs = (STATE && Array.isArray(STATE.last_runs)) ? STATE.last_runs : [];
-  const hit = runs.find(function(e){ return e && e.mode === 'balance' && e.balance
+  const runs = (STATE && Array.isArray(STATE.last_runs)) ? STATE.last_runs : [];  const hit = runs.find(function(e){ return e && e.mode === 'balance' && e.balance
     && (!e.pf || !pid || String(e.pf) === String(pid)); });
   return hit ? {at: hit.at, bal: hit.balance || {}, plan: hit.plan || []} : null;
 }
