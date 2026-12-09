@@ -3787,12 +3787,12 @@ function renderV4Chart(opt){
 
   const W = Math.max(270, Math.round(box.clientWidth || 320));
   const H = Math.round(Math.min(250, Math.max(170, W * 0.52)));
-  const P = {l:34, r:8, t:10, b:20};
   const n = ser.length;
   const star = v4StarNext();                       /* 오늘 밤 장 별★지점(없으면 null) */
   const starOn = !!(star && star.price > 0);
   const starDate = starOn ? v4NextSession(ser[n-1].d) : '';
   const cols = n + (starOn ? 1 : 0);               /* 마지막 종가 오른쪽에 다음 거래일 한 칸 */
+  const P = {l:34, r: starOn ? 18 : 8, t:10, b:20};   /* 별 칸은 오른쪽에 별·가격을 둘 자리를 남긴다 */
   const closes = ser.map(p=>p.c);
   const avgs = ser.filter(p=>p.a!=null).map(p=>p.a);
   const tau = Number(pf.tau || 0);
@@ -3822,8 +3822,9 @@ function renderV4Chart(opt){
     grid += `<line x1="${P.l}" y1="${yy.toFixed(1)}" x2="${W-P.r}" y2="${yy.toFixed(1)}" stroke="${k===1?'#f0f2f7':'#e6e9f0'}" stroke-width="1"/>`;
     ylab += `<text x="${P.l-5}" y="${(yy+3.4).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#8b909c">${fmt(tv)}</text>`;
   });
-  const xIdx = [0, Math.floor((n-1)/2), n-1].filter((x,i,a)=>a.indexOf(x)===i);
-  if(starOn) xIdx.push(n);
+  /* 별 칸이 있으면 마지막 종가 날짜는 적지 않는다 — 한 칸 간격이라 라벨이 겹친다 */
+  const xIdx = starOn ? [0, Math.floor((n-1)/2), n].filter((x,i,a)=>a.indexOf(x)===i)
+                      : [0, Math.floor((n-1)/2), n-1].filter((x,i,a)=>a.indexOf(x)===i);
   let xlab = '';
   xIdx.forEach(i=>{
     const isStar = starOn && i === n;
