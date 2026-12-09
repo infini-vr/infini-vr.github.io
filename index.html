@@ -47,6 +47,66 @@
   .st-chip.ok{background:rgba(23,138,91,.22);color:#7fe0b4}.st-chip.ok i{background:#3ddc97}
   .st-chip.warn{background:rgba(217,155,40,.22);color:#ffd58a}.st-chip.warn i{background:#f0b429}
   .st-chip.err{background:rgba(224,58,58,.24);color:#ffb3b3}.st-chip.err i{background:#ef5b5b}
+
+  /* ───────── 최상단 자동 주문 상태 배지 ───────── */
+  .statusbar{position:sticky;top:46px;z-index:35;display:flex;align-items:center;gap:8px;
+    padding:7px 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;
+    -webkit-overflow-scrolling:touch}
+  .stbadge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#f7f8fb;
+    border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;color:#4a505c;cursor:pointer;
+    white-space:nowrap;font-family:inherit;flex:none}
+  .stbadge b{font-weight:900;letter-spacing:.02em}
+  .stbadge i{width:7px;height:7px;border-radius:50%;background:#c3c7d0;display:inline-block}
+  .stbadge.on{border-color:#bfe3cf;background:#f2fbf6;color:#146b47}
+  .stbadge.on i{background:var(--green);box-shadow:0 0 0 3px rgba(23,138,91,.16)}
+  .stbadge.off{border-color:#f0d6a8;background:#fffaf1;color:#8a5a00}
+  .stbadge.off i{background:#d99b28}
+  .stbadge:after{content:"⚙";font-size:10px;opacity:.45;margin-left:2px}
+  .statusbar .sbnote{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap;flex:none}
+
+  /* ───────── 브리핑 탭 ───────── */
+  .brief{display:grid;gap:16px}
+  .brief .bhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brief .bhead .k{font-size:11px;font-weight:800;letter-spacing:.08em;color:#2f6fd0}
+  .brief .bhead .d{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-top:2px}
+  .brief .bhead .s{font-size:12px;color:var(--muted);text-align:right;line-height:1.5}
+  .bcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .bcard h3{margin:0;font-size:15px;letter-spacing:-.02em}
+  .bcard .bh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .bcard .bh .sp{margin-left:auto;font-size:11.5px;color:var(--muted);text-align:right}
+  .brow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;
+    padding:9px 0;border-top:1px dashed #eceef3;font-size:13px}
+  .brow:first-of-type{border-top:0}
+  .brow .sd{font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;background:#f1f4f9;color:#4a5056;white-space:nowrap}
+  .brow .sd.buy{background:var(--red-soft);color:var(--red)}
+  .brow .sd.sell{background:var(--blue-soft);color:var(--blue)}
+  .brow .q{font-weight:700;font-variant-numeric:tabular-nums;min-width:0}
+  .brow .q i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .brow .amt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .bempty{font-size:12.5px;color:var(--muted);background:#f8f9fc;border-radius:12px;padding:12px;text-align:center;line-height:1.6}
+  .bnum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .bnum div{background:#f8f9fc;border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0}
+  .bnum span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
+  .bnum b{font-size:14px;font-variant-numeric:tabular-nums;word-break:break-all}
+  .bspark{margin-top:12px}
+  .bspark svg{width:100%;height:auto;display:block}
+  .bdiff{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
+  .bdiff b.up{color:var(--red)} .bdiff b.down{color:var(--blue)}
+  .bvr{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .bvr:first-of-type{border-top:0;padding-top:0;margin-top:0}
+  .bvr .vrh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px}
+  .bvr .vrh b{letter-spacing:-.01em}
+  .bvr .vrh .sp{margin-left:auto;font-size:11.5px;color:var(--muted)}
+  .bvr .vrs{font-size:11.5px;color:var(--muted);margin-top:3px}
+
+  /* ntfy 딥링크 — 대상 섹션을 2~3초 빨간 테두리로 강조 */
+  .flash{animation:flashring 2.6s ease-out 1;border-radius:16px}
+  @keyframes flashring{
+    0%{outline:3px solid rgba(224,58,58,0);outline-offset:2px}
+    10%{outline:3px solid rgba(224,58,58,.95);outline-offset:2px}
+    72%{outline:3px solid rgba(224,58,58,.55);outline-offset:2px}
+    100%{outline:3px solid rgba(224,58,58,0);outline-offset:2px}
+  }
   .icon-btn{border:0;background:#1b2740;color:#e8eef8;width:32px;height:32px;border-radius:10px;font-size:15px;
     display:grid;place-items:center;cursor:pointer;line-height:1}
   .icon-btn:active{background:#27375a}
@@ -682,9 +742,10 @@
     .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
       padding:7px 4px calc(7px + env(safe-area-inset-bottom));z-index:50}
     .bottom button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;
-      font-size:11px;color:#7b818d;font-weight:700;padding:6px 0;cursor:pointer}
+      font-size:11px;color:#7b818d;font-weight:700;padding:6px 0;cursor:pointer;min-width:0;white-space:nowrap}
     .bottom button .i{font-size:18px}
     .bottom button.on{color:#15171c}
+    .statusbar{top:46px}
     .rank{gap:7px}
     .rank .b{padding:11px 10px}
     .rank .b .s{font-size:15px}
@@ -718,6 +779,10 @@
     .quick-btns{grid-template-columns:1fr}
     .set-grid{grid-template-columns:1fr;gap:12px}
     .set-card{padding:16px 14px;border-radius:16px}
+    .bottom button{font-size:10px}.bottom button .i{font-size:17px}
+    .bnum{grid-template-columns:1fr 1fr}
+    .bnum div:last-child{grid-column:1 / -1}
+    .brief .bhead .d{font-size:19px}
   }
   @media (prefers-color-scheme:dark){
     /* 앱 안은 밝은 종이 화면을 유지한다(장부 가독성). 상단 바만 어둡다. */
@@ -1327,11 +1392,21 @@
   </div>
 </header>
 
+<!-- 최상단 자동 상태 배지 — 누르면 설정 탭의 해당 영역으로 이동한다(여기서 바꾸지 않는다) -->
+<div class="statusbar" id="statusBar">
+  <button type="button" class="stbadge" id="badgeAutoV4" data-go="settings-auto"
+    title="설정 탭의 자동 주문 영역으로 이동">무매 자동 <b>—</b></button>
+  <button type="button" class="stbadge" id="badgeAutoVr" data-go="settings-vr"
+    title="설정 탭의 VR 자동 영역으로 이동">VR 자동 <b>—</b></button>
+  <span class="sbnote" id="statusNote"></span>
+</div>
+
 <div class="app">
   <aside class="side">
     <div class="brand"><span class="dot">◆</span> InfiniVR</div>
     <nav class="nav" id="nav">
-      <button data-tab="v4" class="on"><span class="ico">▦</span> 무한매수 V4</button>
+      <button data-tab="briefing" class="on"><span class="ico">☀</span> 전날 거래 브리핑</button>
+      <button data-tab="v4"><span class="ico">▦</span> 무한매수 V4</button>
       <button data-tab="vr"><span class="ico">↗</span> VR</button>
       <button data-tab="report"><span class="ico">✧</span> 리포트</button>
       <button data-tab="settings"><span class="ico">⚙</span> 설정</button>
@@ -1343,14 +1418,29 @@
 
   <main>
     <div class="top">
-      <h1 id="title">무한매수법</h1>
+      <h1 id="title">전날 거래 브리핑</h1>
       <div class="stamp"><span id="stampLine1">—</span><br><span id="stampLine2" class="muted"></span></div>
     </div>
 
     <div class="datanote" id="dataNote"></div>
 
+    <!-- ═══════════ 전날 거래 브리핑 ═══════════ -->
+    <section class="tab on" id="tab-briefing">
+      <div class="brief">
+        <div class="bhead">
+          <div>
+            <div class="k">BRIEF</div>
+            <div class="d" id="brDate">—</div>
+          </div>
+          <div class="s" id="brSub">불러오는 중…</div>
+        </div>
+        <div class="bcard" id="brV4"></div>
+        <div class="bcard" id="brVr"></div>
+      </div>
+    </section>
+
     <!-- ═══════════ 무한매수 V4 ═══════════ -->
-    <section class="tab on" id="tab-v4">
+    <section class="tab" id="tab-v4">
       <!-- 자동 주문 스위치는 설정 탭의 장부별 스위치 하나로만 쓴다(상단 배너 없음) -->
 
       <!-- 여러 포트폴리오를 쓸 때만 보이는 전환 칩 -->
@@ -1389,7 +1479,7 @@
             <div class="v4sheet" id="v4plan"></div>
             <div class="ord-foot" id="v4OrdFoot"></div>
           </div>
-          <div class="card" style="margin-top:16px">
+          <div class="card" style="margin-top:16px" id="v4ChartCard">
             <div class="ch-head">
               <h3 class="h" style="margin:0">내 평단 변화 · <span id="v4ChartSym">SOXL</span> 종가</h3>
               <span class="ch-sub" id="v4ChartRange"></span>
@@ -1481,6 +1571,24 @@
             <span id="footLeft">사다리 0간</span>
             <span id="footRight"></span>
           </div>
+        </section>
+
+        <!-- 거래 내역 — 주문표 바로 아래 고정 섹션(접지 않는다) -->
+        <section class="card vr-trades" id="vrTradesSec" style="margin-top:16px">
+          <div class="ch-head">
+            <h3 class="h" style="margin:0">거래 내역 <span class="muted small" id="vrTradeCount"></span></h3>
+          </div>
+          <p class="qhelp" style="margin:6px 0 10px">이 VR에 기록된 체결입니다. 최근 것이 위에 나오고, 누르면 수정·삭제할 수 있어요.</p>
+          <div id="tradeList"></div>
+          <div class="btnrow">
+            <button class="btn small" id="btnRebuild">사이클 재계산</button>
+            <button class="btn small ghost" id="btnCsv">CSV 내보내기</button>
+          </div>
+          <details class="more"><summary>재계산 규칙 보기</summary>
+          <p class="hint">사이클을 먼저 갱신한 뒤에 체결을 늦게 넣어도 [사이클 재계산]이 기준값(base)부터
+            체결을 다시 적용해 V·Pool·밴드·예약 주문표를 맞춥니다. 체결을 추가·수정·삭제하면 자동으로도 재계산됩니다.
+            [장부 직접 적용]을 하면 그 시점이 새 기준이 되어 이후 체결만 반영됩니다.</p>
+          </details>
         </section>
       </div>
 
@@ -1610,21 +1718,11 @@
           </div>
         </details>
 
-        <!-- 거래 내역 -->
+        <!-- 사이클 이력 · 활동 일지 — 아래에 접어 둔다 -->
         <details class="panel" id="pnlLog">
-          <summary>거래 내역 · 사이클 이력</summary>
+          <summary>사이클 이력 · 활동 일지</summary>
           <div class="panel-body">
-            <p class="qhelp"><b>이 패널</b> 넣어 둔 체결과 사이클 갱신 기록입니다. 숫자가 안 맞으면 <b>[사이클 재계산]</b>이 기준 시점부터 순서대로 다시 계산합니다.</p>
-            <div id="tradeList"></div>
-            <div class="btnrow">
-              <button class="btn small" id="btnRebuild">사이클 재계산</button>
-              <button class="btn small ghost" id="btnCsv">CSV 내보내기</button>
-            </div>
-            <details class="more"><summary>재계산 규칙 보기</summary>
-            <p class="hint">사이클을 먼저 갱신한 뒤에 체결을 늦게 넣어도 [사이클 재계산]이 기준값(base)부터
-              체결을 다시 적용해 V·Pool·밴드·예약 주문표를 맞춥니다. 체결을 추가·수정·삭제하면 자동으로도 재계산됩니다.
-              [장부 직접 적용]을 하면 그 시점이 새 기준이 되어 이후 체결만 반영됩니다.</p>
-            </details>
+            <p class="qhelp"><b>이 패널</b> 사이클 갱신 기록과 일별 장부 기록입니다. 거래 내역은 주문표 바로 아래에 있습니다.</p>
 
             <div class="subhead">사이클 이력</div>
             <div id="snapList" class="snaps"></div>
@@ -1642,22 +1740,6 @@
                   <code>date,act,new,cyc,start,V,mn,mx,csp,bought,H,A,fb,pool,orders</code> 형식으로 내보냅니다.</p>
               </div>
             </details>
-          </div>
-        </details>
-
-        <details class="panel" id="pnlCfg">
-          <summary>공통 설정</summary>
-          <div class="panel-body">
-            <p class="qhelp"><b>이 패널</b> 모든 VR에 함께 적용되는 값입니다. 수수료율과, 사이클 갱신 때 적립금을 Pool에 넣을지 정합니다.</p>
-            <div class="grid2">
-              <label class="f">수수료율<input id="c_fee" inputmode="decimal"></label>
-              <label class="f">사이클 길이(일)<input id="c_cycleDays" inputmode="numeric"></label>
-            </div>
-            <label class="chk"><input type="checkbox" id="c_addPool"> 사이클 갱신 때 적립금을 Pool에 함께 넣기</label>
-            <div class="btnrow">
-              <button class="btn small ghost" id="btnSaveCfg">설정 저장</button>
-              <button class="btn small ghost" id="btnResetCfg">기본값</button>
-            </div>
           </div>
         </details>
 
@@ -1920,7 +2002,7 @@
         <div class="set-grid">
 
         <!-- 자동 주문 -->
-        <div class="card set-card">
+        <div class="card set-card" id="setAutoCard">
           <div class="set-head">
             <h3>자동 주문</h3>
             <span class="pill" id="setAutoPill">—</span>
@@ -1928,6 +2010,17 @@
           <p class="set-desc">평일 정기 실행이 뉴욕 개장 30분 전에 실제 주문을 냅니다. 스위치를 바꾸면 비공개 저장소 <b>v4/state.json</b>에 바로 저장돼요.</p>
           <div class="set-body" id="setAutoBody"></div>
           <button class="btn line set-btn" id="setAutoBtn" type="button" disabled>자동 주문 켜기</button>
+        </div>
+
+        <!-- 반자동: 자동주문 전 확인 -->
+        <div class="card set-card" id="setConfirmCard">
+          <div class="set-head">
+            <h3>🔔 자동주문 전 푸시로 확인받기</h3>
+            <span class="pill" id="setConfirmPill">—</span>
+          </div>
+          <p class="set-desc">켜 두면 정기 자동 주문이 바로 나가지 않습니다. 대신 <b>예정 주문(몇 주·가격)</b>을 휴대폰 푸시로 먼저 보내고, 알림을 누르면 앱의 주문 화면이 열립니다. 확인한 뒤 직접 주문하면 그대로 전송돼요.</p>
+          <div class="set-body" id="setConfirmBody"></div>
+          <p class="set-tip">장부마다 따로 정합니다. 저장하면 <b>v4/state.json</b>의 <b>portfolios[].confirm_before_order</b>에 기록되고, 정기 실행이 그 값을 읽어 주문을 보류합니다. 꺼 두면 예전처럼 바로 주문합니다.</p>
         </div>
 
         <!-- 포트폴리오 관리(지우기) -->
@@ -1962,7 +2055,24 @@
       <div class="setpane" data-pane="vr" hidden>
         <div class="set-grid">
 
-          <div class="card set-card">
+          <div class="card set-card" id="vrCfgCard">
+            <div class="set-head">
+              <h3>공통 설정 (모든 VR)</h3>
+              <span class="pill" id="setVrCfgPill">—</span>
+            </div>
+            <p class="set-desc">모든 VR에 함께 적용되는 값입니다. 수수료율과, 사이클 갱신 때 적립금을 Pool에 넣을지 정합니다. VR 탭에서 이 카드로 옮겼어요.</p>
+            <div class="grid2">
+              <label class="f">수수료율(%)<input id="c_fee" inputmode="decimal"></label>
+              <label class="f">기본 사이클 길이(일)<input id="c_cycleDays" inputmode="numeric"></label>
+            </div>
+            <label class="chk"><input type="checkbox" id="c_addPool"> 사이클 갱신 때 적립금을 Pool에 함께 넣기</label>
+            <div class="btnrow">
+              <button class="btn small" id="btnSaveCfg">설정 저장</button>
+              <button class="btn small ghost" id="btnResetCfg">기본값</button>
+            </div>
+          </div>
+
+          <div class="card set-card" id="setVrAutoCard">
             <div class="set-head">
               <h3>사이클 자동 정산 · 주문</h3>
               <span class="pill" id="setVrAutoPill">—</span>
@@ -2062,7 +2172,8 @@
 <button class="fab" id="pfNewBtn" type="button" title="새 포트폴리오 만들기" aria-label="새 포트폴리오 만들기">＋</button>
 
 <nav class="bottom" id="bottom">
-  <button data-tab="v4" class="on"><span class="i">▦</span>무한매수</button>
+  <button data-tab="briefing" class="on"><span class="i">☀</span>브리핑</button>
+  <button data-tab="v4"><span class="i">▦</span>무매</button>
   <button data-tab="vr"><span class="i">↗</span>VR</button>
   <button data-tab="report"><span class="i">✧</span>리포트</button>
   <button data-tab="settings"><span class="i">⚙</span>설정</button>
@@ -2526,15 +2637,17 @@ $('sampleBtn').onclick = () => {
 };
 
 /* ───────── 탭 ───────── */
-const TITLES = {v4:'무한매수법', vr:'밸류 리밸런싱', report:'리포트', settings:'설정'};
+const TITLES = {briefing:'전날 거래 브리핑', v4:'무한매수법', vr:'밸류 리밸런싱', report:'리포트', settings:'설정'};
+const TAB_FALLBACK = 'briefing';
 function showTab(t){
-  if(!TITLES[t]) t = 'v4';
+  if(!TITLES[t]) t = TAB_FALLBACK;
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on', el.id==='tab-'+t));
   document.querySelectorAll('.nav button, .bottom button').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
   $('title').textContent = TITLES[t] || '';
   const fab = $('pfNewBtn');
   if(fab) fab.hidden = (t !== 'v4');
   if(t==='settings') renderSettings();
+  if(t==='briefing') renderBriefing();
   if(t==='vr') renderVR();
   /* VR 탭을 떠나면 그 탭에서 열어 둔 마법사·팝업을 닫는다(스크롤 잠금이 남지 않게) */
   if(t!=='vr' && typeof vru_closeWizard === 'function'){
@@ -2601,13 +2714,15 @@ function pfList(){
       return {id:p.id, name:p.name || p.alias || p.symbol || p.id, symbol:p.symbol, tag:p.tag,
               S:p.S, capital:p.capital, H:b.H, A:b.A, R:b.R, T:b.T, rev:b.rev, P:b.P,
               auto: !!p.auto_order_enabled,
+              confirm: !!p.confirm_before_order,
               dash: e.dash || null, plan: e.plan || null, trade_log: e.trade_log || null,
               active:p.id === cur};
     });
   }
   const fromData = (DATA && DATA.v4 && Array.isArray(DATA.v4.portfolios)) ? DATA.v4.portfolios : [];
   const cur2 = ((DATA && DATA.v4 && DATA.v4.portfolio) || {}).id;
-  return fromData.map(p=>Object.assign({}, p, {auto: !!p.auto_order_enabled, active: p.active || p.id === cur2}));
+  return fromData.map(p=>Object.assign({}, p, {auto: !!p.auto_order_enabled,
+    confirm: !!p.confirm_before_order, active: p.active || p.id === cur2}));
 }
 
 function renderPfChips(){
@@ -3710,7 +3825,8 @@ function renderV4Chart(){
     tip.innerHTML = `<div class="dt">${dot(p.d)}${p.h!=null?' · '+num(p.h,0)+'주':''}</div>`
       + `<div class="c">종가 ${usd(p.c)}</div>`
       + (p.a != null ? `<div class="a">평단 ${usd(p.a)}</div>` : '')
-      + (p.a != null && tau > 0 ? `<div class="tg">목표 ${usd(p.a * (1 + tau))}</div>` : '');
+      + (p.a != null && tau > 0 ? `<div class="tg">목표 ${usd(p.a * (1 + tau))}</div>` : '')
+      + (revLine != null ? `<div class="rv" style="color:#6b7280">복귀선 ${usd(revLine)}</div>` : '');
     tip.classList.add('on');
     if(r.width){
       const k = r.width / W, tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -4779,34 +4895,66 @@ function openAutoModal(pid){
   };
 }
 
+/* 반자동(자동주문 전 확인) 스위치 확인 팝업 — 켜고 끄기 전에 무엇이 바뀌는지 보여 준다 */
+function openConfirmSwitch(pid){
+  const p = pfList().find(x => x.id === pid) || null;
+  if(!p) return;
+  if(MODE==='sample'){ toast('미리보기 모드에서는 바꿀 수 없어요. 설정 탭에서 연결하세요.'); return; }
+  if(MODE!=='live' || !TOKEN){ openGate(null); return; }
+  const on = !!p.confirm;
+  const want = !on;
+  const label = (p.name || p.symbol || p.id) + ' (#' + p.id + ')';
+  const card = $('modalCard');
+  card.className = 'modal-card';
+  card.innerHTML = `
+    <h3>${esc(label)} 자동주문 전 확인을 ${want?'ON':'OFF'}으로 바꿀까요?</h3>
+    <p>${want
+      ? 'ON이면 정기 실행이 주문을 바로 보내지 않고, <b>예정 주문(몇 주·가격)</b>을 휴대폰 푸시로 먼저 알립니다. 알림을 누르면 앱의 주문 화면이 열리고, 확인한 뒤 직접 주문하면 그대로 전송됩니다.'
+      : 'OFF면 예전처럼 정기 실행이 개장 30분 전에 주문을 바로 냅니다.'}</p>
+    <div class="kv"><span>장부</span><b>${esc(label)} · ${esc(p.symbol || '—')}</b></div>
+    <div class="kv"><span>지금 상태</span><b>${on?'ON':'OFF'}</b></div>
+    <div class="kv"><span>바꿀 상태</span><b>${want?'ON':'OFF'}</b></div>
+    <div class="kv"><span>저장 위치</span><b>firegate-auto · v4/state.json</b></div>
+    <div class="btns">
+      <button class="btn line" id="mCancel">취소</button>
+      <button class="btn ${want?'primary':'dark'}" id="mOk">${want?'ON으로 바꾸기':'OFF로 바꾸기'}</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('mCancel').onclick = closeModal;
+  $('mOk').onclick = async () => {
+    if(want && bioOn() && !(await bioGuard())) return;
+    closeModal(); setConfirmBeforeOrder(p.id, want);
+  };
+}
+
 function closeModal(){ $('modal').hidden = true; $('modalCard').className = 'modal-card'; }
 $('modal').addEventListener('click', (e)=>{ if(e.target === $('modal')) closeModal(); });
 
 /* state.json에 그 장부의 스위치만 바꾼다 — 다른 장부 값은 건드리지 않는다.
    st를 고쳐 돌려주는 순수 함수(setAutoOrder가 쓰고, 검사도 이 함수를 부른다). */
-function applyAutoFlag(st, pid, want){
+function applyPfFlag(st, pid, key, want){
   const cat = Array.isArray(st.portfolios) ? st.portfolios.slice() : [];
   const isActive = !!(st.portfolio && st.portfolio.id === pid);
   let rec = cat.find(p=>p && p.id === pid) || null;
   if(!isActive && !rec) throw new Error('NOPF');
-  if(isActive){
-    st.portfolio.auto_order_enabled = !!want;
-    if(!rec){ rec = JSON.parse(JSON.stringify(st.portfolio)); cat.push(rec); }
+  if(isActive) st.portfolio[key] = !!want;
+  if(!rec && isActive){ rec = JSON.parse(JSON.stringify(st.portfolio)); cat.push(rec); }
+  if(rec) rec[key] = !!want;
+  if(key === 'auto_order_enabled'){
+    cat.forEach(p=>{ if(p && p.id && typeof p.auto_order_enabled !== 'boolean') p.auto_order_enabled = false; });
+    st.auto_order_enabled = cat.some(p=>p && p.auto_order_enabled);   // 옛 화면 호환 합계
+    st.auto_order_changed_at = kstIso();
+    st.auto_order_changed_by = 'infinivr-pwa';
   }
-  if(rec) rec.auto_order_enabled = !!want;
-  cat.forEach(p=>{ if(p && p.id && typeof p.auto_order_enabled !== 'boolean') p.auto_order_enabled = false; });
   st.portfolios = cat;
-  st.auto_order_enabled = cat.some(p=>p && p.auto_order_enabled);   // 옛 화면 호환 합계
-  st.auto_order_changed_at = kstIso();
-  st.auto_order_changed_by = 'infinivr-pwa';
   return st;
 }
+function applyAutoFlag(st, pid, want){ return applyPfFlag(st, pid, 'auto_order_enabled', want); }
 
-/* state.json에 그 장부의 스위치만 바꿔 쓴다 — 다른 장부 값은 건드리지 않는다. */
-async function setAutoOrder(pid, want){
+/* state.json에 그 장부의 스위치 하나만 바꿔 쓴다 — 다른 장부·다른 값은 건드리지 않는다. */
+async function setPfFlag(pid, key, want, msg){
   toast('저장 중…');
-  const edit = (st)=>applyAutoFlag(st, pid, want);
-  const msg = 'v4: 자동 주문 ' + (want?'ON':'OFF') + ' — ' + pid + ' (InfiniVR PWA)';
+  const edit = (st)=>applyPfFlag(st, pid, key, want);
   const put = (st, sha)=> fetch(API + 'v4/state.json', {
     method:'PUT',
     headers: Object.assign(ghHeaders(), {'Content-Type':'application/json'}),
@@ -4826,7 +4974,7 @@ async function setAutoOrder(pid, want){
     let st = edit(JSON.parse(text));
     let r = await put(st, sha);
     if(r.status===409 || r.status===422){
-      // sha 충돌: 최신 파일을 다시 읽어 같은 장부만 바꾼다.
+      // sha 충돌: 최신 파일을 다시 읽어 같은 값만 바꾼다.
       const m2 = await ghMeta('v4/state.json');
       if(!m2) throw new Error('NOSTATE');
       st = edit(JSON.parse(b64dec(m2.content)));
@@ -4839,13 +4987,15 @@ async function setAutoOrder(pid, want){
     }
     STATE = st;
     if(Array.isArray(DATA.v4 && DATA.v4.portfolios)){
-      DATA.v4.portfolios.forEach(p=>{ if(p && p.id === pid) p.auto_order_enabled = !!want; });
+      DATA.v4.portfolios.forEach(p=>{ if(p && p.id === pid){
+        if(key === 'auto_order_enabled') p.auto_order_enabled = !!want;
+        if(key === 'confirm_before_order') p.confirm_before_order = !!want;
+      } });
     }
     mergeState();
     saveCache();
-    renderV4(); renderSettings();
-    toast(want ? ('자동 주문 ON — ' + pid + ' 다음 정기 실행부터 이 장부 주문이 나갑니다.')
-                : ('자동 주문 OFF — ' + pid + ' 정기 실행이 주문을 내지 않습니다.'));
+    renderV4(); renderSettings(); renderStatusBar(); renderBriefing();
+    return true;
   }catch(err){
     const code = (err && err.message) || 'ERR';
     const text = {
@@ -4855,7 +5005,26 @@ async function setAutoOrder(pid, want){
       NOPF:'이 장부를 state.json에서 찾지 못했어요. 새로고침한 뒤 다시 시도해 주세요.'
     }[code] || ('저장하지 못했어요 (' + code + '). 잠시 뒤 다시 시도해 주세요.');
     toast(text);
+    return false;
   }
+}
+
+/* state.json에 그 장부의 자동 주문 스위치만 바꾼다. */
+async function setAutoOrder(pid, want){
+  const ok = await setPfFlag(pid, 'auto_order_enabled', want,
+    'v4: 자동 주문 ' + (want?'ON':'OFF') + ' — ' + pid + ' (InfiniVR PWA)');
+  if(ok) toast(want ? ('자동 주문 ON — ' + pid + ' 다음 정기 실행부터 이 장부 주문이 나갑니다.')
+                    : ('자동 주문 OFF — ' + pid + ' 정기 실행이 주문을 내지 않습니다.'));
+  return ok;
+}
+
+/* 반자동(자동주문 전 푸시로 확인) 스위치 */
+async function setConfirmBeforeOrder(pid, want){
+  const ok = await setPfFlag(pid, 'confirm_before_order', want,
+    'v4: 자동주문 전 확인 ' + (want?'ON':'OFF') + ' — ' + pid + ' (InfiniVR PWA)');
+  if(ok) toast(want ? ('확인 푸시 ON — ' + pid + ' 정기 실행은 예정 주문만 알리고 보류합니다.')
+                    : ('확인 푸시 OFF — ' + pid + ' 정기 실행이 바로 주문합니다.'));
+  return ok;
 }
 
 async function ghMeta(path){
@@ -5243,7 +5412,7 @@ function vrg(id){ return $(id) || document.createElement('div'); }
    ===================================================================== */
 const vru_CFG0 = {
   fee:0.00044, unit:1, trde:'00',
-  rsrvStart:'', rsrvEnd:'', addPool:true
+  rsrvStart:'', rsrvEnd:'', addPool:true, cycleDays:14
 };
 const vru_CFG = Object.assign({}, vru_CFG0);
 
@@ -5890,6 +6059,8 @@ function vru_renderTrades(){
   const box = $('tradeList');
   if(!box) return;
   const list = (vru_P && vru_P.trades ? vru_P.trades.slice() : []).sort(vru_cmpTrade).reverse();
+  const cnt = $('vrTradeCount');
+  if(cnt) cnt.textContent = list.length ? '(' + list.length + '건)' : '';
   if(!list.length){
     box.innerHTML = '<div class="tempty">아직 입력된 체결이 없습니다. 아래 [체결 반영]으로 넣으면 사이클 재계산에 함께 쓰입니다.</div>';
     return;
@@ -6027,7 +6198,7 @@ function vru_wizDefault(){
   return {
     name:'', exp:'', V:null, kind:'', amount:100, symbol:'TQQQ', symCustom:'',
     A:null, H:null, band:15, g:10, pool:null, limit:100,
-    start: vru_todayStr(), cycleDays: 14
+    start: vru_todayStr(), cycleDays: Math.max(1, Number(vru_CFG.cycleDays) || 14)
   };
 }
 function vru_openWizard(mode, id){
@@ -6253,8 +6424,8 @@ vrg('btnGoSheet').addEventListener('click', ()=>{
   const sec = $('sheetSec'); if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
 });
 vrg('btnGoLog').addEventListener('click', ()=>{
-  const pnl = $('pnlLog');
-  if(pnl){ pnl.open = true; pnl.scrollIntoView({behavior:'smooth', block:'start'}); }
+  const sec = $('vrTradesSec') || $('pnlLog');
+  if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
 });
 
 /* ---------- 장부 수정 모달 ---------- */
@@ -6446,24 +6617,24 @@ function vru_rollDates(days){
 
 vrg('c_fee').addEventListener('change', e=>{ vru_CFG.fee = Number(e.target.value)||0; vru_save(vru_K.cfg, vru_CFG); vru_recalc(); });
 vrg('c_cycleDays').addEventListener('change', e=>{
-  if(!vru_P) return;
-  vru_P.cycleDays = Math.max(1, Math.round(Number(e.target.value)||14));
-  vru_P.cycEnd = vru_cycleEndOf(vru_P.cycStart, vru_P.cycleDays);
-  vru_persist(); vru_recalc();
+  vru_CFG.cycleDays = Math.max(1, Math.round(Number(e.target.value)||14));
+  vru_save(vru_K.cfg, vru_CFG);
 });
 vrg('c_addPool').addEventListener('change', e=>{ vru_CFG.addPool = !!e.target.checked; vru_save(vru_K.cfg, vru_CFG); vru_recalc(); });
 vrg('btnResetCfg').addEventListener('click', ()=>{
   vru_confirmAction({
     icon:'↩️', title:'공통 설정 기본값',
-    desc:'수수료율과 적립금 처리 방식을 <b>처음 값</b>으로 되돌립니다.',
-    detail: vru_cfRow('수수료율', (vru_CFG0.fee*100).toFixed(3) + '%') + vru_cfRow('적립금 Pool 포함', vru_CFG0.addPool ? '켜짐' : '꺼짐'),
+    desc:'수수료율·기본 사이클 길이·적립금 처리 방식을 <b>처음 값</b>으로 되돌립니다.',
+    detail: vru_cfRow('수수료율', (vru_CFG0.fee*100).toFixed(3) + '%') + vru_cfRow('기본 사이클', vru_CFG0.cycleDays + '일')
+      + vru_cfRow('적립금 Pool 포함', vru_CFG0.addPool ? '켜짐' : '꺼짐'),
     changes:['공통 설정이 기본값으로 바뀝니다','주문표가 기본 설정으로 다시 계산됩니다'],
     unchanged:['VR 장부·거래 기록·사이클 이력은 그대로입니다','주문은 나가지 않습니다'],
     warn:'지금 저장된 설정값은 사라집니다.',
     onConfirm: ()=>{
       Object.assign(vru_CFG, vru_CFG0); vru_save(vru_K.cfg, vru_CFG);
-      $('c_fee').value = vru_CFG.fee; $('c_addPool').checked = vru_CFG.addPool;
-      if(vru_P) $('c_cycleDays').value = vru_P.cycleDays;
+      $('c_fee').value = (vru_CFG.fee * 100).toFixed(3);
+      $('c_addPool').checked = vru_CFG.addPool;
+      $('c_cycleDays').value = vru_CFG.cycleDays;
       vru_recalc(); vru_toast('기본값으로 되돌렸습니다.');
     }
   });
@@ -6841,6 +7012,7 @@ function vru_loadCfg(){
   vru_CFG.unit = Math.max(1, Math.floor(Number(c.unit) || 1));
   vru_CFG.trde = '00';        /* VR 주문 방식은 지정가(00) 고정 — LOC 선택 없음 */
   vru_CFG.addPool = !(c.addPool === false);
+  vru_CFG.cycleDays = Math.max(1, Math.floor(Number(c.cycleDays) || 14));
 }
 async function vru_writeCfg(label){
   if(MODE !== 'live' || !TOKEN){
@@ -6851,7 +7023,8 @@ async function vru_writeCfg(label){
     const obj = await ghWriteJson('vr/state.json', (st)=>{
       st.config = Object.assign({}, st.config || {}, {
         fee: Number(vru_CFG.fee) || 0, unit: Math.max(1, Math.floor(Number(vru_CFG.unit) || 1)),
-        trde: '00', addPool: !!vru_CFG.addPool
+        trde: '00', addPool: !!vru_CFG.addPool,
+        cycleDays: Math.max(1, Math.floor(Number(vru_CFG.cycleDays) || 14))
       });
       st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
       return st;
@@ -6946,6 +7119,7 @@ function vru_init(){
   vru_refreshFromState();
   if($('c_fee')) $('c_fee').value = (Number(vru_CFG.fee) * 100).toFixed(3);
   if($('c_addPool')) $('c_addPool').checked = !!vru_CFG.addPool;
+  if($('c_cycleDays')) $('c_cycleDays').value = Math.max(1, Number(vru_CFG.cycleDays) || 14);
   if(!$('viewList')) return;
   vru_renderList();
   vru_apiStateRender();
@@ -6996,7 +7170,6 @@ function vru_fillBookInputs(){
   if($('l_trde')) $('l_trde').value = '00';
   $('unitSel').value = String(vru_CFG.unit);
   $('f_date').value = vru_todayStr();
-  const cc = $('c_cycleDays'); if(cc) cc.value = vru_P.cycleDays;
 }
 
 /* ── 확인 팝업 — 기능 설명 + 한 번 더 확인 (+ 생체 인증) ───────────────── */
@@ -7339,16 +7512,19 @@ async function vru_sendOrders(list, side, live, orderKind){
 function vru_saveCfgAction(){
   const feePct = Number($('c_fee').value);
   if(!(feePct >= 0 && feePct < 5)){ vru_toast('수수료율은 0~5% 사이로 넣어 주세요.'); return; }
+  const cd = Math.max(1, Math.floor(Number($('c_cycleDays').value) || 14));
   vru_confirmAction({
     icon:'⚙️', title:'공통 설정 저장',
-    desc:'수수료율과 <b>적립금을 Pool에 함께 넣기</b>를 비공개 저장소 <b>vr/state.json</b>의 config에 저장하고 주문표를 다시 계산합니다. 모든 VR에 함께 적용됩니다.',
-    detail: vru_cfRow('수수료율', feePct.toFixed(3) + '%') + vru_cfRow('적립금 Pool 포함', $('c_addPool').checked ? '켜짐' : '꺼짐'),
+    desc:'수수료율과 <b>적립금을 Pool에 함께 넣기</b>, <b>새 VR의 기본 사이클 길이</b>를 비공개 저장소 <b>vr/state.json</b>의 config에 저장하고 주문표를 다시 계산합니다. 모든 VR에 함께 적용됩니다.',
+    detail: vru_cfRow('수수료율', feePct.toFixed(3) + '%') + vru_cfRow('기본 사이클', cd + '일')
+      + vru_cfRow('적립금 Pool 포함', $('c_addPool').checked ? '켜짐' : '꺼짐'),
     changes:['공통 설정이 저장되고 주문표가 다시 계산됩니다'],
     unchanged:['장부 숫자와 거래 기록은 그대로입니다','주문은 나가지 않습니다'],
     onConfirm: async ()=>{
       vru_CFG.fee = feePct / 100;
       vru_CFG.addPool = !!$('c_addPool').checked;
-      const ok = await vru_writeCfg('vr: 공통 설정 (수수료 ' + (vru_CFG.fee) + ' · addPool ' + vru_CFG.addPool + ') — InfiniVR PWA');
+      vru_CFG.cycleDays = cd;
+      const ok = await vru_writeCfg('vr: 공통 설정 (수수료 ' + (vru_CFG.fee) + ' · addPool ' + vru_CFG.addPool + ' · cycleDays ' + cd + ') — InfiniVR PWA');
       if(ok){ vru_recalc(); vru_toast('공통 설정을 저장했어요.'); }
     }
   });
@@ -7608,10 +7784,208 @@ $('segCur').querySelectorAll('button').forEach(b=>b.onclick=()=>{
 });
 $('period').onchange=(e)=>{ ui.period=e.target.value; renderReport(); };
 
+/* ═══════════ 전날 거래 브리핑 ═══════════
+   앱을 열면 가장 먼저 보는 화면. 마지막으로 정산한 미국장(세션)의 무매·VR 체결과
+   지금의 매수가능금액·평단을 한 번에 보여 준다. 모든 값은 state.json· trade_log에서만 온다. */
+function brYmd(s){
+  const t = String(s || '').replace(/[^0-9]/g, '');
+  return t.length >= 8 ? t.slice(0,4)+'-'+t.slice(4,6)+'-'+t.slice(6,8)
+                       : String(s || '').slice(0,10);
+}
+function brSession(){
+  const d = brYmd(((STATE && STATE.settle) || {}).last_settle_date || '');
+  if(d.length === 10) return d;
+  const ser = v4ChartSeries() || [];
+  return ser.length ? ser[ser.length-1].d : '';
+}
+function brDayLabel(d){
+  if(!d || d.length !== 10) return '—';
+  const wd = ['일','월','화','수','목','금','토'][new Date(Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10))).getUTCDay()];
+  return d.slice(5,7) + '/' + d.slice(8,10) + '(' + wd + ')';
+}
+function brSettleEntry(session, pid){
+  const hist = (((STATE || {}).settle || {}).history) || [];
+  const key = String(session || '').replace(/-/g, '');
+  const rows = hist.filter(h=> h && brYmd(h.date) === session && (!pid || !h.pf || String(h.pf) === String(pid)));
+  return rows.length ? rows[rows.length-1] : null;
+}
+function brLastBalance(pid){
+  const runs = (STATE && Array.isArray(STATE.last_runs)) ? STATE.last_runs : [];
+  const hit = runs.find(function(e){ return e && e.mode === 'balance' && e.balance
+    && (!e.pf || !pid || String(e.pf) === String(pid)); });
+  return hit ? {at: hit.at, bal: hit.balance || {}, plan: hit.plan || []} : null;
+}
+function brSpark(ser){
+  const list = (ser || []).slice(-20).filter(p=>isFinite(p.c));
+  if(list.length < 2) return '';
+  const W = 320, H = 88, P = 4;
+  const vals = list.map(p=>p.c).concat(list.filter(p=>p.a != null).map(p=>p.a));
+  let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+  const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
+  const ix = i => P + i * (W - P*2) / (list.length - 1);
+  const iy = v => P + (hi - v) / (hi - lo) * (H - P*2);
+  const path = key => {
+    let d = '', on = false;
+    list.forEach(function(p, i){ const v = p[key]; if(v == null || v === '') return;
+      d += (on ? 'L' : 'M') + ix(i).toFixed(1) + ' ' + iy(v).toFixed(1) + ' '; on = true; });
+    return d ? '<path d="' + d.trim() + '" fill="none" stroke="' + (key==='c' ? '#e8890b' : '#2563eb')
+      + '" stroke-width="2' + (key==='a' ? '.2' : '') + '" stroke-linejoin="round" stroke-linecap="round"/>' : '';
+  };
+  return '<div class="bspark"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 20거래일 종가·평단 미니 그래프">'
+    + '<text x="' + P + '" y="10" font-size="9" fill="#8b909c">$' + hi.toFixed(1) + '</text>'
+    + '<text x="' + P + '" y="' + (H-1) + '" font-size="9" fill="#8b909c">$' + lo.toFixed(1) + '</text>'
+    + path('c') + path('a')
+    + '<text x="' + (W-P) + '" y="10" text-anchor="end" font-size="9" fill="#8b909c">종가(주황)·평단(파랑)</text>'
+    + '</svg></div>';
+}
+function renderBriefing(){
+  if(!$('brV4') || !$('brVr')) return;
+  if(!DATA && !STATE){
+    $('brDate').textContent = '—';
+    $('brSub').textContent = '';
+    $('brV4').innerHTML = '<h3>무한매수 · SOXL</h3><div class="bempty">장부를 불러오면 전날 체결과 매수가능금액이 여기에 보입니다.</div>';
+    $('brVr').innerHTML = '<h3>VR 6기 · 7기</h3><div class="bempty">VR 장부를 불러오면 여기에 보입니다.</div>';
+    return;
+  }
+  const v = (DATA && DATA.v4) || {};
+  const pf = v.portfolio || ((STATE || {}).portfolio) || {};
+  const pid = pf.id || '';
+  const sym = pf.symbol || v4ChartSymbol() || 'SOXL';
+  const session = brSession();
+  const se = brSettleEntry(session, pid);
+  const bal = brLastBalance(pid);
+  const bk = pf.book || {};
+
+  if($('brDate')) $('brDate').textContent = session ? (brDayLabel(session) + ' 미국장 결과') : '—';
+  if($('brSub')) $('brSub').textContent = '장부 기준 ' + stamp((STATE && STATE.updated_at) || (DATA && DATA.generated_at) || '') 
+    + ' · 푸시를 누르면 관련 화면이 열립니다';
+
+  /* ── ① 무한매수 ── */
+  const after = (se && se.after) || {H: bk.H, A: bk.A};
+  const before = (se && se.before) || {};
+  const trades = (se && Array.isArray(se.trades)) ? se.trades : [];
+  const modeKo = {reverse:'리버스', general:'일반', first:'첫 매수'}[((DATA.v4 || {}).plan || {}).kind || ''] || '';
+  let rowsHtml = trades.map(function(t){
+    const q = Number(t.qty) || 0, px = Number(t.price) || 0;
+    return '<div class="brow"><span class="sd ' + (t.side === 'buy' ? 'buy' : 'sell') + '">'
+      + (t.side === 'buy' ? '매수' : '매도') + '</span>'
+      + '<span class="q">' + num(q, 0) + '주 @ ' + usd(px)
+      + '<i>평단 ' + usd(t.avg_before) + ' → ' + usd(t.avg_after) + ' · 보유 ' + num(t.h_before,0) + ' → ' + num(t.h_after,0) + '주</i></span>'
+      + '<span class="amt">' + usd(q * px) + '</span></div>';
+  }).join('');
+  if(!rowsHtml){
+    rowsHtml = '<div class="bempty">' + (se ? '어제 체결 없음 — 주문이 체결되지 않았거나 낼 주문이 없었습니다.'
+      : '정산 기록이 없어 어제 체결을 확인하지 못했습니다. 아침 정산이 돌면 여기에 보입니다.') + '</div>';
+  }
+  const aBefore = Number(before.A), aAfter = Number(after.A);
+  const aDiff = (isFinite(aBefore) && isFinite(aAfter) && aBefore > 0)
+    ? (aAfter - aBefore) : null;
+  const diffHtml = trades.length
+    ? '<div class="bdiff">평단 ' + usd(aBefore) + ' → <b>' + usd(aAfter) + '</b>'
+      + (aDiff != null ? ' <b class="' + (aDiff > 0 ? 'up' : 'down') + '">(' + (aDiff>0?'+':'') + usd(aDiff).replace('$','$') + ' · '
+        + ((aAfter/aBefore-1)*100).toFixed(2) + '%)</b>' : '')
+      + ' · 보유 ' + num(before.H,0) + ' → ' + num(after.H,0) + '주'
+      + (se && se.close ? ' · 종가 ' + usd(se.close) : '') + '</div>'
+    : '';
+  const bb = (bal && bal.bal) || null;
+  const availTxt = bb && bb.available != null ? usd(bb.available) : '—';
+  const needTxt = bb && bb.need != null ? usd(bb.need) : '—';
+  const rpTxt = bb && bb.rp_sell_needed != null
+    ? (bb.rp_sell_needed ? ('매도 필요 ' + usd(bb.short)) : '불필요') : '—';
+  $('brV4').innerHTML = '<div class="bh"><h3>무한매수 · ' + esc(sym) + '</h3>'
+    + (modeKo ? '<span class="pill red">' + modeKo + '</span>' : '')
+    + '<span class="sp">' + brDayLabel(session) + ' · ' + (bal ? ('잔고 점검 ' + runWhen(bal.at)) : '잔고 점검 기록 없음') + '</span></div>'
+    + rowsHtml
+    + '<div class="bnum">'
+    + '<div><span>매수가능금액</span><b>' + availTxt + '</b></div>'
+    + '<div><span>오늘 필요금액</span><b>' + needTxt + '</b></div>'
+    + '<div><span>외화RP</span><b>' + rpTxt + '</b></div>'
+    + '</div>'
+    + diffHtml
+    + brSpark(v4ChartSeries() || [])
+    + '<p class="bdiff" style="margin-bottom:0">' + (trades.length ? '어제 체결 ' + trades.length + '건을 장부에 반영했습니다.' : '') + '</p>';
+
+  /* ── ② VR 6기 · 7기 ── */
+  const profs = ((VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles
+    : ((DATA && DATA.vr && DATA.vr.profiles) || [])).filter(p=>p && p.id);
+  let vrHtml = '<div class="bh"><h3>VR · ' + (profs.length ? profs.length + '기' : '—') + '</h3>'
+    + '<span class="sp">' + brDayLabel(session) + ' 체결</span></div>';
+  if(!profs.length){
+    vrHtml += '<div class="bempty">VR 장부가 없습니다.</div>';
+  }else{
+    vrHtml += profs.map(function(p){
+      const ts = (Array.isArray(p.trades) ? p.trades : []).filter(function(t){ return brYmd(t.date) === session; });
+      let body;
+      if(!ts.length){
+        body = '<div class="bempty" style="padding:9px">체결 없음</div>';
+      }else{
+        body = ts.sort(function(a,b){
+          return (a.side === 'sell' ? -1 : 1) - (b.side === 'sell' ? -1 : 1);
+        }).map(function(t){
+          const q = Number(t.qty) || 0, px = Number(t.price) || 0;
+          return '<div class="brow"><span class="sd ' + (t.side === 'buy' ? 'buy' : 'sell') + '">'
+            + (t.side === 'buy' ? '매수' : '매도') + '</span>'
+            + '<span class="q">' + num(q,0) + '주 @ ' + usd(px) + '</span>'
+            + '<span class="amt">' + usd(q * px) + '</span></div>';
+        }).join('');
+      }
+      return '<div class="bvr"><div class="vrh"><b>' + esc(p.name || p.id) + '</b>'
+        + '<span class="pill blue" style="font-size:10px;padding:1px 6px">' + esc(p.symbol || '') + '</span>'
+        + '<span class="sp">' + num(p.H,0) + '주 · 평단 ' + (p.H ? usd(p.A) : '—') + '</span></div>'
+        + '<div class="vrs">사이클 ' + esc(vru_rangeTxt ? vru_rangeTxt(p.cycStart, p.cycEnd) : ((p.cycStart || '') + ' ~ ' + (p.cycEnd || '')))
+        + ' · Pool ' + usd(p.pool) + '</div>' + body + '</div>';
+    }).join('');
+  }
+  $('brVr').innerHTML = vrHtml;
+}
+
+/* ═══════════ 최상단 자동 상태 배지 ═══════════
+   상태만 보여 주고, 누르면 설정 탭의 그 영역으로 이동한다(여기서 바꾸지 않는다). */
+function renderStatusBar(){
+  const v = (DATA && DATA.v4) || {};
+  const list = pfList();
+  const v4On = list.length ? list.some(p=>p.auto) : !!(v.auto_order_enabled);
+  const vrProfs = ((VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles
+    : ((DATA && DATA.vr && DATA.vr.profiles) || [])).filter(p=>p && p.id);
+  const vrOn = vrProfs.some(p=>!!(p.auto_order_enabled || p.auto_cycle_order));
+  const known = !!(STATE || DATA);
+  const set = (id, label, on)=>{
+    const el = $(id); if(!el) return;
+    el.className = 'stbadge ' + (known ? (on ? 'on' : 'off') : '');
+    el.innerHTML = label + ' <b>' + (known ? (on ? 'ON' : 'OFF') : '—') + '</b>';
+  };
+  set('badgeAutoV4', '무매 자동', v4On);
+  set('badgeAutoVr', 'VR 자동', vrOn);
+  const note = $('statusNote');
+  if(note) note.textContent = MODE === 'sample' ? '미리보기' : (MODE === 'live' ? '' : '');
+}
+document.querySelectorAll('#statusBar .stbadge').forEach(function(b){
+  b.onclick = function(){
+    const go = b.dataset.go || '';
+    showTab('settings');
+    if(go === 'settings-vr'){ setSettingsPane('vr'); deepFocus('vrCfgCard'); }
+    else { setSettingsPane('v4'); deepFocus('setAutoCard'); }
+  };
+});
+
+/* 딥링크·배지가 쓰는 대상 섹션 강조 — 2~3초 빨간 테두리 */
+let _flashTimer = null;
+function deepFocus(id){
+  const el = $(id);
+  if(!el) return false;
+  try{ el.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){ el.scrollIntoView(); }
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+  clearTimeout(_flashTimer);
+  _flashTimer = setTimeout(function(){ el.classList.remove('flash'); }, 2800);
+  return true;
+}
+
 /* ═══════════ 전체 그리기 ═══════════ */
 function renderAll(){
   renderV4(); renderVR(); renderReport();
-  renderMeta(); renderSettings();
+  renderMeta(); renderSettings(); renderBriefing(); renderStatusBar();
   applyDeepLink();
 }
 
@@ -7654,34 +8028,51 @@ function cleanDeepUrl(){
   try{
     const u = new URL(location.href);
     let hit = false;
-    ['tab','pf','profile'].forEach(function(k){ if(u.searchParams.has(k)){ u.searchParams.delete(k); hit = true; } });
+    ['tab','pf','profile','focus'].forEach(function(k){ if(u.searchParams.has(k)){ u.searchParams.delete(k); hit = true; } });
     if(hit) history.replaceState(null, '', u.pathname + (u.search || '') + (location.hash || ''));
   }catch(e){}
 }
+/* focus 이름 → 실제 섹션. ntfy 푸시의 ?tab=...&focus=... 가 이 표를 쓴다. */
+const FOCUS_MAP = {
+  order:'quickCard', manual:'quickCard', v4ord:'v4OrdCard', ord:'v4OrdCard',
+  chart:'v4ChartCard', runs:'v4RunsCard', auto:'setAutoCard', confirm:'setConfirmCard',
+  vrcfg:'vrCfgCard', vrcfgcard:'vrCfgCard', vrtrades:'vrTradesSec', trades:'vrTradesSec',
+  vr:'setVrAutoCard', vrauto:'setVrAutoCard', pnllog:'pnlLog', logs:'v4RunsCard'
+};
 function applyDeepLink(){
   if(DEEP_DONE || !DATA) return;
   const tab = String(DEEP.get('tab') || '').toLowerCase();
-  if(!tab) { DEEP_DONE = true; return; }
+  const focus = String(DEEP.get('focus') || '').trim();
+  if(!tab && !focus) { DEEP_DONE = true; return; }
   DEEP_DONE = true;
   cleanDeepUrl();
   const id = String(DEEP.get('pf') || DEEP.get('profile') || '').trim();
+  const target = FOCUS_MAP[focus.toLowerCase()] || '';
+  const goFocus = function(){
+    if(!target) return;
+    if(target === 'setAutoCard' || target === 'setConfirmCard') setSettingsPane('v4');
+    if(target === 'setVrAutoCard' || target === 'vrCfgCard') setSettingsPane('vr');
+    setTimeout(function(){ deepFocus(target); }, 220);
+  };
   if(tab === 'logs'){
     const vr = id ? deepFindVr(id) : null;
     if(vr){
       showTab('vr');
       if(typeof vru_openProfile === 'function') vru_openProfile(vr.id);
       const pnl = $('pnlRuns'); if(pnl) pnl.open = true;
-      deepScrollTo('pnlRuns');
+      setTimeout(function(){ target ? deepFocus(target) : deepFocus('pnlRuns'); }, 260);
     }else{
       showTab('v4');
-      deepScrollTo('v4RunsCard');
+      setTimeout(function(){ target ? deepFocus(target) : deepScrollTo('v4RunsCard'); }, 260);
     }
     return;
   }
-  if(tab === 'vr'){ showTab('vr'); if(id) deepOpenVr(id); return; }
-  if(tab === 'settings'){ showTab('settings'); return; }
+  if(tab === 'vr'){ showTab('vr'); if(id) deepOpenVr(id); goFocus(); return; }
+  if(tab === 'settings'){ showTab('settings'); goFocus(); return; }
+  if(tab === 'briefing'){ showTab('briefing'); goFocus(); return; }
   showTab('v4');
   if(id) deepOpenPf(id);
+  goFocus();
 }
 
 /* ═══════════ 설정 탭 ═══════════ */
@@ -7722,6 +8113,37 @@ function renderSettings(){
   ab.textContent = curAuto ? ('지금 장부(' + curName + ') 자동 주문 끄기') : ('지금 장부(' + curName + ') 자동 주문 켜기');
   ab.className = 'btn set-btn ' + (curAuto ? 'line' : 'primary');
   ab.disabled = !live || !curId;
+
+  /* 반자동 — 자동주문 전 푸시로 확인받기(장부별) */
+  const cp = $('setConfirmPill');
+  const cOn = list.filter(p=>p.confirm).length;
+  if(cp){
+    cp.className = 'pill' + (MODE==='live' && cOn ? ' blue' : '');
+    cp.textContent = MODE==='live' ? (list.length ? cOn + '/' + list.length + ' ON' : '—')
+                                   : (MODE==='sample' ? '샘플' : '—');
+  }
+  const cb = $('setConfirmBody');
+  if(cb){
+    cb.innerHTML = list.length
+      ? list.map(p=>`<div class="ao-row">
+          <span class="ao-l"><b>${esc(p.name || p.symbol || p.id)}${p.id === curId ? ' <span class="pill blue" style="font-size:10px;padding:1px 6px">선택</span>' : ''}</b>
+            <span class="small">${esc(p.symbol || '')} · ${esc(p.tag || ('#' + p.id))} · 자동 ${p.auto?'ON':'OFF'}</span></span>
+          <button type="button" class="ao-sw ${p.confirm?'on':'off'}" data-cf="${esc(p.id)}" role="switch"
+            aria-checked="${p.confirm?'true':'false'}" aria-label="${esc((p.name||p.id) + ' 자동주문 전 확인')}" ${live?'':'disabled'}>
+            <i></i><b>${p.confirm?'ON':'OFF'}</b></button>
+        </div>`).join('')
+        + `<p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">켜면 정기 실행이 주문을 바로 보내지 않고 예정 주문을 푸시로 알립니다. 알림을 누르면 앱 주문 화면이 열리고(<b>?tab=v4&focus=order</b>), 직접 주문해야 나갑니다.</p>`
+      : `<div class="row"><span class="l">장부</span><span>${MODE==='live' ? 'state.json에 장부가 없습니다' : '장부를 먼저 연결해 주세요'}</span></div>`;
+    cb.querySelectorAll('[data-cf]').forEach(b=>{ b.onclick = ()=>openConfirmSwitch(b.dataset.cf); });
+  }
+
+  /* VR 공통 설정 카드 상태 */
+  const vcp = $('setVrCfgPill');
+  if(vcp){
+    const fee = Number((VRSTATE && VRSTATE.config && VRSTATE.config.fee) != null ? VRSTATE.config.fee : 0.00044);
+    vcp.className = 'pill blue';
+    vcp.textContent = (fee * 100).toFixed(3) + '%';
+  }
 
   /* 포트폴리오 — 장부 목록과 삭제 */
   const onlyOne = list.length <= 1;
