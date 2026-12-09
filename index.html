@@ -784,6 +784,7 @@
     .bnum div{padding:8px 8px}
     .bnum b{font-size:13px}
     .brief .bhead .d{font-size:19px}
+    #tab-settings .grid2,#tab-settings .grid3{grid-template-columns:1fr}
   }
   @media (prefers-color-scheme:dark){
     /* 앱 안은 밝은 종이 화면을 유지한다(장부 가독성). 상단 바만 어둡다. */
@@ -2068,8 +2069,8 @@
             </div>
             <label class="chk"><input type="checkbox" id="c_addPool"> 사이클 갱신 때 적립금을 Pool에 함께 넣기</label>
             <div class="btnrow">
-              <button class="btn small" id="btnSaveCfg">설정 저장</button>
-              <button class="btn small ghost" id="btnResetCfg">기본값</button>
+              <button class="btn small primary" id="btnSaveCfg">설정 저장</button>
+              <button class="btn small line" id="btnResetCfg">기본값</button>
             </div>
           </div>
 
