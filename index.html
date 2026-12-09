@@ -1378,10 +1378,11 @@
   /* ── 공식 용어 — 눌러서 설명을 연다(모바일에서 title 은 안 보인다) ── */
   /* '!' 버튼 — 용어 칩과 같은 팝업(termPop)을 연다. 긴 안내를 본문에서 걷어 내는 용도 */
   .qm{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;
-    margin:0 0 0 5px;padding:0;border:1px solid currentColor;border-radius:50%;background:transparent;
-    color:inherit;opacity:.5;font:inherit;font-size:11px;font-weight:800;line-height:1;cursor:pointer;
+    margin:0 4px;padding:0;border:1px solid #dfe4ee;border-radius:50%;background:#f1f4f9;
+    color:#5a6270;font:inherit;font-size:11px;font-weight:800;line-height:1;cursor:pointer;
     vertical-align:middle;-webkit-tap-highlight-color:transparent}
-  .qm:hover,.qm:active{opacity:1}
+  .qm:hover,.qm:active{background:#e6ebf5;color:#15171c}
+  .warnline .qm{background:#fff;border-color:#e6cd97;color:#7a5400}
   #tab-vr .qm{width:17px;height:17px;font-size:10.5px}
   .termrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
   .termrow .tt{font-size:11px;font-weight:700;color:var(--muted);margin-right:2px}
@@ -6063,8 +6064,9 @@ function vru_renderSheet(){
   if(!box) return;
   $('sheetTitle').textContent = vru_TAB==='buy'? '매수표' : '매도표';
   const lim = vru_P ? vru_pctOrd(vru_usageLimit(vru_P)) : '—';
+  /* 주문 방식(지정가 00·기간 잔량)은 위 경고줄 라벨로 옮겼다 — 여기서는 종목·한도만 */
   $('sheetMeta').textContent = (vru_P? vru_P.symbol : '') + ' · ' +
-    ('지정가(00) 고정 · 기간 잔량 · 한도 ' + lim + (vru_P? ' ('+vru_usd(vru_budgetTotal(vru_P))+')' : ''));
+    ('한도 ' + lim + (vru_P? ' ('+vru_usd(vru_budgetTotal(vru_P))+')' : ''));
   if(!data.length){
     box.innerHTML = `<div class="empty">${(vru_LADDER.notes && vru_LADDER.notes[vru_TAB]) || '표시할 구간이 없습니다.'}</div>`;
   } else {
