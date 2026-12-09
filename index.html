@@ -1604,7 +1604,6 @@
               <a class="btn small ghost" id="btnActions" style="text-decoration:none;display:inline-block"
                  href="https://github.com/evaad83-max/firegate-auto/actions/workflows/vr-manual.yml" target="_blank" rel="noopener">실행 로그</a>
             </div>
-            <div class="runlast" id="vrRunLast"></div>
             <div class="runline" id="vrRunLine" hidden></div>
             <div id="apiOut" class="result"></div>
             <p class="hint">잔고·예약 내역은 실행 로그에 남습니다. 실행이 <b>8050(허용되지 않은 IP)</b>으로 실패하면 키움 포털 &gt; 계좌 APP KEY 관리의 허용 IP에 그 실행의 IP를 등록해야 합니다.</p>
@@ -4060,7 +4059,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v5';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v6';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -5938,7 +5937,6 @@ function vru_renderRuns(){
     const mine = list.filter(function(e){ return !e.pf || String(e.pf) === String(vru_P.id); });
     const rows = mine.length ? mine : list;
     box.innerHTML = runLogHTML(rows);
-    renderRunLast('vrRunLast', rows);
     const sum = $('vrRunHistSum');
     if(sum) sum.textContent = rows.length ? ('이전 이력 보기 · ' + rows.length + '건') : '이전 이력 보기';
   }
