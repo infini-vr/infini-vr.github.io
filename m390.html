@@ -7,15 +7,30 @@
 </style></head>
 <body><div id="wrap"><iframe id="f" src="about:blank"></iframe></div>
 <script>
-  /* 촬영용: ?v=캐시버스터 · ?h=해시(탭) · ?y=스크롤 위치 */
+  /* 촬영용: ?v=캐시버스터 · ?h=해시(탭) · ?y=스크롤 · ?demo=1 최근 결과 문장 예시 주입 */
   var q = new URLSearchParams(location.search);
   var f = document.getElementById('f');
   var y = parseInt(q.get('y') || '0', 10) || 0;
   var h = q.get('h') ? '#' + q.get('h') : '';
+  var V4 = [{at:'2026-12-09T08:46:00+09:00', mode:'order', pf:'soxl30', ok:false, kind:'주문',
+             attempted:2, succeeded:0, skipped:true, summary:'중복 주문 확인으로 건너뜀',
+             reason:'당일 체결 내역 있음(중복 주문 방지)',
+             hint:'기존 주문·체결 내역을 확인한 뒤 필요할 때만 다시 주문하세요.'},
+            {at:'2026-12-09T08:10:00+09:00', mode:'balance', pf:'soxl30', ok:true,
+             summary:'잔고 점검 — 매수가능 $1,241.51', reason:''}];
+  var VR = [{at:'2026-12-09T08:52:00+09:00', mode:'reserve', pf:'vr7', ok:true, kind:'예약 주문',
+             attempted:13, succeeded:13, summary:'7기 예약주문 13/13건 접수', reason:''}];
   f.onload = function(){
     setTimeout(function(){
-      try{ f.contentWindow.scrollTo(0, y); }catch(e){}
-    }, 600);
+      try{
+        if(q.get('demo') === '1'){
+          var w = f.contentWindow;
+          w.eval('STATE = ' + JSON.stringify({last_runs: V4}) + '; VRSTATE = ' + JSON.stringify({last_runs: VR}) + ';'
+               + 'MODE="live"; renderV4Runs(); renderQuick(); try{vru_renderRuns(); renderRunLine(RUNNERS.vr);}catch(e){}');
+        }
+        f.contentWindow.scrollTo(0, y);
+      }catch(e){}
+    }, 800);
   };
   f.src = 'https://infini-vr.github.io/?v=' + encodeURIComponent(q.get('v') || '1') + h;
 </script>
