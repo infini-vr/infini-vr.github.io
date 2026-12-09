@@ -8123,16 +8123,16 @@ function renderSettings(){
   ab.disabled = !live || !curId;
 
   /* 반자동 — 자동주문 전 푸시로 확인받기(장부별) */
-  const cp = $('setConfirmPill');
+  const cfPill = $('setConfirmPill');
   const cOn = list.filter(p=>p.confirm).length;
-  if(cp){
-    cp.className = 'pill' + (MODE==='live' && cOn ? ' blue' : '');
-    cp.textContent = MODE==='live' ? (list.length ? cOn + '/' + list.length + ' ON' : '—')
-                                   : (MODE==='sample' ? '샘플' : '—');
+  if(cfPill){
+    cfPill.className = 'pill' + (MODE==='live' && cOn ? ' blue' : '');
+    cfPill.textContent = MODE==='live' ? (list.length ? cOn + '/' + list.length + ' ON' : '—')
+                                       : (MODE==='sample' ? '샘플' : '—');
   }
-  const cb = $('setConfirmBody');
-  if(cb){
-    cb.innerHTML = list.length
+  const cfBody = $('setConfirmBody');
+  if(cfBody){
+    cfBody.innerHTML = list.length
       ? list.map(p=>`<div class="ao-row">
           <span class="ao-l"><b>${esc(p.name || p.symbol || p.id)}${p.id === curId ? ' <span class="pill blue" style="font-size:10px;padding:1px 6px">선택</span>' : ''}</b>
             <span class="small">${esc(p.symbol || '')} · ${esc(p.tag || ('#' + p.id))} · 자동 ${p.auto?'ON':'OFF'}</span></span>
@@ -8142,7 +8142,7 @@ function renderSettings(){
         </div>`).join('')
         + `<p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">켜면 정기 실행이 주문을 바로 보내지 않고 예정 주문을 푸시로 알립니다. 알림을 누르면 앱 주문 화면이 열리고(<b>?tab=v4&focus=order</b>), 직접 주문해야 나갑니다.</p>`
       : `<div class="row"><span class="l">장부</span><span>${MODE==='live' ? 'state.json에 장부가 없습니다' : '장부를 먼저 연결해 주세요'}</span></div>`;
-    cb.querySelectorAll('[data-cf]').forEach(b=>{ b.onclick = ()=>openConfirmSwitch(b.dataset.cf); });
+    cfBody.querySelectorAll('[data-cf]').forEach(b=>{ b.onclick = ()=>openConfirmSwitch(b.dataset.cf); });
   }
 
   /* VR 공통 설정 카드 상태 */
