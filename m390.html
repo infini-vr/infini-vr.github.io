@@ -23,10 +23,17 @@
   function applyDemo(){
     try{
       var w = f.contentWindow;
-      if(!w || !w.document || !w.document.getElementById('v4runLast')) return;
-      var js = 'STATE = ' + JSON.stringify({last_runs: V4}) + '; VRSTATE = ' + JSON.stringify({last_runs: VR}) + ';'
-             + 'MODE="live"; renderV4Runs(); renderQuick(); try{vru_renderRuns(); renderRunLine(RUNNERS.vr);}catch(e){}';
-      w.eval(js);
+      var d = w && w.document;
+      if(!d || !d.getElementById('v4runLast')) return;
+      var v4 = JSON.stringify(V4), vr = JSON.stringify(VR);
+      /* 실제 렌더 함수 그대로 쓰되, STATE는 건드리지 않고 최근 기록만 바꿔 끼운다 */
+      w.eval('lastRunOf = function(k){ return (k === "vr") ? ' + JSON.stringify(VR[0]) + ' : ' + JSON.stringify(V4[0]) + '; };'
+           + 'renderV4Runs = function(){ var b = document.getElementById("v4runs"); if(b) b.innerHTML = runLogHTML(' + v4 + ');'
+           + ' renderRunLast("v4runLast", ' + v4 + '); var s = document.getElementById("v4runHistSum"); if(s) s.textContent = "이전 이력 보기 · " + ' + v4 + '.length + "건"; };'
+           + 'renderV4Runs(); renderRunLine(RUNNERS.v4);'
+           + 'try{ renderRunLast("vrRunLast", ' + vr + '); renderRunLine(RUNNERS.vr);'
+           + ' var b2 = document.getElementById("vrRuns"); if(b2) b2.innerHTML = runLogHTML(' + vr + ');'
+           + ' var s2 = document.getElementById("vrRunHistSum"); if(s2) s2.textContent = "이전 이력 보기 · 1건"; }catch(e){}');
       f.contentWindow.scrollTo(0, y);
     }catch(e){ document.title = 'ERR ' + e.message; }
   }
