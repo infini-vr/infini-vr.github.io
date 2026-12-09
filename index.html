@@ -84,13 +84,12 @@
   .brow .q i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}
   .brow .amt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
   .bempty{font-size:12.5px;color:var(--muted);background:#f8f9fc;border-radius:12px;padding:12px;text-align:center;line-height:1.6}
-  .bnum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .bnum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
   .bnum div{background:#f8f9fc;border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0}
   .bnum span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
   .bnum b{font-size:14px;font-variant-numeric:tabular-nums;word-break:break-all}
-  .bspark{margin-top:12px}
-  .bspark svg{width:100%;height:auto;display:block}
   .bdiff{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
+  .brchart{margin-top:14px}
   .bdiff b.up{color:var(--red)} .bdiff b.down{color:var(--blue)}
   .bvr{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
   .bvr:first-of-type{border-top:0;padding-top:0;margin-top:0}
@@ -330,6 +329,7 @@
   .legend i{width:15px;height:3px;border-radius:2px;display:inline-block;flex:none}
   .legend i.dash{height:0;border-top:2px dashed #98a0af;background:none}
   .legend i.tgt{height:0;border-top:2px dashed #10b981;background:none}
+  .legend i.star{width:auto;height:auto;background:none;color:#7c3aed;font-size:11px;line-height:1}
   .chwrap{position:relative;margin-top:10px}
   .chwrap svg{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible}
   .chwrap svg text{font-family:inherit;font-variant-numeric:tabular-nums}
@@ -338,7 +338,7 @@
     transition:opacity .12s;box-shadow:0 8px 20px rgba(0,0,0,.24);z-index:3;left:0;top:0}
   .chtip.on{opacity:1}
   .chtip .dt{font-weight:800;margin-bottom:2px}
-  .chtip .c{color:#ffc46b} .chtip .a{color:#8fb6ff} .chtip .tg{color:#6ee7b7}
+  .chtip .c{color:#ffc46b} .chtip .a{color:#8fb6ff} .chtip .tg{color:#6ee7b7} .chtip .st{color:#c4b5fd}
   .ch-empty{padding:20px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);
     border-radius:14px;line-height:1.6}
   .ch-hint{font-size:11px;color:var(--muted);line-height:1.6;margin:8px 0 0}
@@ -495,6 +495,9 @@
   .warnline{margin:0 0 12px;border:1px solid #f0d6a8;background:#fffaf1;color:#7a5400;border-radius:12px;
     padding:9px 11px;font-size:11.5px;line-height:1.6}
   .warnline b{color:#5a3e00}
+  /* 짧은 라벨 — 긴 설명은 옆 '!' 버튼으로 옮긴다 */
+  .warnline .wtag{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;
+    background:rgba(122,84,0,.09);color:#6b4a00;font-weight:800;white-space:nowrap}
   .runlog{margin:0}
   .runlog .r{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin:0 0 8px;background:#fff}
   .runlog .r.ok{border-color:#bfe3cf;background:#f7fdfa}
@@ -917,6 +920,7 @@
   #tab-vr .tabs button.s[aria-selected="true"]{color:var(--sell); border-bottom-color:var(--sell)}
   #tab-vr .sheet{border:1px solid var(--rule); border-top:0; background:var(--paper2); border-radius:0 0 6px 6px; box-shadow:var(--shadow); margin-bottom:14px}
   #tab-vr .sheet-head{display:flex; align-items:baseline; justify-content:space-between; padding:12px 12px 6px; gap:8px}
+  #tab-vr .sheet-head .sh-t{display:flex; align-items:center; gap:6px; min-width:0}
   #tab-vr .sheet-head h2{font-family:var(--label); font-size:16px; letter-spacing:.08em; margin:0; text-transform:uppercase; white-space:nowrap}
   #tab-vr .sheet-head .meta{font-family:var(--mono); font-size:10.5px; color:var(--muted); text-align:right; min-width:0;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -1372,6 +1376,13 @@
   #tab-vr details.runhist>summary{padding:8px 0 4px}
 
   /* ── 공식 용어 — 눌러서 설명을 연다(모바일에서 title 은 안 보인다) ── */
+  /* '!' 버튼 — 용어 칩과 같은 팝업(termPop)을 연다. 긴 안내를 본문에서 걷어 내는 용도 */
+  .qm{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;
+    margin:0 0 0 5px;padding:0;border:1px solid currentColor;border-radius:50%;background:transparent;
+    color:inherit;opacity:.5;font:inherit;font-size:11px;font-weight:800;line-height:1;cursor:pointer;
+    vertical-align:middle;-webkit-tap-highlight-color:transparent}
+  .qm:hover,.qm:active{opacity:1}
+  #tab-vr .qm{width:17px;height:17px;font-size:10.5px}
   .termrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:9px}
   .termrow .tt{font-size:11px;font-weight:700;color:var(--muted);margin-right:2px}
   .term{display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:11.5px;font-weight:700;
@@ -1386,7 +1397,7 @@
   .termpop .card2{width:min(360px,100%);background:#fff;border-radius:16px;padding:16px 16px 12px;
     box-shadow:0 18px 48px rgba(15,20,32,.28)}
   .termpop .card2 b{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em}
-  .termpop .card2 p{margin:8px 0 12px;font-size:13px;line-height:1.6;color:#31353d}
+  .termpop .card2 p{margin:8px 0 12px;font-size:13px;line-height:1.6;color:#31353d;white-space:pre-line}
   .termpop .card2 button{width:100%;border:1px solid var(--line);background:#f7f8fb;border-radius:11px;
     padding:9px;font:inherit;font-size:13px;font-weight:700;color:#31353d;cursor:pointer}
 
@@ -1443,7 +1454,6 @@
             <div class="k">BRIEF</div>
             <div class="d" id="brDate">—</div>
           </div>
-          <div class="s" id="brSub">불러오는 중…</div>
         </div>
         <div class="bcard" id="brV4"></div>
         <div class="bcard" id="brVr"></div>
@@ -1570,10 +1580,12 @@
         </nav>
         <div id="sheetBanner"></div>
         <div class="warnline" id="vruWarnLine"></div>
-        <p class="qhelp" style="margin:10px 0 0"><b>주문표</b> 한 줄이 주문 한 건입니다. 줄을 누르면 선택이 켜지고 꺼집니다. <b>↗</b>는 그 줄만, 아래 <b>[당일 지정가]·[기간 잔량 예약]</b>은 선택한 줄 전체를 주문합니다. 표는 <b>사이클 기준</b>으로 고정되고, 이미 예약·체결된 줄은 잠깁니다.</p>
         <section class="sheet">
           <div class="sheet-head">
-            <h2 id="sheetTitle">매수표</h2>
+            <div class="sh-t">
+              <h2 id="sheetTitle">매수표</h2>
+              <button class="qm" type="button" data-help="vruSheet" aria-label="주문표 사용법 보기">!</button>
+            </div>
             <div class="meta" id="sheetMeta">지정가 · 기간 잔량 예약</div>
           </div>
           <div class="thead"><label class="allbox" id="allWrap" title="전체 선택/해제"><input type="checkbox" id="chkAll" aria-label="전체 선택"><span class="box"></span></label><span>수량</span><span>가격</span><span>Pool 잔액</span><span></span></div>
@@ -1589,7 +1601,6 @@
           <div class="ch-head">
             <h3 class="h" style="margin:0">거래 내역 <span class="muted small" id="vrTradeCount"></span></h3>
           </div>
-          <p class="qhelp" style="margin:6px 0 10px">이 VR에 기록된 체결입니다. 최근 것이 위에 나오고, 누르면 수정·삭제할 수 있어요.</p>
           <div id="tradeList"></div>
           <div class="btnrow">
             <button class="btn small" id="btnRebuild">사이클 재계산</button>
@@ -2350,16 +2361,31 @@ function openTerm(key){
   $('tpDesc').textContent = t.d;
   $('termPop').hidden = false;
 }
+
+/* ───────── '!' 버튼 안내 — 본문에 길게 적던 설명을 여기에 담는다 ─────────
+   용어 칩과 같은 팝업(termPop)을 쓴다. 화면 문구는 짧게, 자세한 설명은 누르면 보이게. */
+const HELP = {
+  vruSheet:{n:'주문표 사용법', d:'한 줄이 주문 한 건입니다. 줄을 누르면 선택이 켜지고 꺼집니다. ↗는 그 줄만, 아래 [당일 지정가]·[기간 잔량 예약]은 선택한 줄 전체를 주문합니다.\n표는 사이클 기준으로 고정되고, 이미 예약·체결된 줄은 잠깁니다.'},
+  vruWarn:{n:'주문 방식 · 확인하지 않는 것', d:''}   /* VR 주문표를 그릴 때 채운다 */
+};
+function openHelp(key){
+  const t = HELP[key];
+  if(!t || !t.d) return;
+  $('tpName').textContent = t.n;
+  $('tpDesc').textContent = t.d;
+  $('termPop').hidden = false;
+}
 function closeTerm(){ $('termPop').hidden = true; }
 const tpBtn = $('tpClose');
 if(tpBtn) tpBtn.onclick = closeTerm;
 const tpBox = $('termPop');
 if(tpBox) tpBox.addEventListener('click', function(ev){ if(ev.target === tpBox) closeTerm(); });
 document.addEventListener('click', function(ev){
-  const el = ev.target && ev.target.closest ? ev.target.closest('[data-term]') : null;
+  const el = ev.target && ev.target.closest ? ev.target.closest('[data-term],[data-help]') : null;
   if(!el) return;
   ev.preventDefault();
-  openTerm(el.getAttribute('data-term'));
+  if(el.hasAttribute('data-help')) openHelp(el.getAttribute('data-help'));
+  else openTerm(el.getAttribute('data-term'));
 });
 
 /* ───────── 토스트 ───────── */
@@ -2659,6 +2685,7 @@ function showTab(t){
   if(fab) fab.hidden = (t !== 'v4');
   if(t==='settings') renderSettings();
   if(t==='briefing') renderBriefing();
+  if(t==='v4'){ try{ renderV4Chart(); }catch(e){} }   /* 숨어 있는 동안 잰 폭을 다시 잰다 */
   if(t==='vr') renderVR();
   /* VR 탭을 떠나면 그 탭에서 열어 둔 마법사·팝업을 닫는다(스크롤 잠금이 남지 않게) */
   if(t!=='vr' && typeof vru_closeWizard === 'function'){
@@ -3702,12 +3729,50 @@ function v4ChartSeries(){
             .filter(p=>p.d && isFinite(p.c) && p.c>0);
 }
 
-function renderV4Chart(){
-  const box = $('v4chart');
+/* 오늘 밤 장의 별★지점 — 오늘 주문표의 별지점 주문 가격에서 읽는다.
+   DATA.v4.plan.orders[].role === 'star_buy'(별지점 매수) 또는 'quarter_sell'(별지점 매도 1/4).
+   리버스·첫 매수 날처럼 별지점 주문이 없는 날은 null — 그래프에 별을 그리지 않는다.
+   주문표가 아직 없을 때만 일반 모드의 DATA.v4.dash.star_price로 대신한다. */
+function v4StarNext(){
+  const v = (DATA && DATA.v4) || {};
+  const orders = (v.plan && Array.isArray(v.plan.orders)) ? v.plan.orders : [];
+  const pick = function(role){
+    const o = orders.find(x=>x && x.role === role);
+    const px = o ? Number(o.price) : NaN;
+    return (isFinite(px) && px > 0) ? px : null;
+  };
+  const fromPlan = pick('star_buy') || pick('quarter_sell');
+  if(fromPlan) return {price:fromPlan, from:'plan'};
+  const d = (v.dash && typeof v.dash === 'object') ? v.dash : {};
+  if(d.mode && d.mode !== 'general') return null;
+  const sp = Number(d.star_price);
+  return (isFinite(sp) && sp > 0) ? {price:sp, from:'dash'} : null;
+}
+
+/* 종가 시리즈(미국 정규장 날짜)의 다음 평일 — 별★지점을 놓을 오른쪽 한 칸의 날짜 */
+function v4NextSession(d){
+  const t = new Date(String(d || '').slice(0,10) + 'T00:00:00Z');
+  if(isNaN(t.getTime())) return '';
+  for(let k=0;k<7;k++){
+    t.setUTCDate(t.getUTCDate()+1);
+    const w = t.getUTCDay();
+    if(w !== 0 && w !== 6) return t.toISOString().slice(0,10);
+  }
+  return '';
+}
+
+/* 그래프 한 벌 — 무매 탭과 브리핑 탭이 같은 함수를 쓴다.
+   opt(생략 시 무매 탭 기본값):
+     box:#컨테이너 id · sfx:SVG id 접미사(한 화면에 둘이 살아 있으므로 겹치지 않게)
+     rangeEl/symEl:카드 머리의 기간·종목 칸 id(null이면 건너뛴다) · pills/hint:아래 요약 타일·설명 줄 표시 여부 */
+function renderV4Chart(opt){
+  opt = opt || {};
+  const box = $(opt.box || 'v4chart');
   if(!box) return;
+  const sfx = opt.sfx || '';
   const ser = v4ChartSeries();
-  const rg = $('v4ChartRange');
-  const symEl = $('v4ChartSym');
+  const rg = Object.prototype.hasOwnProperty.call(opt,'rangeEl') ? (opt.rangeEl ? $(opt.rangeEl) : null) : $('v4ChartRange');
+  const symEl = Object.prototype.hasOwnProperty.call(opt,'symEl') ? (opt.symEl ? $(opt.symEl) : null) : $('v4ChartSym');
   if(symEl) symEl.textContent = v4ChartSymbol();
   if(!ser || ser.length < 2){
     if(rg) rg.textContent = '';
@@ -3724,6 +3789,10 @@ function renderV4Chart(){
   const H = Math.round(Math.min(250, Math.max(170, W * 0.52)));
   const P = {l:34, r:8, t:10, b:20};
   const n = ser.length;
+  const star = v4StarNext();                       /* 오늘 밤 장 별★지점(없으면 null) */
+  const starOn = !!(star && star.price > 0);
+  const starDate = starOn ? v4NextSession(ser[n-1].d) : '';
+  const cols = n + (starOn ? 1 : 0);               /* 마지막 종가 오른쪽에 다음 거래일 한 칸 */
   const closes = ser.map(p=>p.c);
   const avgs = ser.filter(p=>p.a!=null).map(p=>p.a);
   const tau = Number(pf.tau || 0);
@@ -3736,12 +3805,13 @@ function renderV4Chart(){
   let lo = Math.min.apply(null, closes.concat(avgs));
   let hi = Math.max.apply(null, closes.concat(avgs));
   if(revLine){ lo = Math.min(lo, revLine); hi = Math.max(hi, revLine); }
-  /* 목표선이 위로 잘리지 않게 Y축 범위에 넣는다 */
+  /* 목표선·별★지점이 위아래로 잘리지 않게 Y축 범위에 넣는다 */
   if(tgtOn){ lo = Math.min.apply(null, [lo].concat(tgtVals)); hi = Math.max.apply(null, [hi].concat(tgtVals)); }
+  if(starOn){ lo = Math.min(lo, star.price); hi = Math.max(hi, star.price); }
   const padV = (hi - lo) * 0.08 || Math.max(1, hi * 0.05);
   lo = Math.max(0, lo - padV); hi = hi + padV;
 
-  const ix = i => P.l + (n > 1 ? i * (W - P.l - P.r) / (n - 1) : 0);
+  const ix = i => P.l + (cols > 1 ? i * (W - P.l - P.r) / (cols - 1) : 0);
   const iy = p => P.t + (hi - p) / (hi - lo) * (H - P.t - P.b);
   const fmt = p => '$' + (p >= 100 ? Math.round(p) : p.toFixed(1));
 
@@ -3753,9 +3823,13 @@ function renderV4Chart(){
     ylab += `<text x="${P.l-5}" y="${(yy+3.4).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#8b909c">${fmt(tv)}</text>`;
   });
   const xIdx = [0, Math.floor((n-1)/2), n-1].filter((x,i,a)=>a.indexOf(x)===i);
+  if(starOn) xIdx.push(n);
   let xlab = '';
-  xIdx.forEach(i=>{ const anchor = i===0 ? 'start' : (i===n-1 ? 'end' : 'middle');
-    xlab += `<text x="${ix(i).toFixed(1)}" y="${H-5}" text-anchor="${anchor}" font-size="9.5" fill="#8b909c">${ser[i].d.slice(5).replace('-','.')}</text>`;
+  xIdx.forEach(i=>{
+    const isStar = starOn && i === n;
+    const anchor = i===0 ? 'start' : ((isStar || (i===n-1 && !starOn)) ? 'end' : 'middle');
+    const txt = isStar ? (starDate ? starDate.slice(5).replace('-','.') : '다음') : ser[i].d.slice(5).replace('-','.');
+    xlab += `<text x="${ix(i).toFixed(1)}" y="${H-5}" text-anchor="${anchor}" font-size="9.5" fill="${isStar?'#7c3aed':'#8b909c'}">${txt}</text>`;
   });
 
   /* 선·면 */
@@ -3770,7 +3844,7 @@ function renderV4Chart(){
     let d = '';
     ser.forEach((p, i)=>{ d += (i===0 ? 'M' : 'L') + ix(i).toFixed(1) + ' ' + iy(p.c).toFixed(1) + ' '; });
     d += `L${ix(n-1).toFixed(1)} ${iy(lo).toFixed(1)} L${ix(0).toFixed(1)} ${iy(lo).toFixed(1)} Z`;
-    area = `<path d="${d}" fill="url(#chGrad)"/>`;
+    area = `<path d="${d}" fill="url(#chGrad${sfx})"/>`;
   })();
   const revSvg = revLine
     ? `<line x1="${P.l}" y1="${iy(revLine).toFixed(1)}" x2="${W-P.r}" y2="${iy(revLine).toFixed(1)}" stroke="#9aa2b1" stroke-width="1.3" stroke-dasharray="5 4"/>`
@@ -3783,16 +3857,27 @@ function renderV4Chart(){
     if(d) tgtSvg = `<path d="${d.trim()}" fill="none" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
 
+  /* 별★지점 — 마지막 종가 오른쪽 칸(다음 거래일)에 별과 가격을 찍는다 */
+  let starSvg = '';
+  if(starOn){
+    const sx = ix(n), sy = iy(star.price);
+    starSvg = `<line x1="${P.l}" y1="${sy.toFixed(1)}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#a78bfa" stroke-width="1" stroke-dasharray="2 3" opacity=".8"/>`
+      + `<text x="${sx.toFixed(1)}" y="${(sy - 6).toFixed(1)}" text-anchor="end" font-size="13" fill="#7c3aed">★</text>`
+      + `<text x="${sx.toFixed(1)}" y="${(sy + 12).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="700" fill="#7c3aed">${usd(star.price)}</text>`;
+  }
+
   const last = ser[ser.length-1];
   const curAvg = Number(bk.A) || (last.a || 0);
   const lastClose = Number(bk.P) || last.c;
   const gap = curAvg ? (lastClose - curAvg) / curAvg * 100 : 0;
   const tgtNow = (tgtOn && curAvg) ? curAvg * (1 + tau) : null;
+  const sym = v4ChartSymbol();
   const legend = `<div class="legend">
-      <span><i style="background:#f59e0b"></i>${v4ChartSymbol()} 종가</span>
+      <span><i style="background:#f59e0b"></i>${sym} 종가</span>
       <span><i style="background:#2563eb"></i>내 평단</span>
       ${tgtOn ? `<span><i class="tgt"></i>목표 (+${tgtPct}%)</span>` : ''}
       ${revLine ? `<span><i class="dash"></i>리버스 복귀선 ${usd(revLine)}</span>` : ''}
+      ${starOn ? `<span><i class="star">★</i>다음 장 별★지점 ${usd(star.price)}</span>` : ''}
     </div>`;
   const pills = `<div class="ch-pills"${tgtNow ? ' style="grid-template-columns:repeat(2,1fr)"' : ''}>
       <div class="p"><span>최신 평단</span><b>${curAvg ? usd(curAvg) : '—'}</b></div>
@@ -3802,72 +3887,98 @@ function renderV4Chart(){
     </div>`;
 
   box.innerHTML = legend + `<div class="chwrap"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img"
-      aria-label="내 평단과 SOXL 종가, 목표 수익률선 변화 그래프">
-      <defs><linearGradient id="chGrad" x1="0" y1="0" x2="0" y2="1">
+      aria-label="내 평단과 ${esc(sym)} 종가, 목표 수익률선 변화 그래프">
+      <defs><linearGradient id="chGrad${sfx}" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.13"/>
         <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
       </linearGradient></defs>
-      ${grid}${area}${revSvg}${tgtSvg}${line('c','#e8890b',2.2)}${line('a','#2563eb',2.4)}
-      <line id="chCross" x1="0" y1="${P.t}" x2="0" y2="${H-P.b}" stroke="#c3c8d4" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
-      <circle id="chDotC" r="3.4" fill="#f59e0b" stroke="#fff" stroke-width="1.5" opacity="0"/>
-      <circle id="chDotA" r="3.4" fill="#2563eb" stroke="#fff" stroke-width="1.5" opacity="0"/>
+      ${grid}${area}${revSvg}${tgtSvg}${starSvg}${line('c','#e8890b',2.2)}${line('a','#2563eb',2.4)}
+      <line id="chCross${sfx}" x1="0" y1="${P.t}" x2="0" y2="${H-P.b}" stroke="#c3c8d4" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
+      <circle id="chDotC${sfx}" r="3.4" fill="#f59e0b" stroke="#fff" stroke-width="1.5" opacity="0"/>
+      <circle id="chDotA${sfx}" r="3.4" fill="#2563eb" stroke="#fff" stroke-width="1.5" opacity="0"/>
+      <circle id="chDotS${sfx}" r="4" fill="#7c3aed" stroke="#fff" stroke-width="1.5" opacity="0"/>
       ${ylab}${xlab}
-      <rect id="chHit" x="${P.l-6}" y="0" width="${W-P.l-P.r+12}" height="${H}" fill="transparent" style="cursor:crosshair"/>
-    </svg><div class="chtip" id="chtip"></div></div>`
-    + pills
-    + `<p class="ch-hint">가로축은 미국 정규장 날짜(ET)예요. 체결일(한국 시간)은 하루 뒤로 보일 수 있어요. 점을 눌러보면 그날 종가와 평단이 나옵니다.</p>`;
+      <rect id="chHit${sfx}" x="${P.l-6}" y="0" width="${W-P.l-P.r+12}" height="${H}" fill="transparent" style="cursor:crosshair"/>
+    </svg><div class="chtip"></div></div>`
+    + (opt.pills === false ? '' : pills)
+    + (opt.hint === false ? '' : `<p class="ch-hint">가로축은 미국 정규장 날짜(ET)예요. 체결일(한국 시간)은 하루 뒤로 보일 수 있어요. 점을 눌러보면 그날 종가와 평단이 나옵니다.</p>`);
 
   const svg = box.querySelector('svg');
   const tip = box.querySelector('.chtip');
-  const cross = box.querySelector('#chCross');
-  const dotC = box.querySelector('#chDotC');
-  const dotA = box.querySelector('#chDotA');
-  let lastType = 'mouse';      /* 마지막 입력이 마우스인지 터치인지 — 터치 툴팁이 손 뗄 때 사라지지 않게 */
-  let tipTimer = null;
+  const cross = box.querySelector('#chCross' + sfx);
+  const dotC = box.querySelector('#chDotC' + sfx);
+  const dotA = box.querySelector('#chDotA' + sfx);
+  const dotS = box.querySelector('#chDotS' + sfx);
+  let lastType = 'mouse';      /* 마지막 입력이 마우스인지 터치인지 — 터치 툴팁이 손 떼도 남게 */
+  let shownIdx = -1;           /* 지금 툴팁이 가리키는 점 — 같은 점을 다시 누르면 닫는다 */
+  let tapClosed = false;
   const hide = ()=>{ tip.classList.remove('on'); cross.setAttribute('opacity','0');
-                    dotC.setAttribute('opacity','0'); dotA.setAttribute('opacity','0'); };
+                    dotC.setAttribute('opacity','0'); dotA.setAttribute('opacity','0');
+                    dotS.setAttribute('opacity','0'); };
   const showAt = (i)=>{
-    i = Math.max(0, Math.min(n-1, i));
-    const p = ser[i], xx = ix(i), r = svg.getBoundingClientRect();
+    i = Math.max(0, Math.min(cols-1, i));
+    shownIdx = i;
+    const isStar = starOn && i === n;             /* 별 칸 — 종가·평단 선은 오지 않는다 */
+    const p = ser[Math.min(i, n-1)], xx = ix(i), r = svg.getBoundingClientRect();
     cross.setAttribute('x1', xx); cross.setAttribute('x2', xx); cross.setAttribute('opacity','0.9');
-    dotC.setAttribute('cx', xx); dotC.setAttribute('cy', iy(p.c)); dotC.setAttribute('opacity','1');
-    if(p.a != null){ dotA.setAttribute('cx', xx); dotA.setAttribute('cy', iy(p.a)); dotA.setAttribute('opacity','1'); }
-    else dotA.setAttribute('opacity','0');
-    tip.innerHTML = `<div class="dt">${dot(p.d)}${p.h!=null?' · '+num(p.h,0)+'주':''}</div>`
-      + `<div class="c">종가 ${usd(p.c)}</div>`
-      + (p.a != null ? `<div class="a">평단 ${usd(p.a)}</div>` : '')
-      + (p.a != null && tau > 0 ? `<div class="tg">목표 ${usd(p.a * (1 + tau))}</div>` : '')
-      + (revLine != null ? `<div class="rv" style="color:#6b7280">복귀선 ${usd(revLine)}</div>` : '');
+    if(isStar){
+      dotC.setAttribute('opacity','0'); dotA.setAttribute('opacity','0');
+      dotS.setAttribute('cx', xx); dotS.setAttribute('cy', iy(star.price)); dotS.setAttribute('opacity','1');
+      tip.innerHTML = `<div class="dt">${starDate ? dot(starDate) : '다음 거래일'}</div>`
+        + `<div class="st">다음 장 별★지점 ${usd(star.price)}</div>`;
+    } else {
+      dotS.setAttribute('opacity','0');
+      dotC.setAttribute('cx', xx); dotC.setAttribute('cy', iy(p.c)); dotC.setAttribute('opacity','1');
+      if(p.a != null){ dotA.setAttribute('cx', xx); dotA.setAttribute('cy', iy(p.a)); dotA.setAttribute('opacity','1'); }
+      else dotA.setAttribute('opacity','0');
+      tip.innerHTML = `<div class="dt">${dot(p.d)}${p.h!=null?' · '+num(p.h,0)+'주':''}</div>`
+        + `<div class="c">종가 ${usd(p.c)}</div>`
+        + (p.a != null ? `<div class="a">평단 ${usd(p.a)}</div>` : '')
+        + (p.a != null && tau > 0 ? `<div class="tg">목표 ${usd(p.a * (1 + tau))}</div>` : '')
+        + (revLine != null ? `<div class="rv" style="color:#6b7280">복귀선 ${usd(revLine)}</div>` : '');
+    }
     tip.classList.add('on');
     if(r.width){
       const k = r.width / W, tw = tip.offsetWidth, th = tip.offsetHeight;
       let left = (xx * k) - tw/2;
       left = Math.max(0, Math.min(r.width - tw, left));
-      let top = (iy(Math.max(p.c, p.a==null?p.c:p.a)) * k) - th - 8;
-      if(top < 0) top = (iy(Math.min(p.c, p.a==null?p.c:p.a)) * k) + 12;
+      const hiY = isStar ? iy(star.price) : iy(Math.max(p.c, p.a==null?p.c:p.a));
+      const loY = isStar ? iy(star.price) : iy(Math.min(p.c, p.a==null?p.c:p.a));
+      let top = (hiY * k) - th - 8;
+      if(top < 0) top = (loY * k) + 12;
       tip.style.left = left.toFixed(1) + 'px';
       tip.style.top = top.toFixed(1) + 'px';
     }
   };
-  const at = (ev)=>{
+  const idxAt = (ev)=>{
     const r = svg.getBoundingClientRect();
-    if(!r.width) return;
+    if(!r.width) return -1;
     const px = (ev.clientX - r.left) * (W / r.width);
-    const step = (W - P.l - P.r) / (n - 1 || 1);
-    showAt(Math.round((px - P.l) / step));
+    const step = (W - P.l - P.r) / (cols - 1 || 1);
+    return Math.max(0, Math.min(cols-1, Math.round((px - P.l) / step)));
   };
-  svg.addEventListener('pointerdown', (ev)=>{ lastType = ev.pointerType || 'mouse'; at(ev); });
+  const at = (ev)=>{
+    const i = idxAt(ev);
+    if(i >= 0) showAt(i);
+  };
+  /* 누를 때 — 같은 점을 다시 누르면 닫고, 다른 점을 누르면 그 점으로 옮긴다. */
+  svg.addEventListener('pointerdown', (ev)=>{
+    lastType = ev.pointerType || 'mouse';
+    const i = idxAt(ev);
+    if(i < 0) return;
+    if(tip.classList.contains('on') && i === shownIdx){ tapClosed = true; hide(); return; }
+    tapClosed = false; showAt(i);
+  });
   svg.addEventListener('pointermove', (ev)=>{
     const ty = ev.pointerType || 'mouse';
-    if(ty === 'mouse'){ lastType = 'mouse'; at(ev); return; }
-    if(ev.buttons > 0) at(ev);          /* 터치·펜으로 끌면 그 지점 값을 따라간다 */
+    if(ty === 'mouse'){ lastType = 'mouse'; tapClosed = false; at(ev); return; }
+    if(ev.buttons > 0){ tapClosed = false; at(ev); }   /* 터치·펜으로 끌면 그 지점 값을 따라간다 */
   });
   svg.addEventListener('pointerleave', ()=>{ if(lastType === 'mouse') hide(); });
-  /* 터치 — 탭한 지점 값을 보여 주고, 끌면 따라간다. 손을 떼도 잠시 남겨 읽게 한다. */
-  const touchAt = (ev)=>{ const t = ev.touches && ev.touches[0]; if(t) at(t); };
+  /* 터치 — 탭한 지점 값을 보여 주고, 끌면 따라간다. 손을 떼도 그대로 남긴다(닫으려면 그 점이나 바깥을 누른다). */
+  const touchAt = (ev)=>{ if(tapClosed) return; const t = ev.touches && ev.touches[0]; if(t) at(t); };
   svg.addEventListener('touchstart', touchAt, {passive:true});
   svg.addEventListener('touchmove', touchAt, {passive:true});
-  svg.addEventListener('touchend', ()=>{ clearTimeout(tipTimer); tipTimer = setTimeout(hide, 4000); }, {passive:true});
   /* 다른 곳을 누르면 툴팁을 닫는다 */
   if(!svg.__bg){ svg.__bg = true; document.addEventListener('pointerdown', function(ev){
     if(!svg.isConnected) return;
@@ -3875,9 +3986,12 @@ function renderV4Chart(){
   }); }
 }
 
-/* 폰을 돌리거나 창을 줄이면 그래프를 그 폭에 맞춰 다시 그린다 */
+/* 폰을 돌리거나 창을 줄이면 그래프를 그 폭에 맞춰 다시 그린다(무매 탭·브리핑 탭 둘 다) */
 let chRT = null;
-window.addEventListener('resize', ()=>{ clearTimeout(chRT); chRT = setTimeout(()=>{ try{ renderV4Chart(); }catch(e){} }, 180); });
+window.addEventListener('resize', ()=>{ clearTimeout(chRT); chRT = setTimeout(()=>{
+  try{ renderV4Chart(); }catch(e){}
+  try{ brRenderChart(); }catch(e){}
+}, 180); });
 
 /* ═══════════ 새 포트폴리오 만들기 마법사 ═══════════ */
 const WIZ_STEPS = 6;
@@ -6013,12 +6127,16 @@ function vru_renderSheetBanner(){
   box.innerHTML = html;
   const wl = $('vruWarnLine');
   if(wl){
-    const w = [];
     const auto = !!(vru_P.auto_order_enabled || vru_P.auto_cycle_order);
-    if(!auto) w.push('<b>테마 자동 주문 OFF</b> — 이 VR은 사이클이 끝나도 자동 정산·예약 전송을 하지 않습니다. 지금은 아래 버튼으로 직접 보내야 합니다.');
-    w.push('<b>주문 방식</b> — 지정가(지정가 00) 고정 · 기간 잔량 예약입니다. LOC는 쓰지 않습니다.');
-    w.push('<b>미리 체크하지 않는 것</b> — 예약주문은 증거금·잔고·가격제한폭을 미리 확인하지 않으므로 접수 때 거부될 수 있고, 정규장 개시 후 접수하면 익일 정규장으로 넘어갑니다.');
-    wl.innerHTML = w.join('<br>');
+    /* 본문에는 짧은 라벨만 — 자세한 안내는 옆 '!' 버튼(모바일 팝업)으로 */
+    const lines = [];
+    if(!auto) lines.push('테마 자동 주문 OFF — 이 VR은 사이클이 끝나도 자동 정산·예약 전송을 하지 않습니다. 지금은 아래 버튼으로 직접 보내야 합니다.');
+    lines.push('주문 방식 — 지정가(00) 고정 · 기간 잔량 예약입니다. LOC는 쓰지 않습니다.');
+    lines.push('미리 체크하지 않는 것 — 예약주문은 증거금·잔고·가격제한폭을 미리 확인하지 않으므로 접수 때 거부될 수 있고, 정규장 개시 후 접수하면 익일 정규장으로 넘어갑니다.');
+    HELP.vruWarn = {n: auto ? '주문 방식 · 확인하지 않는 것' : '자동주문 OFF · 확인하지 않는 것', d: lines.join('\n')};
+    wl.innerHTML = (auto ? '' : '<span class="wtag">자동주문 OFF</span>')
+      + '<span class="wtag">지정가(00) · 기간 잔량 예약</span>'
+      + '<button class="qm" type="button" data-help="vruWarn" aria-label="주문 방식 자세히 보기">!</button>';
   }
 }
 
@@ -7834,34 +7952,16 @@ function brLastBalance(pid){
     && (!e.pf || !pid || String(e.pf) === String(pid)); });
   return hit ? {at: hit.at, bal: hit.balance || {}, plan: hit.plan || []} : null;
 }
-function brSpark(ser){
-  const list = (ser || []).slice(-20).filter(p=>isFinite(p.c));
-  if(list.length < 2) return '';
-  const W = 320, H = 88, P = 4;
-  const vals = list.map(p=>p.c).concat(list.filter(p=>p.a != null).map(p=>p.a));
-  let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
-  const pad = (hi - lo) * 0.12 || 1; lo -= pad; hi += pad;
-  const ix = i => P + i * (W - P*2) / (list.length - 1);
-  const iy = v => P + (hi - v) / (hi - lo) * (H - P*2);
-  const path = key => {
-    let d = '', on = false;
-    list.forEach(function(p, i){ const v = p[key]; if(v == null || v === '') return;
-      d += (on ? 'L' : 'M') + ix(i).toFixed(1) + ' ' + iy(v).toFixed(1) + ' '; on = true; });
-    return d ? '<path d="' + d.trim() + '" fill="none" stroke="' + (key==='c' ? '#e8890b' : '#2563eb')
-      + '" stroke-width="2' + (key==='a' ? '.2' : '') + '" stroke-linejoin="round" stroke-linecap="round"/>' : '';
-  };
-  return '<div class="bspark"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="최근 20거래일 종가·평단 미니 그래프">'
-    + '<text x="' + P + '" y="10" font-size="9" fill="#8b909c">$' + hi.toFixed(1) + '</text>'
-    + '<text x="' + P + '" y="' + (H-1) + '" font-size="9" fill="#8b909c">$' + lo.toFixed(1) + '</text>'
-    + path('c') + path('a')
-    + '<text x="' + (W-P) + '" y="10" text-anchor="end" font-size="9" fill="#8b909c">종가(주황)·평단(파랑)</text>'
-    + '</svg></div>';
+/* 브리핑 카드의 그래프 — 무매 탭과 같은 renderV4Chart를 그 카드 폭에 맞춰 그린다 */
+function brRenderChart(){
+  if(!$('brChart')) return;
+  renderV4Chart({box:'brChart', sfx:'Br', rangeEl:null, symEl:null, hint:false});
 }
+
 function renderBriefing(){
   if(!$('brV4') || !$('brVr')) return;
   if(!DATA && !STATE){
     $('brDate').textContent = '—';
-    $('brSub').textContent = '';
     $('brV4').innerHTML = '<h3>무한매수 · SOXL</h3><div class="bempty">장부를 불러오면 전날 체결과 매수가능금액이 여기에 보입니다.</div>';
     $('brVr').innerHTML = '<h3>VR 6기 · 7기</h3><div class="bempty">VR 장부를 불러오면 여기에 보입니다.</div>';
     return;
@@ -7876,8 +7976,6 @@ function renderBriefing(){
   const bk = pf.book || {};
 
   if($('brDate')) $('brDate').textContent = session ? (brDayLabel(session) + ' 미국장 결과') : '—';
-  if($('brSub')) $('brSub').textContent = '장부 기준 ' + stamp((STATE && STATE.updated_at) || (DATA && DATA.generated_at) || '') 
-    + ' · 푸시를 누르면 관련 화면이 열립니다';
 
   /* ── ① 무한매수 ── */
   const after = (se && se.after) || {H: bk.H, A: bk.A};
@@ -7909,8 +8007,6 @@ function renderBriefing(){
   const bb = (bal && bal.bal) || null;
   const availTxt = bb && bb.available != null ? usd(bb.available) : '—';
   const needTxt = bb && bb.need != null ? usd(bb.need) : '—';
-  const rpTxt = bb && bb.rp_sell_needed != null
-    ? (bb.rp_sell_needed ? ('매도 필요 ' + usd(bb.short)) : '불필요') : '—';
   $('brV4').innerHTML = '<div class="bh"><h3>무한매수 · ' + esc(sym) + '</h3>'
     + (modeKo ? '<span class="pill red">' + modeKo + '</span>' : '')
     + '<span class="sp">' + brDayLabel(session) + ' · ' + (bal ? ('잔고 점검 ' + runWhen(bal.at)) : '잔고 점검 기록 없음') + '</span></div>'
@@ -7918,11 +8014,10 @@ function renderBriefing(){
     + '<div class="bnum">'
     + '<div><span>매수가능금액</span><b>' + availTxt + '</b></div>'
     + '<div><span>오늘 필요금액</span><b>' + needTxt + '</b></div>'
-    + '<div><span>외화RP</span><b>' + rpTxt + '</b></div>'
     + '</div>'
     + diffHtml
-    + brSpark(v4ChartSeries() || [])
-    + '<p class="bdiff" style="margin-bottom:0">' + (trades.length ? '어제 체결 ' + trades.length + '건을 장부에 반영했습니다.' : '') + '</p>';
+    + '<div class="brchart" id="brChart"></div>';
+  brRenderChart();
 
   /* ── ② VR 6기 · 7기 ── */
   const profs = ((VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles
