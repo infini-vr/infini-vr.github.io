@@ -7878,7 +7878,7 @@ function renderBriefing(){
     return '<div class="brow"><span class="sd ' + (t.side === 'buy' ? 'buy' : 'sell') + '">'
       + (t.side === 'buy' ? '매수' : '매도') + '</span>'
       + '<span class="q">' + num(q, 0) + '주 @ ' + usd(px)
-      + '<i>평단 ' + usd(t.avg_before) + ' → ' + usd(t.avg_after) + ' · 보유 ' + num(t.h_before,0) + ' → ' + num(t.h_after,0) + '주</i></span>'
+      + '<i>평단 ' + usd(t.avg_before) + ' → ' + usd(t.avg_after) + '</i></span>'
       + '<span class="amt">' + usd(q * px) + '</span></div>';
   }).join('');
   if(!rowsHtml){
@@ -7965,7 +7965,7 @@ function renderStatusBar(){
   set('badgeAutoV4', '무매 자동', v4On);
   set('badgeAutoVr', 'VR 자동', vrOn);
   const note = $('statusNote');
-  if(note) note.textContent = MODE === 'sample' ? '미리보기' : (MODE === 'live' ? '' : '');
+  if(note) note.textContent = '';      /* 배지 옆 문구는 비워 둔다(헤더 연결 칩이 상태를 알린다) */
 }
 document.querySelectorAll('#statusBar .stbadge').forEach(function(b){
   b.onclick = function(){
