@@ -7916,7 +7916,7 @@ function renderBriefing(){
   /* ── ② VR 6기 · 7기 ── */
   const profs = ((VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles
     : ((DATA && DATA.vr && DATA.vr.profiles) || [])).filter(p=>p && p.id);
-  let vrHtml = '<div class="bh"><h3>VR · ' + (profs.length ? profs.length + '기' : '—') + '</h3>'
+  let vrHtml = '<div class="bh"><h3>VR' + (profs.length ? ' · ' + profs.length + '개' : '') + '</h3>'
     + '<span class="sp">' + brDayLabel(session) + ' 체결</span></div>';
   if(!profs.length){
     vrHtml += '<div class="bempty">VR 장부가 없습니다.</div>';
