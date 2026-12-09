@@ -4059,7 +4059,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v8';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v9';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -4343,7 +4343,9 @@ function renderRunLine(R){
   const cls = bad ? 'err' : (st ? (done ? 'done' : 'q') : (last && last.ok ? 'done' : 'q'));
   el.className = 'runline ' + cls;
   const when = st && st.at ? kstShort(st.at) : '';
-  const statusTxt = st ? esc(runStatusText(R)) : '마지막 실행 결과';
+  let statusTxt = st ? esc(runStatusText(R)) : '마지막 실행 결과';
+  /* 워크플로는 성공했는데 주문 결과가 실패(중복·잔고 등)면 그렇게 적는다 */
+  if(st && done && st.conclusion === 'success' && last && !last.ok) statusTxt = '완료 · 결과 실패';
   const wfUrl = WF_URL[R.key] || 'https://github.com/evaad83-max/firegate-auto/actions';
   const logHref = (st && st.url) ? st.url : (line ? wfUrl : '');
   el.innerHTML = `<span>${st && !done && !st.error ? '<i class="pulse"></i>' : ''}</span>
