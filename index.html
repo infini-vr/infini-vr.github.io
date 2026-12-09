@@ -663,6 +663,15 @@
   .cyc-tap:after{content:"🥂 축하 인증";display:block;margin-top:10px;font-size:11.5px;font-weight:800;
     color:#9a6b10;background:#fff8e6;border:1px solid #f3e2b4;border-radius:10px;padding:6px 9px;text-align:center}
 
+  /* ───────── 설정 탭 입력칸(VR 탭에서 옮겨 온 카드 포함) ───────── */
+  #tab-settings .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:12px}
+  #tab-settings .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px 10px;margin-top:12px}
+  #tab-settings label.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:700;color:#4a505c}
+  #tab-settings label.f input,#tab-settings label.f select{font:inherit;font-size:13.5px;font-weight:600;
+    padding:9px 10px;border:1px solid #d9dde6;border-radius:10px;background:#fff;width:100%;min-width:0;color:var(--ink)}
+  #tab-settings label.f input:focus,#tab-settings label.f select:focus{outline:2px solid rgba(47,111,208,.45);outline-offset:1px}
+  #tab-settings label.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:#3d424d}
+
   /* ───────── 하단 탭(모바일) ───────── */
   .bottom{display:none}
 
