@@ -20,24 +20,25 @@ document.getElementById('wrap').style.height = hgt + 'px';
 f.style.height = hgt + 'px';
 f.src = './?v=' + encodeURIComponent(q.get('v') || '1');
 
+function T(w, expr){ try{ return String(w.eval(expr)); }catch(e){ return 'ERR:' + e.message; } }
 function apply(){
   try{
     var w = f.contentWindow;
-    if(!w || !w.document || !w.document.getElementById('brV4')) return;
-    if(typeof w.eval('typeof renderAll') !== 'string') return;
-    var diag = ['renderAll=' + w.eval('typeof renderAll'), 'SAMPLE=' + w.eval('typeof SAMPLE'),
-                'DATA=' + w.eval('typeof DATA'), 'showTab=' + w.eval('typeof showTab')].join(' ');
-    w.eval("try{ var sb=document.getElementById('sampleBtn'); sb.click(); }catch(e){ }");
+    if(!w){ document.title = 'no window'; return; }
+    var d = T(w, '1+1') + ' | renderAll=' + T(w, 'typeof renderAll') + ' | eval=' + (typeof w.eval)
+          + ' | href=' + T(w, 'location.href') + ' | ready=' + T(w, 'document.readyState');
+    document.title = d;
+    if(T(w, 'typeof renderAll') !== 'function') return;
+    T(w, "(document.getElementById('sampleBtn')||{click:function(){}}).click()");
     if(demo === 'vrfill'){
-      /* VR 체결 표 모양 확인용 — 미리보기 데이터에 12/05 체결 한 줄을 더한다(합성). */
-      w.eval("try{ DATA.vr.profiles[0].trades.push({id:'demo', date:'2026-12-05', side:'buy', qty:2, price:50.37, fee:0});" +
-             "DATA.vr.profiles[1].trades.push({id:'demo2', date:'2026-12-05', side:'buy', qty:1, price:50.37, fee:0}); }catch(e){}");
+      T(w, "DATA.vr.profiles[0].trades.push({id:'demo', date:'2026-12-05', side:'buy', qty:2, price:50.37, fee:0})");
+      T(w, "DATA.vr.profiles[1].trades.push({id:'demo2', date:'2026-12-05', side:'buy', qty:1, price:50.37, fee:0})");
     }
-    w.eval("renderAll(); showTab('" + tab + "');");
-    document.title = diag + ' | tab=' + tab;
-    if(tab === 'vr'){ try{ w.eval("vru_openProfile('vr6')"); }catch(e){} }
-    if(tab === 'settings'){ w.eval("setSettingsPane('" + (q.get('pane') || 'v4') + "')"); }
-    setTimeout(function(){ try{ w.scrollTo(0, " + y + "); }catch(e){} }, 260);
+    T(w, "renderAll(); showTab('" + tab + "')");
+    if(tab === 'vr'){ T(w, "vru_openProfile('vr6')"); }
+    if(tab === 'settings'){ T(w, "setSettingsPane('" + (q.get('pane') || 'v4') + "')"); }
+    setTimeout(function(){ try{ w.scrollTo(0, y); }catch(e){} }, 260);
+    document.title = d + ' | tab=' + tab;
   }catch(e){ document.title = 'ERR ' + e.message; }
 }
 var n = 0;
