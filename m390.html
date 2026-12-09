@@ -44,12 +44,12 @@ function apply(){
       T(w, "DATA.vr.profiles[0].trades.push({id:'demo', date:'2026-12-05', side:'buy', qty:2, price:50.37, fee:0})");
       T(w, "DATA.vr.profiles[1].trades.push({id:'demo2', date:'2026-12-05', side:'buy', qty:1, price:50.37, fee:0})");
     }
-    if(!window.__done){ T(w, "renderAll(); showTab('" + tab + "')"); window.__done = true; }
+    if(!window.__init){ T(w, "renderAll(); showTab('" + tab + "')"); window.__init = true; }
     if(!window.__done){
+      window.__done = true;
       if(tab === 'vr'){ T(w, "vru_openProfile('vr6')"); }
       if(tab === 'settings'){ T(w, "setSettingsPane('" + (q.get('pane') || 'v4') + "')"); }
       if(q.get('focus')){ setTimeout(function(){ T(w, "deepFocus('" + q.get('focus') + "')"); }, 500); }
-      window.__done = true;
     }
     setTimeout(function(){
       try{
