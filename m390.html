@@ -20,18 +20,24 @@
              summary:'잔고 점검 — 매수가능 $1,241.51', reason:''}];
   var VR = [{at:'2026-12-09T08:52:00+09:00', mode:'reserve', pf:'vr7', ok:true, kind:'예약 주문',
              attempted:13, succeeded:13, summary:'7기 예약주문 13/13건 접수', reason:''}];
+  function applyDemo(){
+    try{
+      var w = f.contentWindow;
+      if(!w || !w.document || !w.document.getElementById('v4runLast')) return;
+      var js = 'STATE = ' + JSON.stringify({last_runs: V4}) + '; VRSTATE = ' + JSON.stringify({last_runs: VR}) + ';'
+             + 'MODE="live"; renderV4Runs(); renderQuick(); try{vru_renderRuns(); renderRunLine(RUNNERS.vr);}catch(e){}';
+      w.eval(js);
+      f.contentWindow.scrollTo(0, y);
+    }catch(e){ document.title = 'ERR ' + e.message; }
+  }
+  if(q.get('demo') === '1'){
+    var n = 0;
+    setTimeout(function(){ applyDemo(); var t = setInterval(function(){ applyDemo(); if(++n > 12) clearInterval(t); }, 500); }, 600);
+  }
   f.onload = function(){
     setTimeout(function(){
-      try{
-        if(q.get('demo') === '1'){
-          var w = f.contentWindow;
-          var js = 'STATE = ' + JSON.stringify({last_runs: V4}) + '; VRSTATE = ' + JSON.stringify({last_runs: VR}) + ';'
-                 + 'MODE="live"; renderV4Runs(); renderQuick(); try{vru_renderRuns(); renderRunLine(RUNNERS.vr);}catch(e){}';
-          w.eval(js);
-        }
-        f.contentWindow.scrollTo(0, y);
-      }catch(e){ document.title = 'ERR ' + e.message; }
-    }, 1200);
+      try{ f.contentWindow.scrollTo(0, y); }catch(e){}
+    }, 600);
   };
   f.src = 'https://infini-vr.github.io/?v=' + encodeURIComponent(q.get('v') || '1') + h;
 </script>
