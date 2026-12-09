@@ -25,12 +25,13 @@
       try{
         if(q.get('demo') === '1'){
           var w = f.contentWindow;
-          w.eval('STATE = ' + JSON.stringify({last_runs: V4}) + '; VRSTATE = ' + JSON.stringify({last_runs: VR}) + ';'
-               + 'MODE="live"; renderV4Runs(); renderQuick(); try{vru_renderRuns(); renderRunLine(RUNNERS.vr);}catch(e){}');
+          var js = 'STATE = ' + JSON.stringify({last_runs: V4}) + '; VRSTATE = ' + JSON.stringify({last_runs: VR}) + ';'
+                 + 'MODE="live"; renderV4Runs(); renderQuick(); try{vru_renderRuns(); renderRunLine(RUNNERS.vr);}catch(e){}';
+          w.eval(js);
         }
         f.contentWindow.scrollTo(0, y);
-      }catch(e){}
-    }, 800);
+      }catch(e){ document.title = 'ERR ' + e.message; }
+    }, 1200);
   };
   f.src = 'https://infini-vr.github.io/?v=' + encodeURIComponent(q.get('v') || '1') + h;
 </script>
