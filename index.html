@@ -6136,7 +6136,7 @@ function vru_renderSheetBanner(){
     if(!auto) lines.push('테마 자동 주문 OFF — 이 VR은 사이클이 끝나도 자동 정산·예약 전송을 하지 않습니다. 지금은 아래 버튼으로 직접 보내야 합니다.');
     lines.push('주문 방식 — 지정가(00) 고정 · 기간 잔량 예약입니다. LOC는 쓰지 않습니다.');
     lines.push('미리 체크하지 않는 것 — 예약주문은 증거금·잔고·가격제한폭을 미리 확인하지 않으므로 접수 때 거부될 수 있고, 정규장 개시 후 접수하면 익일 정규장으로 넘어갑니다.');
-    HELP.vruWarn = {n: auto ? '주문 방식 · 확인하지 않는 것' : '자동주문 OFF · 확인하지 않는 것', d: lines.join('\n')};
+    HELP.vruWarn = {n: auto ? '주문 방식 · 확인하지 않는 것' : '자동주문 OFF · 확인하지 않는 것', d: lines.join('\n\n')};
     wl.innerHTML = (auto ? '' : '<span class="wtag">자동주문 OFF</span>')
       + '<span class="wtag">지정가(00) · 기간 잔량 예약</span>'
       + '<button class="qm" type="button" data-help="vruWarn" aria-label="주문 방식 자세히 보기">!</button>';
