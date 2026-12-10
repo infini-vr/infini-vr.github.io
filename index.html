@@ -330,6 +330,8 @@
   .legend i.dash{height:0;border-top:2px dashed #98a0af;background:none}
   .legend i.tgt{height:0;border-top:2px dashed #10b981;background:none}
   .legend i.star{width:auto;height:auto;background:none;color:#7c3aed;font-size:11px;line-height:1}
+  .legend i.rev{width:12px;height:12px;background:none}
+  .legend i.rev svg{display:block}
   .chwrap{position:relative;margin-top:10px}
   .chwrap svg{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible}
   .chwrap svg text{font-family:inherit;font-variant-numeric:tabular-nums}
@@ -3730,24 +3732,50 @@ function v4ChartSeries(){
             .filter(p=>p.d && isFinite(p.c) && p.c>0);
 }
 
-/* 오늘 밤 장의 별★지점 — 오늘 주문표의 별지점 주문 가격에서 읽는다.
-   DATA.v4.plan.orders[].role === 'star_buy'(별지점 매수) 또는 'quarter_sell'(별지점 매도 1/4).
-   리버스·첫 매수 날처럼 별지점 주문이 없는 날은 null — 그래프에 별을 그리지 않는다.
-   주문표가 아직 없을 때만 일반 모드의 DATA.v4.dash.star_price로 대신한다. */
+/* 리버스 마커 아이콘 — 되돌림을 뜻하는 꺾인 화살표(↩)를 SVG <path>로 그린다.
+   12×12 상자 기준 좌표다(그래에서는 <g transform>, 범례에서는 <svg viewBox>로 쓴다).
+   12px 상자에 맞춰 놓고 쓰므로 폰트·이모지 없이 어디서나 같은 모양으로 나온다. */
+const V4_REV_PATHS =
+    '<path d="M10.6 10.2 L10.6 7.3 A3.2 3.2 0 0 0 7.4 4.1 L3.5 4.1" fill="none" stroke="#0891b2"'
+  + ' stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '<path d="M5.7 1.9 L3.1 4.1 L5.7 6.3" fill="none" stroke="#0891b2"'
+  + ' stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>';
+
+/* 오늘 밤 장의 마커 — 일반 모드는 별★지점, 리버스 모드는 다음 장 5일 종가평균.
+   일반: 오늘 주문표의 DATA.v4.plan.orders[].role === 'star_buy'(별지점 매수) 또는
+         'quarter_sell'(별지점 매도 1/4) 가격. 주문표가 아직 없을 때만 dash.star_price.
+   리버스: plan.ctx.star(= 엔진이 최근 5개 종가로 잡은 값) -> book.recent 최근 5개 평균
+         -> dash.rev_sell_px(역시 그 5일 평균의 반올림 값) 순으로 읽는다.
+   마커를 놓을 값이 없는 날(첫 매수 날 등)은 null — 그래프에 아무것도 그리지 않는다. */
 function v4StarNext(){
   const v = (DATA && DATA.v4) || {};
-  const orders = (v.plan && Array.isArray(v.plan.orders)) ? v.plan.orders : [];
+  const plan = (v.plan && typeof v.plan === 'object') ? v.plan : {};
+  const pf = v.portfolio || {};
+  const bk = (pf.book && typeof pf.book === 'object') ? pf.book : {};
+  const d = (v.dash && typeof v.dash === 'object') ? v.dash : {};
+  if(plan.kind === 'reverse' || bk.rev){
+    const ctx = (plan.ctx && typeof plan.ctx === 'object') ? plan.ctx : {};
+    let px = Number(ctx.star), from = 'plan';
+    if(!(isFinite(px) && px > 0)){
+      const rec = (Array.isArray(bk.recent) ? bk.recent : []).map(Number)
+                    .filter(x=>isFinite(x) && x > 0).slice(-5);
+      px = rec.length ? rec.reduce((a,b)=>a+b, 0) / rec.length : NaN;
+      from = 'book';
+    }
+    if(!(isFinite(px) && px > 0)){ px = Number(d.rev_sell_px); from = 'dash'; }
+    return (isFinite(px) && px > 0) ? {kind:'reverse', price:px, label:'다음 장 5일 평균', from} : null;
+  }
+  const orders = Array.isArray(plan.orders) ? plan.orders : [];
   const pick = function(role){
     const o = orders.find(x=>x && x.role === role);
     const px = o ? Number(o.price) : NaN;
     return (isFinite(px) && px > 0) ? px : null;
   };
   const fromPlan = pick('star_buy') || pick('quarter_sell');
-  if(fromPlan) return {price:fromPlan, from:'plan'};
-  const d = (v.dash && typeof v.dash === 'object') ? v.dash : {};
+  if(fromPlan) return {kind:'star', price:fromPlan, label:'다음 장 별★지점', from:'plan'};
   if(d.mode && d.mode !== 'general') return null;
   const sp = Number(d.star_price);
-  return (isFinite(sp) && sp > 0) ? {price:sp, from:'dash'} : null;
+  return (isFinite(sp) && sp > 0) ? {kind:'star', price:sp, label:'다음 장 별★지점', from:'dash'} : null;
 }
 
 /* 종가 시리즈(미국 정규장 날짜)의 다음 평일 — 별★지점을 놓을 오른쪽 한 칸의 날짜 */
@@ -3789,11 +3817,13 @@ function renderV4Chart(opt){
   const W = Math.max(270, Math.round(box.clientWidth || 320));
   const H = Math.round(Math.min(250, Math.max(170, W * 0.52)));
   const n = ser.length;
-  const star = v4StarNext();                       /* 오늘 밤 장 별★지점(없으면 null) */
+  const star = v4StarNext();                       /* 오늘 밤 장 마커(별★지점 / 리버스 5일 평균, 없으면 null) */
   const starOn = !!(star && star.price > 0);
+  const isRevMark = starOn && star.kind === 'reverse';   /* 리버스 마커인가 — 색·아이콘이 다르다 */
+  const markColor = isRevMark ? '#0891b2' : '#7c3aed';   /* 청록(리버스) / 보라(별★점) */
   const starDate = starOn ? v4NextSession(ser[n-1].d) : '';
   const cols = n + (starOn ? 1 : 0);               /* 마지막 종가 오른쪽에 다음 거래일 한 칸 */
-  const P = {l:34, r: starOn ? 18 : 8, t:10, b:20};   /* 별 칸은 오른쪽에 별·가격을 둘 자리를 남긴다 */
+  const P = {l:34, r: isRevMark ? 56 : (starOn ? 18 : 8), t:10, b:20};   /* 마커 칸은 오른쪽에 아이콘·가격을 둘 자리를 남긴다 */
   const closes = ser.map(p=>p.c);
   const avgs = ser.filter(p=>p.a!=null).map(p=>p.a);
   const tau = Number(pf.tau || 0);
@@ -3831,7 +3861,7 @@ function renderV4Chart(opt){
     const isStar = starOn && i === n;
     const anchor = i===0 ? 'start' : ((isStar || (i===n-1 && !starOn)) ? 'end' : 'middle');
     const txt = isStar ? (starDate ? starDate.slice(5).replace('-','.') : '다음') : ser[i].d.slice(5).replace('-','.');
-    xlab += `<text x="${ix(i).toFixed(1)}" y="${H-5}" text-anchor="${anchor}" font-size="9.5" fill="${isStar?'#7c3aed':'#8b909c'}">${txt}</text>`;
+    xlab += `<text x="${ix(i).toFixed(1)}" y="${H-5}" text-anchor="${anchor}" font-size="9.5" fill="${isStar?markColor:'#8b909c'}">${txt}</text>`;
   });
 
   /* 선·면 */
@@ -3859,12 +3889,22 @@ function renderV4Chart(opt){
     if(d) tgtSvg = `<path d="${d.trim()}" fill="none" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
 
-  /* 별★지점 — 마지막 종가 오른쪽 칸(다음 거래일)에 별과 가격을 찍는다(눈금선과 섞이지 않게 선은 긋지 않는다) */
+  /* 마커 — 마지막 종가 오른쪽 칸(다음 거래일)에 가격과 아이콘을 찍는다(눈금선과 섞이지 않게 선은 긋지 않는다).
+     일반 모드는 보라색 ★, 리버스 모드는 청록색 꺾인 되돌림 화살표(↩)다 — 리버스는 매수·매도 둘 다가 아니라
+     이 5일 평균 하나만 보여 준다. */
   let starSvg = '';
   if(starOn){
     const sx = ix(n), sy = iy(star.price);
-    starSvg = `<text x="${(sx - 11).toFixed(1)}" y="${(sy + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="700" fill="#7c3aed">${usd(star.price)}</text>`
-      + `<text x="${sx.toFixed(1)}" y="${(sy + 4.2).toFixed(1)}" text-anchor="middle" font-size="12" fill="#7c3aed">★</text>`;
+    if(isRevMark){
+      /* 리버스: 가격이 최근 종가와 가까워 선과 겹치기 쉬우므로 아이콘·가격을 모두 오른쪽 여백 안에 둔다 */
+      starSvg = `<g transform="translate(${(sx - 2).toFixed(2)} ${(sy - 6).toFixed(2)})" aria-hidden="true">${V4_REV_PATHS}</g>`
+        + `<text x="${(sx + 14).toFixed(1)}" y="${(sy + 3.5).toFixed(1)}" text-anchor="start" font-size="9.5" font-weight="700"`
+        + ` fill="${markColor}" stroke="#fff" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">${usd(star.price)}</text>`;
+    } else {
+      starSvg = `<text x="${(sx - 11).toFixed(1)}" y="${(sy + 3.5).toFixed(1)}" text-anchor="end" font-size="9.5" font-weight="700"`
+          + ` fill="${markColor}">${usd(star.price)}</text>`
+        + `<text x="${sx.toFixed(1)}" y="${(sy + 4.2).toFixed(1)}" text-anchor="middle" font-size="12" fill="${markColor}">★</text>`;
+    }
   }
 
   const last = ser[ser.length-1];
@@ -3878,7 +3918,9 @@ function renderV4Chart(opt){
       <span><i style="background:#2563eb"></i>내 평단</span>
       ${tgtOn ? `<span><i class="tgt"></i>목표 (+${tgtPct}%)</span>` : ''}
       ${revLine ? `<span><i class="dash"></i>리버스 복귀선 ${usd(revLine)}</span>` : ''}
-      ${starOn ? `<span><i class="star">★</i>다음 장 별★지점 ${usd(star.price)}</span>` : ''}
+      ${starOn ? (isRevMark
+          ? `<span><i class="rev"><svg width="12" height="12" viewBox="0 0 12 12"><g>${V4_REV_PATHS}</g></svg></i>${star.label} ${usd(star.price)}</span>`
+          : `<span><i class="star">★</i>${star.label} ${usd(star.price)}</span>`) : ''}
     </div>`;
   const pills = `<div class="ch-pills"${tgtNow ? ' style="grid-template-columns:repeat(2,1fr)"' : ''}>
       <div class="p"><span>최신 평단</span><b>${curAvg ? usd(curAvg) : '—'}</b></div>
@@ -3897,14 +3939,14 @@ function renderV4Chart(opt){
       <line id="chCross${sfx}" x1="0" y1="${P.t}" x2="0" y2="${H-P.b}" stroke="#c3c8d4" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
       <circle id="chDotC${sfx}" r="3.4" fill="#f59e0b" stroke="#fff" stroke-width="1.5" opacity="0"/>
       <circle id="chDotA${sfx}" r="3.4" fill="#2563eb" stroke="#fff" stroke-width="1.5" opacity="0"/>
-      <circle id="chDotS${sfx}" r="4" fill="#7c3aed" stroke="#fff" stroke-width="1.5" opacity="0"/>
+      <circle id="chDotS${sfx}" r="4" fill="${markColor}" stroke="#fff" stroke-width="1.5" opacity="0"/>
       ${ylab}${xlab}
       <rect id="chHit${sfx}" x="${P.l-6}" y="0" width="${W-P.l-P.r+12}" height="${H}" fill="transparent" style="cursor:crosshair"/>
     </svg><div class="chtip"></div></div>`
     + (opt.pills === false ? '' : pills)
     + (opt.hint === false ? '' : `<p class="ch-hint">가로축은 미국 정규장 날짜(ET)예요. 체결일(한국 시간)은 하루 뒤로 보일 수 있어요. 점을 눌러보면 그날 종가와 평단이 나옵니다.</p>`);
 
-  const svg = box.querySelector('svg');
+  const svg = box.querySelector('.chwrap svg');   /* 범례에도 작은 <svg>(리버스 화살표)가 있으므로 그래프 svg만 집는다 */
   const tip = box.querySelector('.chtip');
   const cross = box.querySelector('#chCross' + sfx);
   const dotC = box.querySelector('#chDotC' + sfx);
@@ -3925,8 +3967,10 @@ function renderV4Chart(opt){
     if(isStar){
       dotC.setAttribute('opacity','0'); dotA.setAttribute('opacity','0');
       dotS.setAttribute('cx', xx); dotS.setAttribute('cy', iy(star.price)); dotS.setAttribute('opacity','1');
+      /* 어두운 툴팁 위에서도 읽히도록 같은 색 계열의 밝은 톤을 쓴다 */
+      const tipMark = isRevMark ? '#67e8f9' : '#c4b5fd';
       tip.innerHTML = `<div class="dt">${starDate ? dot(starDate) : '다음 거래일'}</div>`
-        + `<div class="st">다음 장 별★지점 ${usd(star.price)}</div>`;
+        + `<div class="st" style="color:${tipMark}">${star.label} ${usd(star.price)}</div>`;
     } else {
       dotS.setAttribute('opacity','0');
       dotC.setAttribute('cx', xx); dotC.setAttribute('cy', iy(p.c)); dotC.setAttribute('opacity','1');
