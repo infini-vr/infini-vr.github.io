@@ -2040,26 +2040,16 @@
       <div class="setpane" data-pane="v4">
         <div class="set-grid">
 
-        <!-- 자동 주문 -->
+        <!-- 자동 주문 = 22:00 확인 알림 -->
         <div class="card set-card" id="setAutoCard">
           <div class="set-head">
-            <h3>자동 주문</h3>
+            <h3>자동 주문 · 22:00 확인 알림</h3>
             <span class="pill" id="setAutoPill">—</span>
           </div>
-          <p class="set-desc">평일 정기 실행이 뉴욕 개장 30분 전에 실제 주문을 냅니다. 스위치를 바꾸면 비공개 저장소 <b>v4/state.json</b>에 바로 저장돼요.</p>
+          <p class="set-desc">켜 두면 평일 <b>22:00</b>(외화RP 2차 점검)에 오늘 주문표·실계좌 매수가능금액·<b>실제 한투 API 주문 명령</b>을 계산해 휴대폰 푸시로 보냅니다. 알림을 누르면 InfiniVR <b>주문 확인창</b>이 열리고, <b>[이대로 한투 주문 실행]</b>을 눌러야 실제 주문이 나갑니다. 스위치를 바꾸면 비공개 저장소 <b>v4/state.json</b>에 바로 저장돼요.</p>
           <div class="set-body" id="setAutoBody"></div>
           <button class="btn line set-btn" id="setAutoBtn" type="button" disabled>자동 주문 켜기</button>
-        </div>
-
-        <!-- 반자동: 자동주문 전 확인 -->
-        <div class="card set-card" id="setConfirmCard">
-          <div class="set-head">
-            <h3>🔔 자동주문 전 푸시로 확인받기</h3>
-            <span class="pill" id="setConfirmPill">—</span>
-          </div>
-          <p class="set-desc">켜 두면 정기 자동 주문이 바로 나가지 않습니다. 대신 <b>예정 주문(몇 주·가격)</b>을 휴대폰 푸시로 먼저 보내고, 알림을 누르면 앱의 주문 화면이 열립니다. 확인한 뒤 직접 주문하면 그대로 전송돼요.</p>
-          <div class="set-body" id="setConfirmBody"></div>
-          <p class="set-tip">장부마다 따로 정합니다. 저장하면 <b>v4/state.json</b>의 <b>portfolios[].confirm_before_order</b>에 기록되고, 정기 실행이 그 값을 읽어 주문을 보류합니다. 꺼 두면 예전처럼 바로 주문합니다.</p>
+          <p class="set-tip">장부마다 따로 정합니다. <b>확인 없이 자동으로 나가는 주문은 없습니다</b> — 켜면 확인 알림이 오고, 꺼 두면 잔고 점검 알림만 옵니다(주문은 무한매수 탭에서 직접).</p>
         </div>
 
         <!-- 포트폴리오 관리(지우기) -->
@@ -2079,13 +2069,13 @@
             <h3>⏰ 알림 · 주문 시간</h3>
             <span class="pill" id="setSchedPill">—</span>
           </div>
-          <p class="set-desc">외화RP 매도 확인 알림과 정기 자동 주문·아침 정산 시각입니다. 저장하면 비공개 저장소 <b>v4/state.json</b>의 <b>schedule</b>에 기록돼요.</p>
+          <p class="set-desc">외화RP 매도 확인 알림과 아침 정산 시각입니다. 저장하면 비공개 저장소 <b>v4/state.json</b>의 <b>schedule</b>에 기록돼요.</p>
           <div class="set-body" id="setSchedBody"></div>
           <div class="set-btn-row">
             <button class="btn primary" id="setSchedSave" type="button">시간 저장</button>
             <button class="btn line" id="setSchedReset" type="button">기본값</button>
           </div>
-          <p class="set-tip">정기 자동 주문은 뉴욕 개장 30분 전에 돌아요. 서머타임 기간에는 22:00, 겨울에는 23:00이 기준입니다. 저장한 시각은 예약 실행이 다음 차례에 읽습니다.</p>
+          <p class="set-tip">주문은 확인창에서 <b>[이대로 한투 주문 실행]</b>을 눌러야 나갑니다. 22:00 확인 알림은 외화RP 2차 점검과 함께 가고, 아침 정산은 전날 체결을 장부에 반영합니다.</p>
         </div>
         </div>
       </div>
@@ -3364,7 +3354,7 @@ function renderV4Sheet(v){
   const warnBox = $('v4WarnLine');
   if(warnBox){
     const w = [];
-    if(!v.auto_order_enabled) w.push('<b>자동 주문 OFF</b> — 평일 정기 실행은 주문을 내지 않습니다. 지금은 수동 주문만 나갑니다.');
+    if(!v.auto_order_enabled) w.push('<b>자동 주문 OFF</b> — 평일 22:00 주문 확인 알림을 보내지 않습니다. 주문은 무한매수 탭에서 직접 넣습니다.');
     if(plan && (plan.kind === 'reverse')) w.push('<b>리버스 모드</b> — 폭락 대비 사다리는 기본 주문에 없습니다. 매수표의 <b>선택 추가</b> 줄을 체크해야 함께 나갑니다(기본 주문이 나간 뒤에는 그 줄만 따로 낼 수 있어요).');
     const dup = v4dupInfo((v.portfolio||{}), plan);
     if(dup.warn) w.push('<b>중복 주문 방지</b> — ' + esc(dup.text));
@@ -5298,8 +5288,8 @@ function openAutoModal(pid){
   card.innerHTML = `
     <h3>${esc(label)} 자동 주문을 ${want?'ON':'OFF'}으로 바꿀까요?</h3>
     <p>자동 주문은 <b>장부마다 따로</b> 켜고 꺼요. ${want
-      ? 'ON이면 <b>평일 정기 실행</b>이 뉴욕 개장 30분 전에 이 장부의 주문을 냅니다. 지금 바로 주문이 나가지는 않지만, 다음 정기 실행부터 적용됩니다.'
-      : 'OFF면 정기 실행은 이 장부의 주문을 내지 않습니다. 수동 실행(<b>--force</b>)과 정산은 그대로 동작합니다.'}</p>
+      ? 'ON이면 평일 <b>22:00</b>에 오늘 주문표·실계좌 매수가능금액·<b>실제 한투 API 주문 명령</b>이 담긴 <b>주문 확인 알림</b>이 휴대폰으로 오고, 알림을 누르면 InfiniVR <b>주문 확인창</b>이 열립니다. <b>[이대로 한투 주문 실행]</b>을 눌러야 주문이 나갑니다 — 확인 없이 자동으로 나가는 주문은 없습니다.'
+      : 'OFF면 22:00에 잔고 점검 알림만 옵니다(주문 확인 카드는 만들지 않습니다). 수동 주문과 정산은 그대로 동작합니다.'}</p>
     <div class="kv"><span>장부</span><b>${esc(label)} · ${esc(p.symbol || '—')}</b></div>
     <div class="kv"><span>지금 상태</span><b>${on?'ON':'OFF'}</b></div>
     <div class="kv"><span>바꿀 상태</span><b>${want?'ON':'OFF'}</b></div>
@@ -5315,38 +5305,6 @@ function openAutoModal(pid){
   $('mOk').onclick = async () => {
     if(want && bioOn() && !(await bioGuard())) return;
     closeModal(); setAutoOrder(p.id, want);
-  };
-}
-
-/* 반자동(자동주문 전 확인) 스위치 확인 팝업 — 켜고 끄기 전에 무엇이 바뀌는지 보여 준다 */
-function openConfirmSwitch(pid){
-  const p = pfList().find(x => x.id === pid) || null;
-  if(!p) return;
-  if(MODE==='sample'){ toast('미리보기 모드에서는 바꿀 수 없어요. 설정 탭에서 연결하세요.'); return; }
-  if(MODE!=='live' || !TOKEN){ openGate(null); return; }
-  const on = !!p.confirm;
-  const want = !on;
-  const label = (p.name || p.symbol || p.id) + ' (#' + p.id + ')';
-  const card = $('modalCard');
-  card.className = 'modal-card';
-  card.innerHTML = `
-    <h3>${esc(label)} 자동주문 전 확인을 ${want?'ON':'OFF'}으로 바꿀까요?</h3>
-    <p>${want
-      ? 'ON이면 정기 실행이 주문을 바로 보내지 않고, <b>예정 주문(몇 주·가격)</b>을 휴대폰 푸시로 먼저 알립니다. 알림을 누르면 앱의 주문 화면이 열리고, 확인한 뒤 직접 주문하면 그대로 전송됩니다.'
-      : 'OFF면 예전처럼 정기 실행이 개장 30분 전에 주문을 바로 냅니다.'}</p>
-    <div class="kv"><span>장부</span><b>${esc(label)} · ${esc(p.symbol || '—')}</b></div>
-    <div class="kv"><span>지금 상태</span><b>${on?'ON':'OFF'}</b></div>
-    <div class="kv"><span>바꿀 상태</span><b>${want?'ON':'OFF'}</b></div>
-    <div class="kv"><span>저장 위치</span><b>firegate-auto · v4/state.json</b></div>
-    <div class="btns">
-      <button class="btn line" id="mCancel">취소</button>
-      <button class="btn ${want?'primary':'dark'}" id="mOk">${want?'ON으로 바꾸기':'OFF로 바꾸기'}</button>
-    </div>`;
-  $('modal').hidden = false;
-  $('mCancel').onclick = closeModal;
-  $('mOk').onclick = async () => {
-    if(want && bioOn() && !(await bioGuard())) return;
-    closeModal(); setConfirmBeforeOrder(p.id, want);
   };
 }
 
@@ -5367,6 +5325,12 @@ function applyPfFlag(st, pid, key, want){
   if(key === 'auto_order_enabled'){
     cat.forEach(p=>{ if(p && p.id && typeof p.auto_order_enabled !== 'boolean') p.auto_order_enabled = false; });
     st.auto_order_enabled = cat.some(p=>p && p.auto_order_enabled);   // 옛 화면 호환 합계
+    /* 확인 후 주문은 이제 언제나 기본이다 — 자동 주문을 켜면 확인 알림을 보내는 장부이므로
+       옛 반자동 플래그(confirm_before_order)도 함께 켜 두어 예전 화면·엔진이 같은 뜻으로 읽게 한다. */
+    if(want){
+      cat.forEach(p=>{ if(p && p.id) p.confirm_before_order = true; });
+      if(st.portfolio) st.portfolio.confirm_before_order = true;
+    }
     st.auto_order_changed_at = kstIso();
     st.auto_order_changed_by = 'infinivr-pwa';
   }
@@ -5437,17 +5401,8 @@ async function setPfFlag(pid, key, want, msg){
 async function setAutoOrder(pid, want){
   const ok = await setPfFlag(pid, 'auto_order_enabled', want,
     'v4: 자동 주문 ' + (want?'ON':'OFF') + ' — ' + pid + ' (InfiniVR PWA)');
-  if(ok) toast(want ? ('자동 주문 ON — ' + pid + ' 다음 정기 실행부터 이 장부 주문이 나갑니다.')
-                    : ('자동 주문 OFF — ' + pid + ' 정기 실행이 주문을 내지 않습니다.'));
-  return ok;
-}
-
-/* 반자동(자동주문 전 푸시로 확인) 스위치 */
-async function setConfirmBeforeOrder(pid, want){
-  const ok = await setPfFlag(pid, 'confirm_before_order', want,
-    'v4: 자동주문 전 확인 ' + (want?'ON':'OFF') + ' — ' + pid + ' (InfiniVR PWA)');
-  if(ok) toast(want ? ('확인 푸시 ON — ' + pid + ' 정기 실행은 예정 주문만 알리고 보류합니다.')
-                    : ('확인 푸시 OFF — ' + pid + ' 정기 실행이 바로 주문합니다.'));
+  if(ok) toast(want ? ('자동 주문 ON — ' + pid + ' 평일 22:00 주문 확인 알림이 오고, 확인창에서 실행합니다.')
+                    : ('자동 주문 OFF — ' + pid + ' 주문 확인 알림을 보내지 않습니다.'));
   return ok;
 }
 
@@ -8451,7 +8406,7 @@ function cleanDeepUrl(){
 /* focus 이름 → 실제 섹션. ntfy 푸시의 ?tab=...&focus=... 가 이 표를 쓴다. */
 const FOCUS_MAP = {
   order:'quickCard', manual:'quickCard', v4ord:'v4OrdCard', ord:'v4OrdCard',
-  chart:'v4ChartCard', runs:'v4RunsCard', auto:'setAutoCard', confirm:'setConfirmCard',
+  chart:'v4ChartCard', runs:'v4RunsCard', auto:'setAutoCard', confirm:'setAutoCard',
   vrcfg:'vrCfgCard', vrcfgcard:'vrCfgCard', vrtrades:'vrTradesSec', trades:'vrTradesSec',
   vr:'setVrAutoCard', vrauto:'setVrAutoCard', pnllog:'pnlLog', logs:'v4RunsCard'
 };
@@ -8527,9 +8482,10 @@ function renderSettings(){
           <i></i><b>${p.auto?'ON':'OFF'}</b></button>
       </div>`).join('')
       + `<div class="row" style="border-top:0"><span class="l">마지막 변경</span><span>${v.auto_order_changed_at ? esc(stamp(v.auto_order_changed_at)) : '—'}</span></div>
-         <div class="row"><span class="l">정기 실행</span><span>평일 <b>${scheduleNow().auto_order}</b> · 개장 30분 전</span></div>
+         <div class="row"><span class="l">확인 알림</span><span>평일 <b>22:00</b> · 외화RP 2차 점검과 함께</span></div>
+         <div class="row"><span class="l">주문 실행</span><span>확인창의 <b>[이대로 한투 주문 실행]</b>을 눌렀을 때만</span></div>
          <div class="row"><span class="l">아침 정산</span><span>화~토 <b>${scheduleNow().morning_settle}</b> · 전날 체결</span></div>
-         <p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">스위치를 누르면 그 장부만 바뀝니다. 켜진 장부는 정기 실행이 한꺼번에 주문하고, 꺼진 장부는 건너뜁니다. 정산은 켜고 끄는 것과 상관없이 모든 장부가 돌아요.</p>`
+         <p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">스위치를 누르면 그 장부만 바뀝니다. 켜진 장부는 22:00에 주문 확인 알림이 오고(오늘 주문표·잔고·한투 API 명령), 꺼진 장부는 잔고 점검 알림만 옵니다. 정산은 켜고 끄는 것과 상관없이 모든 장부가 돌아요.</p>`
     : `<div class="row"><span class="l">장부</span><span>${MODE==='live' ? 'state.json에 장부가 없습니다' : '장부를 먼저 연결해 주세요'}</span></div>`;
   document.querySelectorAll('#setAutoBody [data-ao]').forEach(b=>{
     b.onclick = ()=>openAutoModal(b.dataset.ao);
@@ -8540,28 +8496,9 @@ function renderSettings(){
   ab.className = 'btn set-btn ' + (curAuto ? 'line' : 'primary');
   ab.disabled = !live || !curId;
 
-  /* 반자동 — 자동주문 전 푸시로 확인받기(장부별) */
-  const cfPill = $('setConfirmPill');
-  const cOn = list.filter(p=>p.confirm).length;
-  if(cfPill){
-    cfPill.className = 'pill' + (MODE==='live' && cOn ? ' blue' : '');
-    cfPill.textContent = MODE==='live' ? (list.length ? cOn + '/' + list.length + ' ON' : '—')
-                                       : (MODE==='sample' ? '샘플' : '—');
-  }
-  const cfBody = $('setConfirmBody');
-  if(cfBody){
-    cfBody.innerHTML = list.length
-      ? list.map(p=>`<div class="ao-row">
-          <span class="ao-l"><b>${esc(p.name || p.symbol || p.id)}${p.id === curId ? ' <span class="pill blue" style="font-size:10px;padding:1px 6px">선택</span>' : ''}</b>
-            <span class="small">${esc(p.symbol || '')} · ${esc(p.tag || ('#' + p.id))} · 자동 ${p.auto?'ON':'OFF'}</span></span>
-          <button type="button" class="ao-sw ${p.confirm?'on':'off'}" data-cf="${esc(p.id)}" role="switch"
-            aria-checked="${p.confirm?'true':'false'}" aria-label="${esc((p.name||p.id) + ' 자동주문 전 확인')}" ${live?'':'disabled'}>
-            <i></i><b>${p.confirm?'ON':'OFF'}</b></button>
-        </div>`).join('')
-        + `<p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">켜면 정기 실행이 주문을 바로 보내지 않고 예정 주문을 푸시로 알립니다. 알림을 누르면 앱 주문 화면이 열리고(<b>?tab=v4&focus=order</b>), 직접 주문해야 나갑니다.</p>`
-      : `<div class="row"><span class="l">장부</span><span>${MODE==='live' ? 'state.json에 장부가 없습니다' : '장부를 먼저 연결해 주세요'}</span></div>`;
-    cfBody.querySelectorAll('[data-cf]').forEach(b=>{ b.onclick = ()=>openConfirmSwitch(b.dataset.cf); });
-  }
+  /* 자동주문 전 확인(confirm_before_order)은 이제 기본 동작입니다 —
+     확인 없이 주문이 나가는 경로가 없으므로 설정에 따로 두지 않습니다.
+     자동 주문 스위치를 켜면 state에도 confirm_before_order=true 를 함께 기록합니다. */
 
   /* VR 공통 설정 카드 상태 */
   const vcp = $('setVrCfgPill');
@@ -8608,7 +8545,7 @@ function renderSettings(){
     `<div class="row"><span class="l">지금 상태</span><span class="set-badge ${on?'on':'off'}"><i></i>${on ? '앱을 열 때 확인' : (other ? '다른 주소에서 등록됨' : '잠금 없음')}</span></div>
      <div class="row"><span class="l">이 브라우저</span><span>${webauthnOk() ? '생체 인증 지원' : '지원 안 함'}</span></div>
      ${other ? `<div class="row"><span class="l">등록된 주소</span><span>${esc(BIO.rpId)}</span></div>` : ''}
-     <div class="row"><span class="l">한 번 더 확인</span><span>수동 주문 · 자동 주문 ON · VR 예약주문</span></div>
+     <div class="row"><span class="l">한 번 더 확인</span><span>확인창 주문 · 수동 주문 · 자동 주문 ON · VR 예약주문</span></div>
      <div class="row"><span class="l">저장할 때도</span><span>VR 장부·사이클·공통 설정 · 알림 시간</span></div>`;
   const bb = $('setBioBtn');
   bb.textContent = on ? '잠금 끄기 (등록 삭제)' : (other ? '이 주소에서 다시 등록' : '지문·얼굴 등록하고 켜기');
@@ -8975,7 +8912,7 @@ const SCHED_DEFAULT = {rp_alert_1:'18:00', rp_alert_2:'22:00', auto_order:'23:00
 const SCHED_FIELDS = [
   ['rp_alert_1','외화RP 매도 확인 1차','기본 18:00 · 보유 외화RP 매도 확인 알림'],
   ['rp_alert_2','외화RP 매도 확인 2차','기본 22:00 · 개장 전 마지막 확인'],
-  ['auto_order','정기 자동 주문','기본 23:00 · 서머타임에는 22:00 (개장 30분 전)'],
+  ['auto_order','개장 전 주문 확인','기본 23:00 · 서머타임에는 22:00 (확인해야 주문)'],
   ['morning_settle','아침 체결 정산','기본 07:00 · 전날 체결을 장부에 반영']
 ];
 function schedValid(v){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||'')); }
