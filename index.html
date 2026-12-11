@@ -3594,7 +3594,7 @@ function renderV4Sheet(v){
     + '<span>' + esc(note) + '</span></div>'
     + '<button class="btn dark" id="v4OrdGo" type="button" style="background:' + toneN.c + ';border-color:' + toneN.c + '"'
     + ((canOrder && sel.length) ? '' : ' disabled') + '>'
-    + (extraOnly ? esc(metaN.symbol || '') + ' 선택 추가만 주문' : esc(metaN.symbol || '') + ' 주문 넣기') + '</button>';
+    + (extraOnly ? esc(metaN.symbol || '') + ' ' + esc(metaN.tag || '') + ' 선택 추가 주문' : esc(metaN.symbol || '') + ' ' + esc(metaN.tag || '') + ' 주문 넣기') + '</button>';
   const go = $('v4OrdGo');
   if(go) go.onclick = function(){ openManualOrder(); };
 }
