@@ -485,6 +485,22 @@
   .apibox .m{color:#ffd479;font-weight:800}
   .apibox .c{color:#8a90a0}
   .apinote{margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
+  /* 주문 확인 시트(?confirm=v4) */
+  .cf-item{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  .cf-item:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .cf-head{display:flex;align-items:baseline;gap:8px;margin:0 0 4px}
+  .cf-head b{font-size:14.5px;letter-spacing:-.01em}
+  .cf-head .who{font-size:11.5px;color:var(--muted)}
+  .cf-warn{margin:8px 0 0;font-size:12px;font-weight:700;color:#a92c2c;background:#fdecec;
+    border:1px solid #f2d4d4;border-radius:10px;padding:8px 10px;line-height:1.5}
+  .cf-ok{margin:8px 0 0;font-size:12px;font-weight:700;color:#178a5b;background:#e8f5ee;
+    border:1px solid #cfe9db;border-radius:10px;padding:8px 10px;line-height:1.5}
+  .cf-note{margin:6px 0 0;font-size:11.5px;color:var(--muted);line-height:1.55}
+  .cf-run{margin:10px 0 0;font-size:12px;line-height:1.5;padding:8px 10px;border-radius:10px;
+    background:#f7f8fb;border:1px solid #e6e8ee;color:#3d424d}
+  .cf-run b{color:#15171c}
+  .cf-run.done{background:#e8f5ee;border-color:#cfe9db;color:#178a5b}
+  .cf-run.err{background:#fdecec;border-color:#f2d4d4;color:#a92c2c}
   /* 요일 선택 칩 */
   .wkchips{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 0}
   .wkchips button{border:1px solid #d9dde6;background:#fff;color:#6b7280;border-radius:9px;
@@ -4331,7 +4347,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v10';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v15';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -4776,6 +4792,244 @@ function openManualOrder(){
   };
 }
 
+/* ═══════════ 주문 확인 시트 — ?confirm=v4 (ntfy 알림을 누르면 바로 열린다) ═══════════
+   22:00 잔고 점검이 v4/state.json 의 pending_confirm 에 남긴 오늘 주문표·매수가능금액·한투 API
+   주문 명령을 그대로 보여 주고, [이대로 한투 주문 실행]을 눌렀을 때만 v4-manual.yml(mode=order,
+   live=true)을 부른다. 확인 카드가 없으면 화면 주문표(data.json)로 같은 형식의 미리보기를 만든다. */
+let v4cfTimer = null;
+
+/* 미국(뉴욕) 날짜 YYYYMMDD — 확인 카드가 오늘 장의 것인지 비교한다(지난 카드로 주문 금지). */
+function etDateStr(){
+  try{
+    return new Intl.DateTimeFormat('en-CA', {timeZone:'America/New_York', year:'numeric',
+      month:'2-digit', day:'2-digit'}).format(new Date()).replace(/\D/g,'');
+  }catch(e){ return ''; }
+}
+function pendingConfirm(){
+  const pc = (STATE && STATE.pending_confirm) || null;
+  if(!pc || !Array.isArray(pc.items) || !pc.items.length) return null;
+  return pc;
+}
+function v4cfFresh(pc){
+  if(!pc) return false;
+  const d = etDateStr();
+  if(d && String(pc.us_date || '') && String(pc.us_date) !== d) return false;
+  const at = Date.parse(String(pc.at || ''));
+  if(at && (Date.now() - at) > 20*3600*1000) return false;
+  return true;
+}
+function v4cfRow(k, v){ return '<div class="kv"><span>' + esc(k) + '</span><b>' + v + '</b></div>'; }
+function v4cfUsDate(ymd){
+  const s = String(ymd || '').replace(/\D/g,'');
+  return s.length >= 8 ? s.slice(0,4) + '.' + s.slice(4,6) + '.' + s.slice(6,8) : (ymd ? String(ymd) : '오늘');
+}
+/* 화면 주문표로 만드는 미리보기 — 확인 카드(pending_confirm)가 없을 때 같은 모양으로 보여 준다. */
+function v4cfFallbackItem(){
+  const v = (DATA && DATA.v4) || {};
+  const pf = v.portfolio || {};
+  const plan = v.plan || null;
+  const orders = (plan && Array.isArray(plan.orders)) ? plan.orders : [];
+  if(!orders.length) return null;
+  const need = orders.filter(function(o){ return o.side === 'buy'; })
+                     .reduce(function(s,o){ return s + Number(o.cash || 0); }, 0);
+  const kindKo = {first:'첫 매수', general:'일반', reverse:'리버스', reverse_first:'리버스(첫 매수)'};
+  return {pf: pf.id, symbol: pf.symbol, exchange: pf.exchange, name: pf.name || pf.symbol,
+    kind_ko: kindKo[(plan && plan.kind) || ''] || (plan && plan.kind) || '',
+    close_ref: Number((plan && plan.close_ref) || (pf.book && pf.book.P) || 0),
+    available: null, need: Math.round(need * 100) / 100, short: 0, rp_sell_needed: false,
+    orders: orders, api: v4apiList(pf, orders),
+    optional_orders: (plan && plan.optional_orders) || [], active: true, fallback: true};
+}
+function v4cfItemHtml(it, many, usDate){
+  const orders = it.orders || [];
+  const opt = it.optional_orders || [];
+  const sells = orders.filter(function(o){ return o.side === 'sell'; });
+  const buys = orders.filter(function(o){ return o.side === 'buy'; });
+  const short = Number(it.short || 0);
+  const avail = (it.available == null) ? null : Number(it.available);
+  const need = (it.need == null) ? null : Number(it.need);
+  const sellQty = sells.reduce(function(s,o){ return s + Number(o.qty || 0); }, 0);
+  const buyQty = buys.reduce(function(s,o){ return s + Number(o.qty || 0); }, 0);
+  const sellCash = sells.reduce(function(s,o){ return s + Number(o.cash || 0); }, 0);
+  const rows = orders.map(function(o){
+    return '<tr><td>' + (o.side === 'buy' ? '<b style="color:#e03a3a">매수</b>' : '<b style="color:#2f74dd">매도</b>') + '</td>'
+      + '<td>' + esc(o.role_ko || o.role || '') + '</td>'
+      + '<td>' + esc(String(o.ord_dvsn_name || '').split('(')[0] || '—') + '</td>'
+      + '<td>' + (o.price == null ? 'MOC' : usd(o.price)) + '</td>'
+      + '<td>' + num(o.qty, 0) + '</td>'
+      + '<td>' + usd(o.cash) + '</td></tr>';
+  }).join('');
+  const rpLine = (need != null && avail != null)
+    ? (short > 0.01
+        ? '<div class="cf-warn">⚠ 외화RP 매도 필요 — ' + usd(short) + ' 부족 (매수가능 ' + usd(avail)
+          + ' &lt; 필요 ' + usd(need) + ')</div>'
+        : '<div class="cf-ok">매수가능 ' + usd(avail) + ' · 필요 ' + usd(need) + ' — 충분합니다</div>')
+    : '<div class="cf-note">매수가능금액은 실행할 때 한투에서 다시 확인합니다' +
+      (need != null ? ' (매수 합계 ' + usd(need) + ')' : '') + '.</div>';
+  const optNote = opt.length
+    ? '<p class="cf-note">선택 추가(리버스) ' + opt.length + '건은 무한매수 탭 매수표에서 체크한 날만 함께 나갑니다(기본은 빠짐).</p>'
+    : '';
+  return '<div class="cf-item">'
+    + '<div class="cf-head"><b>' + esc(it.symbol || '—') + '</b><span class="who">'
+      + (it.pf ? '#' + esc(it.pf) + ' · ' : '') + esc(it.kind_ko || '') + '</span></div>'
+    + v4cfRow('기준일', esc(v4cfUsDate(usDate)) + ' (미국) · 기준가 ' + usd(it.close_ref))
+    + v4cfRow('주문 건수', '매도 ' + num(sellQty, 0) + '주 · 매수 ' + num(buyQty, 0) + '주')
+    + (need != null ? v4cfRow('매수 합계', usd(need)) : '')
+    + (sells.length ? v4cfRow('매도 합계', usd(sellCash)) : '')
+    + rpLine
+    + '<div class="ord-scroll"><table class="ord-tbl"><thead><tr><th>구분</th><th>주문</th><th>방식</th>'
+      + '<th>가격</th><th>수량</th><th>금액</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+    + v4apiBlocks(it.api)
+    + '<p class="apinote">한국투자증권 실제 주문 API로 나가는 명령입니다(키·계좌번호는 ****). LOC 주문은 ORD_DVSN 34, 지정가는 00입니다.</p>'
+    + optNote
+    + (many ? '<div class="btns" style="margin-top:10px"><button class="btn dark cf-exec" data-pf="'
+        + esc(it.pf || '') + '">이대로 한투 주문 실행 · ' + esc(it.symbol || '') + '</button></div>' : '')
+    + '</div>';
+}
+function v4cfTokenSheet(card){
+  card.innerHTML = '<h3>무한매수 주문 확인</h3>'
+    + '<p>알림으로 연 확인창이지만, 이 브라우저에는 <b>GitHub 토큰</b>이 아직 없어 오늘 주문표를 읽지 못했습니다.</p>'
+    + '<div class="steps-mini"><b>1.</b> GitHub에서 Fine-grained 토큰 만들기 —'
+      + ' Repository access: <b>firegate-auto</b><br>'
+      + '<b>2.</b> Permissions: <b>Contents</b> Read and write · <b>Actions</b> Read and write<br>'
+      + '<b>3.</b> 만든 토큰을 <b>설정</b> 탭 토큰칸에 붙여넣고 연결하기 (이 브라우저에만 저장됨)</div>'
+    + '<p class="cf-note">한 번 연결해 두면 다음 알림부터는 누르자마자 주문표·잔고·API 명령이 보입니다.</p>'
+    + '<div class="btns"><button class="btn line" id="cfClose">닫기</button>'
+      + '<button class="btn dark" id="cfToken">토큰 연결하기</button></div>';
+  $('modal').hidden = false;
+  $('cfClose').onclick = ()=>{ clearInterval(v4cfTimer); v4cfTimer = null; closeModal(); };
+  $('cfToken').onclick = ()=>{ closeModal(); openGate(); };
+}
+function openV4Confirm(){
+  const card = $('modalCard');
+  if(!card) return;
+  clearInterval(v4cfTimer); v4cfTimer = null;
+  const canExec = (MODE === 'live' && !!TOKEN);
+  const pc = pendingConfirm();
+  const fresh = v4cfFresh(pc);
+  const usDate = (pc && fresh && pc.us_date) ? pc.us_date : '';
+  const head = '<h3>무한매수 주문을 확인해 주세요</h3>';
+
+  if(!canExec && !(MODE === 'live' && STATE)){ v4cfTokenSheet(card); return; }
+
+  if(pc && !fresh){
+    card.innerHTML = head + '<p><b>' + esc(v4cfUsDate(pc.us_date)) + '</b>(미국 날짜)의 확인 카드가 남아 있어요.'
+      + ' 지난 장 주문표로 주문이 나가지 않도록 실행을 막아 두었습니다.</p>'
+      + '<p>지금 주문표를 새로 불러와 다시 확인해 주세요.</p>'
+      + '<div class="btns"><button class="btn line" id="cfClose">닫기</button>'
+        + '<button class="btn dark" id="cfRefresh">잔고·주문표 새로고침</button></div>';
+    $('modal').hidden = false;
+    $('cfClose').onclick = closeModal;
+    $('cfRefresh').onclick = ()=>{ closeModal(); dispatchBalance(); };
+    return;
+  }
+
+  let items = pc ? pc.items : [];
+  let fallback = false;
+  if(!items.length){
+    const fb = v4cfFallbackItem();
+    if(fb){ items = [fb]; fallback = true; }
+  }
+  if(!items.length){
+    card.innerHTML = head
+      + '<p>지금 확인할 주문이 없어요. 오늘 주문표가 아직 없으면 <b>잔고·주문표 새로고침</b>을 먼저 실행해 주세요.</p>'
+      + '<div class="btns"><button class="btn line" id="cfClose">닫기</button>'
+        + '<button class="btn dark" id="cfRefresh">잔고·주문표 새로고침</button></div>';
+    $('modal').hidden = false;
+    $('cfClose').onclick = closeModal;
+    $('cfRefresh').onclick = ()=>{ closeModal(); dispatchBalance(); };
+    return;
+  }
+
+  const status = String((pc && pc.status) || 'pending');
+  const already = (status === 'sent');
+  const many = items.length > 1;
+  const intro = fallback
+    ? '<p>한국투자증권 <b>실계좌</b>로 아래 주문이 바로 나갑니다. 확인한 뒤 실행해 주세요.</p>'
+    : '<p>한국투자증권 <b>실계좌</b>로 아래 주문이 바로 나갑니다. ' + esc(stamp(pc.at)) + ' 잔고 점검에서 저장한 확인 카드입니다.</p>';
+  const sentNote = already
+    ? '<div class="cf-run done"><b>이미 실행 요청됨</b> · ' + esc(stamp(pc.sent_at))
+      + '에 주문 워크플로에 보냈습니다. 결과는 무한매수 탭 실행 로그에서 확인하세요.</div>'
+    : (!canExec ? '<p class="cf-note">오프라인 데이터라 바로 실행할 수 없어요. 연결을 확인한 뒤 ⟳로 새로고침해 주세요.</p>' : '');
+  card.innerHTML = head + intro
+    + items.map(function(it){ return v4cfItemHtml(it, many, usDate); }).join('')
+    + sentNote + '<div id="cfRun"></div>'
+    + '<div class="btns"><button class="btn line" id="cfClose">닫기</button>'
+      + (!already && !many && canExec ? '<button class="btn dark" id="cfExec" data-pf="'
+          + esc(items[0].pf || '') + '">이대로 한투 주문 실행</button>' : '')
+    + '</div>';
+  $('modal').hidden = false;
+  $('cfClose').onclick = ()=>{ clearInterval(v4cfTimer); v4cfTimer = null; closeModal(); };
+  const wire = function(btn){
+    btn.onclick = function(){ v4cfExecute(btn.getAttribute('data-pf')); };
+  };
+  if($('cfExec')) wire($('cfExec'));
+  Array.prototype.forEach.call(card.querySelectorAll('.cf-exec'), wire);
+  if(RUNNERS.v4.st) v4cfRunTick();
+}
+async function v4cfExecute(pfId){
+  const pc = pendingConfirm();
+  const fresh = v4cfFresh(pc);
+  let it = null;
+  if(pc && fresh){
+    it = pc.items.find(function(x){ return String(x.pf) === String(pfId); }) || pc.items[0];
+  }else{
+    it = v4cfFallbackItem();
+  }
+  if(!it){ toast('주문 내용을 찾지 못했어요. 주문표를 새로고침한 뒤 다시 시도해 주세요.'); return; }
+  if(pc && fresh && String(pc.status || '') === 'sent'){ toast('이미 실행 요청된 주문입니다.'); return; }
+  if(MODE !== 'live' || !TOKEN){ closeModal(); openGate(); toast('먼저 GitHub 토큰으로 연결해 주세요.'); return; }
+  if(bioOn() && !(await bioGuard())) return;
+  const btn = $('cfExec') || document.querySelector('.cf-exec[data-pf="' + String(pfId || '') + '"]');
+  if(btn){ btn.disabled = true; btn.textContent = '요청 보내는 중…'; }
+  const inputs = {mode:'order', live:'true'};
+  if(it.pf) inputs.portfolio = String(it.pf);
+  const ref = Number(it.close_ref || 0);
+  if(ref > 0) inputs.price = String(ref);   /* 확인창에 보여 준 기준가로 같은 주문표를 계산한다 */
+  const sent = await runDispatch(RUNNERS.v4, inputs, '확인 주문 · ' + (it.symbol || ''));
+  if(!sent){
+    if(btn){ btn.disabled = false; btn.textContent = '이대로 한투 주문 실행'; }
+    return;
+  }
+  v4cfRunTick();
+}
+/* 실행 상태를 확인창 안에 그대로 보여 준다(보냄 → 대기 → 실행 중 → 완료). */
+function v4cfRunTick(){
+  clearInterval(v4cfTimer);
+  const paint = function(){
+    const box = $('cfRun');
+    if(!box){ clearInterval(v4cfTimer); v4cfTimer = null; return; }
+    const R = RUNNERS.v4, st = R.st;
+    if(!st){ box.className = 'cf-run'; box.textContent = '실행 상태를 기다리는 중…'; return; }
+    const done = (st.status === 'completed');
+    const bad = !!(st.error || (done && st.conclusion !== 'success'));
+    box.className = 'cf-run' + (bad ? ' err' : (done ? ' done' : ''));
+    box.innerHTML = '<b>' + esc(runStatusText(R)) + '</b>'
+      + (st.url ? ' · <a href="' + esc(st.url) + '" target="_blank" rel="noopener">실행 로그</a>' : '')
+      + (done ? '<br><span class="muted">주문 접수·실패 결과는 무한매수 탭 주문표·실행 로그에 반영됩니다.</span>'
+              : '<br><span class="muted">수 초마다 자동으로 확인합니다.</span>');
+    if(done || st.error){ clearInterval(v4cfTimer); v4cfTimer = null; }
+  };
+  paint();
+  v4cfTimer = setInterval(paint, 3000);
+}
+
+/* 알림을 거치지 않고 앱을 열어도, 확인 대기 주문이 있으면 한 번은 확인창을 띄운다(같은 카드는 한 번만). */
+function maybeOpenPendingConfirm(){
+  try{
+    if(MODE !== 'live' || !TOKEN) return;
+    if(String(DEEP.get('confirm') || '')) return;
+    const pc = pendingConfirm();
+    if(!pc || String(pc.status || '') !== 'pending' || !v4cfFresh(pc)) return;
+    const key = 'fg_cf_seen_v1';
+    if(sessionStorage.getItem(key) === String(pc.at)) return;
+    sessionStorage.setItem(key, String(pc.at));
+    if(!$('modal').hidden) return;
+    showTab('v4');
+    setTimeout(function(){ try{ openV4Confirm(); }catch(e){} }, 300);
+  }catch(e){}
+}
+
 /* 중복 주문 점검 — 오늘(미국 날짜) 주문·체결 기록과 지금 주문표를 비교해 팝업에 보여 준다. */
 function v4dupInfo(pf, plan){
   const S = STATE || {};
@@ -4797,25 +5051,47 @@ function v4dupInfo(pf, plan){
   return {warn:false, text:'중복 주문 없음 (미국 ' + nd + ' 기준 주문·체결 기록 0건)'};
 }
 
+/* 주문 줄 → 한투 API 주문 명령. 백엔드(scripts/kis_v4.py order_api_commands)와 같은 모양으로,
+   화면이 보여 주는 명령과 실제로 나가는 명령이 같게 한다. */
+const KIS_ORDER_URL = 'https://openapi.koreainvestment.com:9443/uapi/overseas-stock/v1/trading/order';
+function v4apiList(pf, lines){
+  return (lines || []).map(function(o){
+    const price = Number(o.price == null ? 0 : o.price);
+    return {
+      method:'POST', url:KIS_ORDER_URL,
+      tr_id: o.tr_id || (o.side === 'sell' ? 'TTTT1006U' : 'TTTT1002U'),
+      side:o.side, role:o.role, role_ko:o.role_ko,
+      symbol:(o.symbol || (pf && pf.symbol)), exchange:(o.exchange || (pf && pf.exchange)),
+      qty:Number(o.qty || 0), price:price, ord_dvsn:o.ord_dvsn, ord_dvsn_name:o.ord_dvsn_name,
+      body:{CANO:'********', ACNT_PRDT_CD:'**',
+        OVRS_EXCG_CD:(o.exchange || (pf && pf.exchange) || 'AMEX'),
+        PDNO:(o.symbol || (pf && pf.symbol)),
+        ORD_QTY:String(Math.round(Number(o.qty || 0))),
+        OVRS_ORD_UNPR:(price > 0 ? price.toFixed(2) : '0'),
+        ORD_SVR_DVSN_CD:'0', ORD_DVSN:String(o.ord_dvsn || '00')}
+    };
+  });
+}
+function v4apiBlocks(cmds, limit){
+  const n = limit || 12;
+  const list = cmds || [];
+  const blocks = list.slice(0, n).map(function(c){
+    return '<span class="c"># ' + esc((c.role_ko || c.role || '') + ' ' + (c.side==='buy'?'매수':'매도')
+        + ' ' + num(c.qty,0) + '주 @ ' + (c.price ? usd(c.price) : 'MOC')) + '</span>\n'
+      + '<span class="m">' + esc(c.method || 'POST') + '</span> ' + esc(c.url) + '\n'
+      + 'Content-Type: application/json; charset=utf-8\n'
+      + 'authorization: Bearer ****\nappkey: ****\nappsecret: ****\n'
+      + '<span class="k">tr_id</span>: ' + esc(c.tr_id) + '\ncusttype: P\nhashkey: ****\n\n'
+      + esc(JSON.stringify(c.body));
+  });
+  return '<div class="apibox">' + (blocks.join('\n\n') || '<span class="c">주문 명령 없음</span>')
+    + (list.length > n ? '\n\n<span class="c">… ' + (list.length - n) + '건 더 (같은 형식)</span>' : '')
+    + '</div>';
+}
 /* 주문 확인 팝업의 '실제 API 코드' — 증권사로 나가는 메서드·URL·TR_ID·요청 JSON을 그대로,
    AppKey/Secret/계좌번호만 가린다. */
 function v4apiPreview(pf, lines){
-  const host = 'https://openapi.koreainvestment.com:9443';
-  const path = '/uapi/overseas-stock/v1/trading/order';
-  const blocks = (lines || []).slice(0, 12).map(function(o){
-    const tr = o.side === 'sell' ? 'TTTT1006U' : 'TTTT1002U';
-    const body = {CANO:'********', ACNT_PRDT_CD:'**', OVRS_EXCG_CD:(o.exchange || pf.exchange || 'AMEX'),
-      PDNO:(o.symbol || pf.symbol), ORD_QTY:String(o.qty),
-      OVRS_ORD_UNPR:(o.price == null ? '0' : Number(o.price).toFixed(2)),
-      ORD_SVR_DVSN_CD:'0', ORD_DVSN:(o.ord_dvsn || '00')};
-    return '<span class="c"># ' + esc(o.role_ko || o.role || '') + ' ' + (o.side==='buy'?'매수':'매도') + ' ' + num(o.qty,0) + '주</span>\n'
-      + '<span class="m">POST</span> ' + host + path + '\n'
-      + 'Content-Type: application/json; charset=utf-8\n'
-      + 'authorization: Bearer ****\nappkey: ****\nappsecret: ****\n'
-      + '<span class="k">tr_id</span>: ' + tr + '\ncusttype: P\nhashkey: ****\n\n'
-      + esc(JSON.stringify(body));
-  });
-  return '<div class="apibox">' + blocks.join('\n\n') + (lines.length > 12 ? '\n\n<span class="c">… ' + (lines.length - 12) + '건 더 (같은 형식)</span>' : '') + '</div>'
+  return v4apiBlocks(v4apiList(pf, lines))
     + '<p class="apinote">한국투자증권 실제 주문 API로 나가는 요청입니다. 키·시크릿·계좌번호는 가렸습니다(****). LOC 주문은 ORD_DVSN 34, 지정가는 00입니다.</p>';
 }
 
@@ -5074,7 +5350,8 @@ function openConfirmSwitch(pid){
   };
 }
 
-function closeModal(){ $('modal').hidden = true; $('modalCard').className = 'modal-card'; }
+function closeModal(){ $('modal').hidden = true; $('modalCard').className = 'modal-card';
+  if(v4cfTimer){ clearInterval(v4cfTimer); v4cfTimer = null; } }
 $('modal').addEventListener('click', (e)=>{ if(e.target === $('modal')) closeModal(); });
 
 /* state.json에 그 장부의 스위치만 바꾼다 — 다른 장부 값은 건드리지 않는다.
@@ -8124,11 +8401,13 @@ function renderAll(){
   renderV4(); renderVR(); renderReport();
   renderMeta(); renderSettings(); renderBriefing(); renderStatusBar();
   applyDeepLink();
+  maybeOpenPendingConfirm();   /* 확인 대기 주문이 있으면(알림 없이 들어와도) 확인창을 한 번 띄운다 */
 }
 
-/* ═══════════ 알림(ntfy) 딥링크 — ?tab=v4|vr|logs|settings&pf=·&profile=· ═══════════
+/* ═══════════ 알림(ntfy) 딥링크 — ?tab=v4|vr|logs|settings&pf=·&profile=··&confirm=v4 ═══════════
    푸시를 누르면 그 내용에 맞는 화면으로 바로 연다.
      ?tab=v4        무한매수 탭 (+ &pf=장부id 면 그 장부를 화면에 올린다)
+     ?confirm=v4    주문 확인창(오늘 주문표·매수가능금액·한투 API 명령 + [이대로 한투 주문 실행])
      ?tab=vr        VR 탭     (+ &profile=기수id 면 그 VR 상세)
      ?tab=logs      실행 로그 (VR 기수면 그 기수, 아니면 무한매수 실행 로그 카드)
      ?tab=settings  설정 탭
@@ -8165,7 +8444,7 @@ function cleanDeepUrl(){
   try{
     const u = new URL(location.href);
     let hit = false;
-    ['tab','pf','profile','focus'].forEach(function(k){ if(u.searchParams.has(k)){ u.searchParams.delete(k); hit = true; } });
+    ['tab','pf','profile','focus','confirm'].forEach(function(k){ if(u.searchParams.has(k)){ u.searchParams.delete(k); hit = true; } });
     if(hit) history.replaceState(null, '', u.pathname + (u.search || '') + (location.hash || ''));
   }catch(e){}
 }
@@ -8180,9 +8459,19 @@ function applyDeepLink(){
   if(DEEP_DONE || !DATA) return;
   const tab = String(DEEP.get('tab') || '').toLowerCase();
   const focus = String(DEEP.get('focus') || '').trim();
-  if(!tab && !focus) { DEEP_DONE = true; return; }
+  const confirm = String(DEEP.get('confirm') || '').toLowerCase();
+  if(!tab && !focus && !confirm) { DEEP_DONE = true; return; }
   DEEP_DONE = true;
   cleanDeepUrl();
+  /* ?confirm=v4 — ntfy 알림을 누르면 열리는 주문 확인창(오늘 주문표·잔고·한투 API 명령). */
+  if(confirm === 'v4'){
+    showTab('v4');
+    const cid = String(DEEP.get('pf') || '').trim();
+    if(cid) deepOpenPf(cid);
+    setTimeout(function(){ try{ openV4Confirm(); }
+      catch(e){ toast('확인창을 열지 못했어요: ' + ((e && e.message) || e)); } }, 260);
+    return;
+  }
   const id = String(DEEP.get('pf') || DEEP.get('profile') || '').trim();
   const target = FOCUS_MAP[focus.toLowerCase()] || '';
   const goFocus = function(){
@@ -8861,6 +9150,11 @@ function bootData(){
     MODE='sample'; DATA = JSON.parse(JSON.stringify(SAMPLE)); renderAll(); setChip('warn','미리보기'); closeGate();
   }else{
     MODE='none'; openGate(null); setChip('','미연결');
+    /* ntfy 알림(?confirm=v4)으로 들어왔는데 이 브라우저에 토큰이 없으면, 토큰을 넣으면
+       연결 직후 확인창이 바로 열린다는 것을 알린다(토큰은 이 기기 브라우저에만 저장). */
+    if(params.get('confirm')) setTimeout(function(){
+      toast('알림으로 연 주문 확인창입니다 — 이 브라우저에는 GitHub 토큰이 아직 없어요. 아래에 토큰을 넣으면 주문표가 열립니다.');
+    }, 500);
   }
   const h = (location.hash||'').replace('#','');
   if(TITLES[h]) showTab(h);
