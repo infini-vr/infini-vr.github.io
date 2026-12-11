@@ -8979,8 +8979,9 @@ function openVrAutoModal(pid){
 const SCHED_DEFAULT = {rp_alert_1:'17:00', rp_alert_2:'22:00', auto_order:'23:00', morning_settle:'07:00'};
 const SCHED_FIELDS = [
   ['rp_alert_1','외화RP 매도 확인 1차','기본 17:00 · 외화RP 자동매도(16:00) 뒤 잔고 확인'],
-  ['rp_alert_2','외화RP 매도 확인 2차','기본 22:00 · 개장 전 마지막 확인'],
-  ['auto_order','자동주문 정기 실행','기본 22:00 · 21·22·23시(서버 크론) · 자동주문 장부만 확인 없이 주문'],
+  ['rp_alert_2','외화RP 매도 확인 2차','기본 22:00 · 개장 전 마지막 확인(반자동 확인 알림도 이때)'],
+  /* 자동주문 정기 실행(21·22·23시)은 서버 크론이 정한 값이라 화면에서 바꾸지 않는다 —
+     주문 모드 카드가 그 시각을 설명한다. */
   ['morning_settle','아침 체결 정산','기본 07:00 · 전날 체결을 장부에 반영']
 ];
 function schedValid(v){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||'')); }
