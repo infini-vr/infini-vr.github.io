@@ -2837,7 +2837,7 @@ function pfAskSwitch(id){
   card.className = 'modal-card';
   card.innerHTML = `
     <h3>${esc(t.name || id)} 로 바꿀까요?</h3>
-    <p>지금 장부(${esc(((DATA.v4.portfolio||{}).symbol)||'')})는 목록에 그대로 남고, 다음 정산·주문부터 바꾼 포트폴리오를 기준으로 돌아갑니다.</p>
+    <p>화면에 보이는 장부를 바꿉니다. 등록된 다른 장부도 각자 설정대로 함께 정산·주문이 돌아갑니다.</p>
     <div class="kv"><span>종목</span><b>${esc(t.symbol || '—')}</b></div>
     <div class="kv"><span>보유</span><b>${num(t.H,0)}주 · 평단 ${usd(t.A)}</b></div>
     <div class="kv"><span>저장 위치</span><b>firegate-auto · v4/state.json</b></div>
@@ -2862,7 +2862,7 @@ async function pfDoSwitch(id){
     const st = await pfSave(JSON.parse(JSON.stringify(full)), 'v4: 포트폴리오 전환 → ' + id + ' (InfiniVR PWA)');
     STATE = st;
     mergeState(); saveCache(); renderAll();
-    toast((full.name || id) + ' 로 바꿨어요. 다음 정산·주문부터 이 장부로 돌아갑니다.');
+    toast('화면 장부를 ' + (full.name || id) + '로 바꿨어요 (등록된 모든 장부는 각자 설정대로 함께 돌아갑니다).');
   }catch(err){
     toast(pfErrText(err));
   }
@@ -3409,7 +3409,7 @@ function renderV4Sheet(v){
     if(plan && (plan.kind === 'reverse')) w.push('<b>리버스 모드</b> — 폭락 대비 사다리는 기본 주문에 없습니다. 매수표의 <b>선택 추가</b> 줄을 체크해야 함께 나갑니다(기본 주문이 나간 뒤에는 그 줄만 따로 낼 수 있어요).');
     const dup = v4dupInfo((v.portfolio||{}), plan);
     if(dup.warn) w.push('<b>중복 주문 방지</b> — ' + esc(dup.text));
-    w.push('<b>장 운영시간</b> — 미국 정기장 22:30~05:00(KST, 서머타임 21:30~04:00). LOC·지정가 주문은 개장 전에 내야 그날 체결되고, 늦으면 다음 정규장으로 넘어갑니다.');
+    w.push('<b>장 운영시간</b> — 미국 정기장 겨울 23:30~06:00 · 서머타임 22:30~05:00(KST). LOC·지정가 주문은 개장 전에 내야 그날 체결되고, 늦으면 다음 정규장으로 넘어갑니다.');
     warnBox.innerHTML = w.join('<br>');
   }
 
@@ -4349,7 +4349,7 @@ async function wizCreate(){
     mergeState(); saveCache();
     applyPortfolio(pf);
     wizClose();
-    toast(pf.name + ' 장부를 만들었어요. 다음 정산·주문부터 이 장부로 돌아갑니다.');
+    toast(pf.name + ' 장부를 만들었어요. 화면 장부도 이 장부로 바꿉니다 (등록된 장부는 각자 설정대로 함께 돌아갑니다).');
     loadLive({keep:true}).catch(()=>{});
   }catch(err){
     PFW_BUSY = false;
@@ -5076,21 +5076,22 @@ function maybeOpenPendingConfirm(){
   }catch(e){}
 }
 
-/* 중복 주문 점검 — 오늘(미국 날짜) 주문·체결 기록과 지금 주문표를 비교해 팝업에 보여 준다. */
+/* 중복 주문 점검 — 오늘(미국 날짜) 주문·체결 기록과 지금 주문표를 비교해 팝업에 보여 준다.
+   비교 기준은 '지금 미국 날짜'(etDateStr)다. 어제 정산 날짜(v4ordPlanDate)를 기준으로 쓰면
+   어제 나간 주문이 오늘 기록처럼 걸려, 오늘은 아무 주문도 없는데 중복 경고가 떴다(2026-12-11). */
 function v4dupInfo(pf, plan){
   const S = STATE || {};
   const pid = String((pf && pf.id) || '');
-  const date = plan ? (v4ordPlanDate(pid) || '') : '';
-  const nd = String(date).replace(/-/g, '');
+  const nd = etDateStr() || String(plan ? (v4ordPlanDate(pid) || '') : '').replace(/\D/g, '');
+  if(!nd) return {warn:false, text:'중복 주문 없음 (오늘 주문 기록이 없습니다)'};
   const hist = (((S.orders || {}).history) || []).filter(function(h){
-    return String(h.pf || '') === pid && String(h.date || '').replace(/-/g, '') === nd;
+    return String(h.pf || '') === pid && String(h.date || '').replace(/\D/g, '') === nd;
   });
   const placed = hist.filter(function(h){ return h.status === 'placed' || h.status === 'partial'; });
   const settled = (((S.settle || {}).history) || []).filter(function(st){
-    return String(st.pf || '') === pid && String(st.date || '').replace(/-/g, '') === nd;
+    return String(st.pf || '') === pid && String(st.date || '').replace(/\D/g, '') === nd;
   });
   const filledN = settled.reduce(function(a, st){ return a + ((st.trades || []).length); }, 0);
-  if(!date) return {warn:false, text:'중복 주문 없음 (오늘 주문 기록이 없습니다)'};
   if(placed.length || filledN){
     return {warn:true, text:'기존 당일 주문 ' + placed.length + '건 · 체결 ' + filledN + '건 있음 — 새 기본 주문은 중복 방지로 건너뜁니다'};
   }
@@ -8593,7 +8594,7 @@ function renderSettings(){
             title="${onlyOne?'최소 1개의 포트폴리오는 유지해야 해요':'이 장부를 지우기(되돌릴 수 없음)'}"
             aria-label="${esc((p.name || p.id) + ' 장부 삭제')}">삭제</button>
         </div>`).join('')
-        + (onlyOne ? `<p class="pf-tip">장부가 하나뿐이라 지울 수 없어요. <b>최소 1개의 포트폴리오는 유지해야 해요.</b></p>`
+        + (onlyOne ? `<p class="pf-tip">장부가 하나뿐이라 지울 수 없어요.</p>`
                     : `<p class="pf-tip">삭제를 누르면 장부 이름과 함께 한 번 더 확인해요.</p>`)
       : `<div class="row"><span class="l">장부</span><span>${MODE==='live' ? 'state.json에 장부가 없습니다' : '장부를 먼저 연결해 주세요'}</span></div>`;
     pfBody.querySelectorAll('[data-pfdel]').forEach(b=>{
