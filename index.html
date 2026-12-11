@@ -4877,8 +4877,11 @@ function v4cfItemHtml(it, many, usDate){
     + '</div>';
 }
 function v4cfTokenSheet(card){
+  const sample = (MODE === 'sample');
   card.innerHTML = '<h3>무한매수 주문 확인</h3>'
-    + '<p>알림으로 연 확인창이지만, 이 브라우저에는 <b>GitHub 토큰</b>이 아직 없어 오늘 주문표를 읽지 못했습니다.</p>'
+    + (sample
+        ? '<p>지금은 <b>미리보기(샘플)</b> 모드예요. 실제 주문 확인창은 <b>GitHub 토큰</b>으로 연결한 뒤에 열립니다.</p>'
+        : '<p>알림으로 연 확인창이지만, 이 브라우저에는 <b>GitHub 토큰</b>이 아직 없어 오늘 주문표를 읽지 못했습니다.</p>')
     + '<div class="steps-mini"><b>1.</b> GitHub에서 Fine-grained 토큰 만들기 —'
       + ' Repository access: <b>firegate-auto</b><br>'
       + '<b>2.</b> Permissions: <b>Contents</b> Read and write · <b>Actions</b> Read and write<br>'
@@ -8433,7 +8436,7 @@ function applyDeepLink(){
   const target = FOCUS_MAP[focus.toLowerCase()] || '';
   const goFocus = function(){
     if(!target) return;
-    if(target === 'setAutoCard' || target === 'setConfirmCard') setSettingsPane('v4');
+    if(target === 'setAutoCard') setSettingsPane('v4');
     if(target === 'setVrAutoCard' || target === 'vrCfgCard') setSettingsPane('vr');
     setTimeout(function(){ deepFocus(target); }, 220);
   };
