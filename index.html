@@ -5055,7 +5055,7 @@ function v4cfFallbackItem(){
     orders: orders, api: v4apiList(pf, orders),
     optional_orders: (plan && plan.optional_orders) || [], active: true, fallback: true};
 }
-function v4cfItemHtml(it, many, usDate){
+function v4cfItemHtml(it, many, usDate, alreadySent){
   const orders = it.orders || [];
   const opt = it.optional_orders || [];
   const sells = orders.filter(function(o){ return o.side === 'sell'; });
@@ -5084,6 +5084,12 @@ function v4cfItemHtml(it, many, usDate){
   const optNote = opt.length
     ? '<p class="cf-note">선택 추가(리버스) ' + opt.length + '건은 무한매수 탭 매수표에서 체크한 날만 함께 나갑니다(기본은 빠짐).</p>'
     : '';
+  /* 이 카드로 이미 주문 실행을 요청한 뒤에는 죽은 버튼을 보여 주지 않는다 — 결과는 주문표·실행 로그에 있다. */
+  const doneNote = alreadySent
+    ? '<div class="cf-run done"><b>이 카드는 주문 실행 요청이 끝났습니다</b>'
+      + (it.sent && it.sent.at ? ' · ' + esc(stamp(it.sent.at)) : '')
+      + '<br><span class="muted">주문·체결·실패 결과는 무한매수 탭 주문표와 실행 로그에서 확인하세요.</span></div>'
+    : '';
   const tone = pfTone({symbol: it.symbol, id: it.pf});
   return '<div class="cf-item" style="--tc:' + tone.c + ';--tbg:' + tone.bg + ';--tl:' + tone.ln + '">'
     + '<div class="cf-head">' + pfBadge(it) + '<span class="who">' + esc(it.kind_ko || '') + '</span></div>'
@@ -5097,7 +5103,8 @@ function v4cfItemHtml(it, many, usDate){
     + v4apiBlocks(it.api)
     + '<p class="apinote">한국투자증권 실제 주문 API로 나가는 명령입니다(키·계좌번호는 ****). LOC 주문은 ORD_DVSN 34, 지정가는 00입니다.</p>'
     + optNote
-    + (many ? '<div class="btns" style="margin-top:10px"><button class="btn dark cf-exec" data-pf="'
+    + doneNote
+    + (!alreadySent && many ? '<div class="btns" style="margin-top:10px"><button class="btn dark cf-exec" data-pf="'
         + esc(it.pf || '') + '" style="background:' + tone.c + ';border-color:' + tone.c + '">이대로 한투 주문 실행 · '
         + esc(it.symbol || '') + ' ' + esc((pfMeta(it).tag || '')) + '</button></div>' : '')
     + '</div>';
@@ -5171,7 +5178,7 @@ function openV4Confirm(){
       + '에 주문 워크플로에 보냈습니다. 결과는 무한매수 탭 실행 로그에서 확인하세요.</div>'
     : (!canExec ? '<p class="cf-note">오프라인 데이터라 바로 실행할 수 없어요. 연결을 확인한 뒤 ⟳로 새로고침해 주세요.</p>' : '');
   card.innerHTML = head + intro
-    + items.map(function(it){ return v4cfItemHtml(it, many, usDate); }).join('')
+    + items.map(function(it){ return v4cfItemHtml(it, many, usDate, already); }).join('')
     + sentNote + '<div id="cfRun"></div>'
     + '<div class="btns"><button class="btn line" id="cfClose">닫기</button>'
       + (!already && !many && canExec ? '<button class="btn dark" id="cfExec" data-pf="'
