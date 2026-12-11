@@ -2101,7 +2101,7 @@
             <button class="btn primary" id="setSchedSave" type="button">시간 저장</button>
             <button class="btn line" id="setSchedReset" type="button">기본값</button>
           </div>
-          <p class="set-tip">주문은 확인창에서 <b>[이대로 한투 주문 실행]</b>을 눌러야 나갑니다. 22:00 확인 알림은 외화RP 2차 점검과 함께 가고, 아침 정산은 전날 체결을 장부에 반영합니다.</p>
+          <p class="set-tip">반자동 장부의 주문은 확인창에서 <b>[이대로 한투 주문 실행]</b>을 눌러야 나갑니다. 22:00 확인 알림은 외화RP 2차 점검과 함께 가고, 아침 정산은 전날 체결을 장부에 반영합니다.</p>
         </div>
         </div>
       </div>
@@ -8980,7 +8980,7 @@ const SCHED_DEFAULT = {rp_alert_1:'17:00', rp_alert_2:'22:00', auto_order:'23:00
 const SCHED_FIELDS = [
   ['rp_alert_1','외화RP 매도 확인 1차','기본 17:00 · 외화RP 자동매도(16:00) 뒤 잔고 확인'],
   ['rp_alert_2','외화RP 매도 확인 2차','기본 22:00 · 개장 전 마지막 확인'],
-  ['auto_order','개장 전 주문 확인','기본 23:00 · 서머타임에는 22:00 (확인해야 주문)'],
+  ['auto_order','자동주문 정기 실행','기본 22:00 · 21·22·23시(서버 크론) · 자동주문 장부만 확인 없이 주문'],
   ['morning_settle','아침 체결 정산','기본 07:00 · 전날 체결을 장부에 반영']
 ];
 function schedValid(v){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||'')); }
