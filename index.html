@@ -352,9 +352,46 @@
   /* ───────── 포트폴리오 전환 칩 · 만들기(+) 버튼 ───────── */
   .pfs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
   .pfs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:12.5px;
-    font-weight:700;color:#41464f;cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.2}
+    font-weight:700;color:#41464f;cursor:pointer;display:inline-flex;align-items:center;gap:6px;line-height:1.2;
+    max-width:100%}
   .pfs button.on{background:#15171c;border-color:#15171c;color:#fff}
   .pfs button .s{font-size:10.5px;opacity:.72;font-weight:600}
+
+  /* ───────── 장부(포트폴리오) 색 구별 — 색은 pfTone()이 정하고 --tc·--tbg·--tl로 넘긴다.
+     주문할 때 SOXL 장부인지 TQQQ 장부인지 한눈에 보이게 하는 장치 ───────── */
+  .pf-badge{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;
+    background:var(--tc,#1f5fbf);color:#fff;border-radius:10px;padding:5px 11px;
+    font-weight:900;font-size:13px;line-height:1.15;letter-spacing:-.01em}
+  .pf-badge .tg{font-size:10.5px;font-weight:700;opacity:.9;letter-spacing:0;white-space:nowrap}
+  .pf-badge.big{font-size:20px;padding:7px 14px;border-radius:12px}
+  .pf-badge.big .tg{font-size:12px}
+  .pfs button .dot{width:8px;height:8px;border-radius:50%;background:var(--tc,#9aa1ad);flex:none}
+  .pfs button.on .dot{background:#fff}
+  .pf-tonebar{height:4px;border-radius:4px;background:var(--tc,#e6e8ee);margin:-2px 0 12px}
+  .ord-sym{display:inline-flex;align-items:center;gap:5px;background:var(--tbg,#eef1f6);color:var(--tc,#15171c);
+    border:1px solid var(--tl,#e6e8ee);border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:900;
+    white-space:nowrap}
+  .ord-who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:12px;padding:8px 11px;margin:0 0 12px;
+    background:var(--tbg,#fafbfd);border:1px solid var(--tl,#e6e8ee);color:var(--tc,#15171c);
+    font-size:12px;font-weight:700;line-height:1.35}
+  .ord-who:empty{display:none}
+  .ord-who b{font-size:14.5px;font-weight:900;letter-spacing:-.01em}
+  .ord-who .tg{font-weight:800;opacity:.85}
+  .ord-who .r{margin-left:auto;font-size:11px;font-weight:700;opacity:.8;white-space:nowrap}
+  .mo-banner{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-radius:14px;padding:10px 12px;
+    margin:0 0 12px;background:var(--tbg,#eaf1fd);border:1.5px solid var(--tl,#c7dbf7);color:var(--tc,#1f5fbf)}
+  .mo-banner .sym{background:var(--tc,#1f5fbf);color:#fff;border-radius:10px;padding:4px 11px;
+    font-size:19px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+  .mo-banner .txt{font-size:12px;font-weight:800;line-height:1.4}
+  .mo-banner .txt span{display:block;font-size:11.5px;font-weight:700;opacity:.85}
+  @media (max-width:420px){
+    .pf-badge{font-size:12.5px;padding:5px 9px}
+    .pf-badge.big{font-size:18px;padding:6px 11px}
+    .mo-banner .sym{font-size:17px;padding:3px 9px}
+    .ord-who{font-size:11.5px}
+    .ord-who b{font-size:13.5px}
+    .ord-who .r{margin-left:0}
+  }
   .fab{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;width:54px;height:54px;
     border-radius:50%;border:0;background:#15171c;color:#fff;font-size:27px;line-height:1;display:grid;place-items:center;
     box-shadow:0 10px 26px rgba(0,0,0,.3);cursor:pointer;padding:0 0 2px}
@@ -487,12 +524,15 @@
   .apibox .m{color:#ffd479;font-weight:800}
   .apibox .c{color:#8a90a0}
   .apinote{margin:6px 0 0;font-size:11px;color:var(--muted);line-height:1.5}
-  /* 주문 확인 시트(?confirm=v4) */
-  .cf-item{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
-  .cf-item:first-of-type{border-top:0;margin-top:0;padding-top:0}
-  .cf-head{display:flex;align-items:baseline;gap:8px;margin:0 0 4px}
+  /* 주문 확인 시트(?confirm=v4) — 장부마다 왼쪽 색 띠와 종목 배지로 구별한다 */
+  .cf-item{margin-top:12px;padding:11px 12px 11px 11px;border-left:5px solid var(--tc,#cfd4de);
+    background:var(--tbg,#fafbfd);border-radius:12px}
+  .cf-item:first-of-type{margin-top:0}
+  .cf-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
   .cf-head b{font-size:14.5px;letter-spacing:-.01em}
-  .cf-head .who{font-size:11.5px;color:var(--muted)}
+  .cf-head .who{font-size:11.5px;font-weight:800;color:var(--tc,#767c88)}
+  .cf-item .ord-tbl{background:#fff;border-radius:8px}
+  .cf-exec{background:var(--tc,#1b1d22)!important}
   .cf-warn{margin:8px 0 0;font-size:12px;font-weight:700;color:#a92c2c;background:#fdecec;
     border:1px solid #f2d4d4;border-radius:10px;padding:8px 10px;line-height:1.5}
   .cf-ok{margin:8px 0 0;font-size:12px;font-weight:700;color:#178a5b;background:#e8f5ee;
@@ -1522,8 +1562,10 @@
         <div id="v4card"></div>
         <div>
           <div class="card" id="v4OrdCard">
+            <div class="ord-who" id="v4OrdWho"></div>
             <div class="ord-head">
               <h3 class="h" style="margin:0">오늘의 주문</h3>
+              <span class="ord-sym" id="v4OrdSym"></span>
               <span class="ord-cnt" id="v4OrdCnt"></span>
               <button class="ord-dots" id="v4OrdMenuBtn" type="button" aria-label="주문표 메뉴" title="주문표 메뉴">⋮</button>
               <div class="ord-menu" id="v4OrdMenuBox" hidden>
@@ -2799,6 +2841,51 @@ function pfMode(p){
 }
 function modeKo(m){ return MODE_KO[m] || MODE_KO.off; }
 
+/* ═══════════ 장부 색 — 주문할 때 어느 장부인지 한눈에 보이게 ═══════════
+   SOXL=파랑, TQQQ=보라, 그 밖의 장부는 칩 순서대로 다른 색을 받는다.
+   화면 어디서 보든 같은 장부는 같은 색이다(전환 칩·장부 카드·주문표·확인창). */
+const PF_TONES = [
+  {c:'#1f5fbf', bg:'#eaf1fd', ln:'#c7dbf7', ko:'파랑'},
+  {c:'#6b3fbf', bg:'#f2ecfd', ln:'#ddccf7', ko:'보라'},
+  {c:'#0e7a72', bg:'#e6f6f4', ln:'#c2e7e2', ko:'청록'},
+  {c:'#a2660a', bg:'#fdf3e2', ln:'#f1ddb4', ko:'주황'},
+  {c:'#b02a5b', bg:'#fdecf2', ln:'#f6cfe0', ko:'자주'},
+  {c:'#3a6b1f', bg:'#eef7e7', ln:'#d0e6bd', ko:'풀색'}
+];
+const PF_TONE_FIX = {SOXL:0, TQQQ:1};   /* 대표 장부는 색을 고정한다 */
+function pfTone(pf){
+  const sym = String((pf && (pf.symbol || pf.name || pf.id)) || '').toUpperCase();
+  if(PF_TONE_FIX[sym] != null) return PF_TONES[PF_TONE_FIX[sym]];
+  const list = (typeof pfList === 'function') ? pfList() : [];
+  const i = list.findIndex(p=>String((p && p.symbol) || '').toUpperCase() === sym);
+  if(i >= 0) return PF_TONES[i % PF_TONES.length];
+  let h = 0;
+  for(let k = 0; k < sym.length; k++) h = (h * 31 + sym.charCodeAt(k)) % 997;
+  return PF_TONES[h % PF_TONES.length];
+}
+function pfToneStyle(pf){
+  const t = pfTone(pf);
+  return '--tc:' + t.c + ';--tbg:' + t.bg + ';--tl:' + t.ln;
+}
+/* 장부 객체(pf)든 확인 카드 항목(items[i]: pf·symbol만 있음)이든 같은 모양으로 읽는다. */
+function pfMeta(x){
+  const o = x || {};
+  const id = String(o.pf || o.id || '');
+  const list = (typeof pfList === 'function') ? pfList() : [];
+  const hit = id ? list.find(p=>String(p.id) === id) : (o.symbol ? list.find(p=>String(p.symbol) === String(o.symbol)) : null);
+  const symbol = String(o.symbol || (hit && hit.symbol) || '');
+  const tag = (hit && hit.tag) || o.tag || (id ? '#' + id : '');
+  const name = (hit && hit.name) || o.name || symbol || id;
+  return {id:id, symbol:symbol, tag:String(tag || ''), name:name};
+}
+/* 배지 한 덩어리 — 종목과 장부 태그(#soxl30/#tqqq30)를 함께 보여 준다 */
+function pfBadge(x, opt){
+  const m = pfMeta(x), o = opt || {}, t = pfTone({symbol:m.symbol, id:m.id});
+  const body = '<span class="pf-badge' + (o.big ? ' big' : '') + '" style="--tc:' + t.c + '">'
+    + esc(m.symbol || '—') + (o.tag === false ? '' : '<span class="tg">' + esc(m.tag) + '</span>') + '</span>';
+  return body;
+}
+
 function pfList(){
   if(STATE && Array.isArray(STATE.portfolios) && STATE.portfolios.length){
     const cur = ((STATE.portfolio || {}).id) || '';
@@ -2806,7 +2893,7 @@ function pfList(){
       const b = p.book || {};
       const e = dataPfEntry(p.id) || {};
       return {id:p.id, name:p.name || p.alias || p.symbol || p.id, symbol:p.symbol, tag:p.tag,
-              S:p.S, capital:p.capital, H:b.H, A:b.A, R:b.R, T:b.T, rev:b.rev, P:b.P,
+              exchange:p.exchange, S:p.S, capital:p.capital, H:b.H, A:b.A, R:b.R, T:b.T, rev:b.rev, P:b.P,
               mode: pfMode(p), auto: pfMode(p) !== 'off',
               dash: e.dash || null, plan: e.plan || null, trade_log: e.trade_log || null,
               active:p.id === cur};
@@ -2824,8 +2911,14 @@ function renderPfChips(){
   const list = pfList();
   if(list.length < 2){ box.hidden = true; box.innerHTML = ''; return; }
   box.hidden = false;
-  box.innerHTML = list.map(p=>`<button type="button" data-pf="${esc(p.id)}" class="${p.active?'on':''}">
-      ${esc(p.name || p.id)}<span class="s">${esc(p.symbol || '')} · ${num(p.H,0)}주</span></button>`).join('');
+  box.innerHTML = list.map(p=>{
+    const t = pfTone(p);
+    const style = '--tc:' + t.c + ';--tbg:' + t.bg + ';--tl:' + t.ln
+      + (p.active ? ';background:' + t.c + ';border-color:' + t.c + ';color:#fff' : '');
+    return `<button type="button" data-pf="${esc(p.id)}" class="${p.active?'on':''}" style="${style}"
+      title="${esc((p.symbol||'') + ' · ' + (p.tag||''))}">
+      <i class="dot"></i>${esc(p.name || p.id)}<span class="s">${esc(p.symbol || '')} · ${num(p.H,0)}주</span></button>`;
+  }).join('');
   box.querySelectorAll('button').forEach(b=>{ b.onclick = ()=>pfAskSwitch(b.dataset.pf); });
 }
 
@@ -3345,6 +3438,24 @@ function v4ordToggle(key){
 function renderV4Sheet(v){
   const box = $('v4plan'), foot = $('v4OrdFoot'), ban = $('v4OrdBanner'), cnt = $('v4OrdCnt');
   if(!box) return;
+  /* ── 이 주문표가 어느 장부의 것인지 색과 종목 배지로 먼저 보여 준다 ──
+     (어제 TQQQ 자리에 SOXL 주문을 잘못 누른 일을 막는 장치) */
+  const pfNow = (v && v.portfolio) || {};
+  const toneN = pfTone(pfNow), metaN = pfMeta(pfNow);
+  const ordCard = $('v4OrdCard');
+  if(ordCard){
+    ordCard.style.setProperty('--tc', toneN.c);
+    ordCard.style.setProperty('--tbg', toneN.bg);
+    ordCard.style.setProperty('--tl', toneN.ln);
+    ordCard.style.borderTop = '4px solid ' + toneN.c;
+  }
+  const who = $('v4OrdWho');
+  if(who){
+    who.innerHTML = '<b>' + esc(metaN.symbol || '—') + '</b><span class="tg">' + esc(metaN.tag) + '</span>'
+      + '<span class="r">아래 주문은 이 장부로 나갑니다' + (pfNow.exchange ? ' · ' + esc(pfNow.exchange) : '') + '</span>';
+  }
+  const osym = $('v4OrdSym');
+  if(osym) osym.innerHTML = esc(metaN.symbol || '') + ' · ' + esc(metaN.tag);
   const plan = (v && v.plan) || null;
   const all = v4ordRows(v);
   const pos = v4ordPos(v);
@@ -3478,8 +3589,9 @@ function renderV4Sheet(v){
   else { canOrder = true; note = '체크는 확인 표시입니다 — 실행하면 오늘 주문표 전체가 한 번에 나갑니다.'; }
   if(foot) foot.innerHTML = '<div class="sum"><b>' + sel.length + '건 선택 · ' + num(qty,0) + '주 · ' + usd(amt) + '</b>'
     + '<span>' + esc(note) + '</span></div>'
-    + '<button class="btn dark" id="v4OrdGo" type="button"' + ((canOrder && sel.length) ? '' : ' disabled') + '>'
-    + (extraOnly ? '선택 추가만 주문' : '오늘 주문 넣기') + '</button>';
+    + '<button class="btn dark" id="v4OrdGo" type="button" style="background:' + toneN.c + ';border-color:' + toneN.c + '"'
+    + ((canOrder && sel.length) ? '' : ' disabled') + '>'
+    + (extraOnly ? esc(metaN.symbol || '') + ' 선택 추가만 주문' : esc(metaN.symbol || '') + ' 주문 넣기') + '</button>';
   const go = $('v4OrdGo');
   if(go) go.onclick = function(){ openManualOrder(); };
 }
@@ -3520,15 +3632,15 @@ function renderV4(){
   }
 
   $('v4card').innerHTML = `
-    <div class="card">
+    <div class="card" style="${pfToneStyle(pf)}">
+      <div class="pf-tonebar"></div>
       <div class="pf-head">
         <div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span class="ver">Ver ${esc(pf.version||'4.0')}</span>${modeTxt}
           </div>
-          <div class="pf-symbol">${esc(pf.symbol||'—')}</div>
+          <div class="pf-symbol">${pfBadge(pf, {big:true})}</div>
           <div class="pf-id">${esc(pf.id||'')} · ${esc(pf.exchange||'')}</div>
-          <div style="margin-top:8px"><span class="pill blue">${esc(pf.tag||('#'+(pf.id||'')))}</span></div>
         </div>
         <div style="font-size:20px" title="자동 주문">📡</div>
       </div>
@@ -4077,9 +4189,50 @@ const WIZ_STEPS = 6;
 let PFW = null;
 let PFW_BUSY = false;
 
+/* ───────── 거래소 — 새 장부를 만들 때 종목에 맞는 거래소를 알아서 고른다 ─────────
+   한국투자증권 주문·조회의 OVRS_EXCG_CD는 NASD(나스닥) · AMEX(아멕스) · NYSE(뉴욕) 세 가지다.
+   티커를 넣으면 대표 종목 표에서 먼저 찾아 기본값을 정하고, 모르는 티커는 직접 고르게 둔다. */
+const EXCH_KO = {NASD:'나스닥', AMEX:'아멕스', NYSE:'뉴욕'};
+const EXCH_KEYS = ['NASD','AMEX','NYSE'];
+const EXCH_TICKERS = {
+  NASD:['TQQQ','QQQ','SQQQ','NVDA','TSLA','AAPL','MSFT','AMZN','GOOGL','META','AMD','AVGO',
+        'GOOG','NFLX','INTC','MU','SMCI','PLTR','COIN','MSTR','TSLL','SOUN','ARM','QCOM'],
+  AMEX:['SOXL','SOXS','UPRO','SPXL','TMF','LABU','SPXU','TNA','TZA','FNGU','FNGD','YINN','YANG',
+        'LABD','UVXY','SVXY','JNUG','JDST','NAIL','SPY','DIA','IWM','GLD','SLV','ARKK'],
+  NYSE:['BRK.B','BRK.A','V','MA','JPM','XOM','BA','DIS','KO','PFE','T','VZ','WMT','CVX',
+        'GE','IBM','ORCL','CRM','UBER']
+};
+function exchOfTicker(sym){
+  const s = String(sym || '').trim().toUpperCase();
+  if(!s) return '';
+  for(let i = 0; i < EXCH_KEYS.length; i++){
+    const k = EXCH_KEYS[i];
+    if(EXCH_TICKERS[k].indexOf(s) >= 0) return k;
+  }
+  return '';
+}
+function wizExchNote(sym){
+  const s = String(sym || '').trim().toUpperCase();
+  const auto = exchOfTicker(s);
+  if(!s) return '티커를 넣으면 거래소를 자동으로 골라 줍니다. 모르면 <b>AMEX</b>로 두고 주문 전에 한투 화면에서 확인하세요.';
+  if(!auto) return '<b>' + esc(s) + '</b>는 표에 없는 티커예요 — 실제 상장 거래소를 골라 주세요(한투 앱 종목 정보에서 확인).';
+  if(PFW && PFW.exchange === auto) return '<b>' + esc(s) + '</b>는 ' + EXCH_KO[auto] + '(' + auto + ') 종목이라 자동으로 골랐습니다.';
+  return '<b>' + esc(s) + '</b>는 보통 ' + auto + '(' + EXCH_KO[auto] + ') 종목입니다 — 지금은 ' + esc(PFW ? PFW.exchange : '') + '로 골라 두었습니다.';
+}
+function wizAutoExch(sym){
+  const auto = exchOfTicker(sym);
+  if(auto && PFW) PFW.exchange = auto;
+  document.querySelectorAll('#modalCard [data-exch]').forEach(b=>{
+    b.classList.toggle('on', !!PFW && b.dataset.exch === PFW.exchange);
+  });
+  const note = $('wExchNote');
+  if(note) note.innerHTML = wizExchNote(sym);
+  return auto;
+}
+
 function wizBase(){
   return {step:1, mode:'new', currency:'USD', seed:'', symbol:'SOXL', custom:false, split:30,
-          tau:20, name:'', fee:'0.044', tag:'', H:'', A:'', R:'', T:'', P:''};
+          tau:20, exchange:'AMEX', name:'', fee:'0.044', tag:'', H:'', A:'', R:'', T:'', P:''};
 }
 
 function wizOpen(){
@@ -4090,6 +4243,8 @@ function wizOpen(){
   if(pf.S) PFW.split = Number(pf.S) || 30;
   if(pf.tau) PFW.tau = Math.round(Number(pf.tau) * 100) || 20;
   if(!pf.S && pf.symbol === 'TQQQ'){ PFW.symbol = 'TQQQ'; PFW.tau = 15; }
+  if(pf.exchange && EXCH_KO[pf.exchange]) PFW.exchange = pf.exchange;
+  PFW.exchange = exchOfTicker(PFW.symbol) || PFW.exchange;
   $('modalCard').className = 'modal-card wiz';
   $('modal').hidden = false;
   wizRender();
@@ -4128,6 +4283,7 @@ function wizCheck(step){
     if(!(s >= 2 && s <= 100)) return '분할 일수는 2~100 사이로 입력해 주세요.';
     const t = Number(PFW.tau);
     if(!(t >= 1 && t <= 100)) return '목표 수익률은 1~100% 사이로 입력해 주세요.';
+    if(EXCH_KEYS.indexOf(String(PFW.exchange)) < 0) return '거래소를 골라 주세요(나스닥·아멕스·뉴욕).';
   }
   if(step === 5){
     const f = Number(PFW.fee);
@@ -4191,6 +4347,12 @@ function wizRender(){
         </div>
         ${cust ? `<input type="text" id="wSym" style="margin-top:8px;text-transform:uppercase" maxlength="12" placeholder="예: SOXL" value="${esc(symTxt)}">` : ''}
       </div>
+      <div class="field"><label>거래소</label>
+        <div class="opts three">
+          ${EXCH_KEYS.map(k=>`<button type="button" class="opt ${PFW.exchange === k ? 'on' : ''}" data-exch="${k}">${k}<small>${EXCH_KO[k]}</small></button>`).join('')}
+        </div>
+        <p class="note" id="wExchNote" style="margin-top:6px">${wizExchNote(symTxt)}</p>
+      </div>
       <div class="field"><label>분할 일수</label>
         <div class="opts three">
           ${[20,30,40].map(v=>`<button type="button" class="opt ${split === v ? 'on' : ''}" data-split="${v}">${v}일</button>`).join('')}
@@ -4225,6 +4387,7 @@ function wizRender(){
       <div class="rowline"><span>별명</span><b>${esc(nameTxt || '—')}</b></div>
       <div class="rowline"><span>시드</span><b>${usd(seed, 2)}</b></div>
       <div class="rowline"><span>종목 · 분할</span><b>${esc(symTxt)} · ${split}분할</b></div>
+      <div class="rowline"><span>거래소</span><b>${esc(PFW.exchange)} · ${esc(EXCH_KO[PFW.exchange] || '')}</b></div>
       <div class="rowline"><span>목표 수익률</span><b>${tau}%</b></div>
       <div class="rowline"><span>1회 투자금</span><b>${split ? usd(seed / split, 2) : '—'}</b></div>
       <div class="rowline"><span>태그</span><b>${esc(tagTxt)}</b></div>
@@ -4259,7 +4422,7 @@ function wizRender(){
     el.addEventListener('change', on);
   };
   bind('wSeed', 'seed'); bind('wH', 'H'); bind('wA', 'A'); bind('wR', 'R'); bind('wT', 'T'); bind('wP', 'P');
-  bind('wSym', 'symbol'); bind('wSplit', 'split');
+  bind('wSym', 'symbol', (el)=>wizAutoExch(el.value)); bind('wSplit', 'split');
   bind('wName', 'name'); bind('wFee', 'fee'); bind('wTag', 'tag');
   bind('wTau', 'tau', (el)=>{ const lb = $('wTauVal'); if(lb) lb.textContent = el.value + '%'; });
 
@@ -4270,9 +4433,12 @@ function wizRender(){
     b.onclick = ()=>{
       const v = b.dataset.sym;
       if(v === '__custom'){ PFW.custom = true; if(['SOXL','TQQQ'].indexOf(PFW.symbol) >= 0) PFW.symbol = ''; }
-      else { PFW.custom = false; PFW.symbol = v; PFW.tau = v === 'TQQQ' ? 15 : 20; }
+      else { PFW.custom = false; PFW.symbol = v; PFW.tau = v === 'TQQQ' ? 15 : 20; PFW.exchange = exchOfTicker(v) || PFW.exchange; }
       wizRender();
     };
+  });
+  document.querySelectorAll('#modalCard [data-exch]').forEach(b=>{
+    b.onclick = ()=>{ PFW.exchange = b.dataset.exch; wizErr(''); wizRender(); };
   });
   document.querySelectorAll('#modalCard [data-split]').forEach(b=>{
     b.onclick = ()=>{ PFW.split = Number(b.dataset.split); wizRender(); };
@@ -4311,7 +4477,8 @@ function wizBuild(){
   const name = (PFW.name || '').trim() || symbol;
   const rawTag = (PFW.tag || '').trim();
   const tag = rawTag ? (rawTag.charAt(0) === '#' ? rawTag : '#' + rawTag) : wizDefTag();
-  return {id:id, name:name, alias:name, symbol:symbol, exchange:'AMEX', tag:tag, version:'4.0',
+  const exchange = EXCH_KEYS.indexOf(String(PFW.exchange)) >= 0 ? PFW.exchange : (exchOfTicker(symbol) || 'AMEX');
+  return {id:id, name:name, alias:name, symbol:symbol, exchange:exchange, tag:tag, version:'4.0',
           S:S, tau:tauR, fee:feeR, capital:seed,
           auto_order_enabled:false,      // 새 장부는 자동 주문 OFF로 시작한다
           book:{H:H, A:A, R:R, T:T, rev:false, recent:[], P:P, rounds:0, cap:seed, cap_total:seed},
@@ -4330,7 +4497,7 @@ async function wizCreate(){
   if(MODE === 'sample'){
     DATA.v4 = DATA.v4 || {};
       DATA.v4.portfolios = (DATA.v4.portfolios || []).concat([{
-      id:pf.id, name:pf.name, symbol:pf.symbol, tag:pf.tag, S:pf.S, tau:pf.tau, fee:pf.fee,
+      id:pf.id, name:pf.name, symbol:pf.symbol, exchange:pf.exchange, tag:pf.tag, S:pf.S, tau:pf.tau, fee:pf.fee,
       capital:pf.capital, H:pf.book.H, A:pf.book.A, R:pf.book.R, T:pf.book.T, rev:pf.book.rev,
       P:pf.book.P, auto_order_enabled:false, created_at:pf.created_at, active:true}]);
     applyPortfolio(pf);
@@ -4781,6 +4948,10 @@ function openManualOrder(){
 
   card.innerHTML = `
     <h3>${extraOnly ? '선택 추가(리버스) 주문을 넣을까요?' : '지금 수동 주문을 넣을까요?'}</h3>
+    <div class="mo-banner" style="${pfToneStyle(pf)}">
+      <span class="sym">${esc(pf.symbol || '—')}</span>
+      <span class="txt">${esc(pf.tag || ('#' + (pf.id || '')))}<span>${esc(kindKo)} · 이 장부의 주문입니다${pf.exchange ? ' · ' + esc(pf.exchange) : ''}</span></span>
+    </div>
     <p>한국투자증권 <b>실계좌</b>로 아래 주문이 바로 나갑니다. 내용을 확인해 주세요.</p>
     <div class="kv"><span>장부</span><b>${esc((pf.name || pf.symbol || '—') + (pf.id ? ' (#' + pf.id + ')' : ''))}</b></div>
     <div class="kv"><span>종목</span><b>${esc(pf.symbol || '—')} · ${esc(kindKo)}</b></div>
@@ -4799,7 +4970,7 @@ function openManualOrder(){
     ${bioOn() ? '<p class="tiny muted" style="margin:8px 0 0;font-size:11.5px">🔒 지문·얼굴 확인 후 실행돼요.</p>' : ''}
     <div class="btns">
       <button class="btn line" id="moCancel">취소</button>
-      <button class="btn dark" id="moOk" disabled>${extraOnly ? '선택 추가 ' + lines.length + '건 넣기' : '주문 넣기'}</button>
+      <button class="btn dark" id="moOk" style="background:${pfTone(pf).c};border-color:${pfTone(pf).c}" disabled>${extraOnly ? esc(pf.symbol || '') + ' 선택 추가 ' + lines.length + '건 넣기' : esc(pf.symbol || '') + ' 주문 ' + lines.length + '건 넣기'}</button>
     </div>`;
   $('modal').hidden = false;
   $('moCancel').onclick = closeModal;
@@ -4910,9 +5081,9 @@ function v4cfItemHtml(it, many, usDate){
   const optNote = opt.length
     ? '<p class="cf-note">선택 추가(리버스) ' + opt.length + '건은 무한매수 탭 매수표에서 체크한 날만 함께 나갑니다(기본은 빠짐).</p>'
     : '';
-  return '<div class="cf-item">'
-    + '<div class="cf-head"><b>' + esc(it.symbol || '—') + '</b><span class="who">'
-      + (it.pf ? '#' + esc(it.pf) + ' · ' : '') + esc(it.kind_ko || '') + '</span></div>'
+  const tone = pfTone({symbol: it.symbol, id: it.pf});
+  return '<div class="cf-item" style="--tc:' + tone.c + ';--tbg:' + tone.bg + ';--tl:' + tone.ln + '">'
+    + '<div class="cf-head">' + pfBadge(it) + '<span class="who">' + esc(it.kind_ko || '') + '</span></div>'
     + v4cfRow('기준일', esc(v4cfUsDate(usDate)) + ' (미국) · 기준가 ' + usd(it.close_ref))
     + v4cfRow('주문 건수', '매도 ' + num(sellQty, 0) + '주 · 매수 ' + num(buyQty, 0) + '주')
     + (need != null ? v4cfRow('매수 합계', usd(need)) : '')
@@ -4924,7 +5095,8 @@ function v4cfItemHtml(it, many, usDate){
     + '<p class="apinote">한국투자증권 실제 주문 API로 나가는 명령입니다(키·계좌번호는 ****). LOC 주문은 ORD_DVSN 34, 지정가는 00입니다.</p>'
     + optNote
     + (many ? '<div class="btns" style="margin-top:10px"><button class="btn dark cf-exec" data-pf="'
-        + esc(it.pf || '') + '">이대로 한투 주문 실행 · ' + esc(it.symbol || '') + '</button></div>' : '')
+        + esc(it.pf || '') + '" style="background:' + tone.c + ';border-color:' + tone.c + '">이대로 한투 주문 실행 · '
+        + esc(it.symbol || '') + ' ' + esc((pfMeta(it).tag || '')) + '</button></div>' : '')
     + '</div>';
 }
 function v4cfTokenSheet(card){
@@ -5000,7 +5172,9 @@ function openV4Confirm(){
     + sentNote + '<div id="cfRun"></div>'
     + '<div class="btns"><button class="btn line" id="cfClose">닫기</button>'
       + (!already && !many && canExec ? '<button class="btn dark" id="cfExec" data-pf="'
-          + esc(items[0].pf || '') + '">이대로 한투 주문 실행</button>' : '')
+          + esc(items[0].pf || '') + '" style="background:' + pfTone({symbol: items[0].symbol, id: items[0].pf}).c
+          + ';border-color:' + pfTone({symbol: items[0].symbol, id: items[0].pf}).c + '">이대로 한투 주문 실행 · '
+          + esc(items[0].symbol || '') + ' ' + esc(pfMeta(items[0]).tag || '') + '</button>' : '')
     + '</div>';
   $('modal').hidden = false;
   $('cfClose').onclick = ()=>{ clearInterval(v4cfTimer); v4cfTimer = null; closeModal(); };
