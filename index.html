@@ -2915,9 +2915,12 @@ function renderPfChips(){
     const t = pfTone(p);
     const style = '--tc:' + t.c + ';--tbg:' + t.bg + ';--tl:' + t.ln
       + (p.active ? ';background:' + t.c + ';border-color:' + t.c + ';color:#fff' : '');
+    const nm = String(p.name || p.id);
+    const sym = String(p.symbol || '');
+    const sub = (sym && sym.toUpperCase() === nm.toUpperCase() ? '' : esc(sym) + ' · ') + num(p.H,0) + '주';
     return `<button type="button" data-pf="${esc(p.id)}" class="${p.active?'on':''}" style="${style}"
-      title="${esc((p.symbol||'') + ' · ' + (p.tag||''))}">
-      <i class="dot"></i>${esc(p.name || p.id)}<span class="s">${esc(p.symbol || '')} · ${num(p.H,0)}주</span></button>`;
+      title="${esc(sym + ' · ' + (p.tag||''))}">
+      <i class="dot"></i>${esc(nm)}<span class="s">${sub}</span></button>`;
   }).join('');
   box.querySelectorAll('button').forEach(b=>{ b.onclick = ()=>pfAskSwitch(b.dataset.pf); });
 }
