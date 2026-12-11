@@ -4981,6 +4981,8 @@ async function v4cfExecute(pfId){
     if(btn){ btn.disabled = false; btn.textContent = '이대로 한투 주문 실행'; }
     return;
   }
+  /* 요청을 보낸 뒤에는 같은 창에서 또 누르지 못하게 잠근다(결과는 아래 상태 줄에). */
+  if(btn){ btn.disabled = true; btn.textContent = '주문 요청을 보냈습니다 · 결과 확인 중'; }
   v4cfRunTick();
 }
 /* 실행 상태를 확인창 안에 그대로 보여 준다(보냄 → 대기 → 실행 중 → 완료). */
@@ -8908,9 +8910,9 @@ function openVrAutoModal(pid){
 
 /* ═══════════ 알림 · 주문 시간 (v4/state.json · schedule) ═══════════
    시각은 KST 'HH:MM'. 저장된 값을 예약 실행(scheduled-actions)이 읽어 쓴다. */
-const SCHED_DEFAULT = {rp_alert_1:'18:00', rp_alert_2:'22:00', auto_order:'23:00', morning_settle:'07:00'};
+const SCHED_DEFAULT = {rp_alert_1:'17:00', rp_alert_2:'22:00', auto_order:'23:00', morning_settle:'07:00'};
 const SCHED_FIELDS = [
-  ['rp_alert_1','외화RP 매도 확인 1차','기본 18:00 · 보유 외화RP 매도 확인 알림'],
+  ['rp_alert_1','외화RP 매도 확인 1차','기본 17:00 · 외화RP 자동매도(16:00) 뒤 잔고 확인'],
   ['rp_alert_2','외화RP 매도 확인 2차','기본 22:00 · 개장 전 마지막 확인'],
   ['auto_order','개장 전 주문 확인','기본 23:00 · 서머타임에는 22:00 (확인해야 주문)'],
   ['morning_settle','아침 체결 정산','기본 07:00 · 전날 체결을 장부에 반영']
