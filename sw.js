@@ -1,6 +1,6 @@
 /* InfiniVR PWA 서비스 워커 — 사이트 루트(/)의 껍데기만 캐시한다.
    장부(v4/state.json, web/data.json)는 절대 캐시하지 않는다(항상 네트워크에서 최신). */
-const CACHE = 'infinivr-shell-v19'; /* 화면 구성이 바뀌면 올린다(v19: 장부 색 구별·주문 배지·새 장부 거래소 선택) */
+const CACHE = 'infinivr-shell-v20'; /* 화면 구성이 바뀌면 올린다(v20: 목록→상세·주문 모드 3단 통일·상태바 배지·VR 괴리 LOC) */
 const SHELL = [
   './',
   './index.html',

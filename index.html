@@ -49,22 +49,23 @@
   .st-chip.err{background:rgba(224,58,58,.24);color:#ffb3b3}.st-chip.err i{background:#ef5b5b}
 
   /* ───────── 최상단 자동 주문 상태 배지 ───────── */
-  .statusbar{position:sticky;top:46px;z-index:35;display:flex;align-items:center;gap:8px;
-    padding:7px 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;
+  .statusbar{position:sticky;top:46px;z-index:35;display:flex;align-items:center;flex-wrap:wrap;
+    gap:6px 7px;padding:7px 12px;background:#fff;border-bottom:1px solid var(--line);
     -webkit-overflow-scrolling:touch}
+  .statusbar:empty{display:none}
   .stbadge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#f7f8fb;
-    border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:700;color:#4a505c;cursor:pointer;
-    white-space:nowrap;font-family:inherit;flex:none}
+    border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:700;color:#4a505c;cursor:pointer;
+    white-space:nowrap;font-family:inherit;flex:none;line-height:1.35}
   .stbadge b{font-weight:900;letter-spacing:.02em}
-  .stbadge i{width:7px;height:7px;border-radius:50%;background:#c3c7d0;display:inline-block}
+  .stbadge i{width:7px;height:7px;border-radius:50%;background:#c3c7d0;display:inline-block;flex:none}
   .stbadge.on{border-color:#bfe3cf;background:#f2fbf6;color:#146b47}
   .stbadge.on i{background:var(--green);box-shadow:0 0 0 3px rgba(23,138,91,.16)}
-  .stbadge.off{border-color:#f0d6a8;background:#fffaf1;color:#8a5a00}
-  .stbadge.off i{background:#d99b28}
+  .stbadge.off{border-color:#e3e6ec;background:#f7f8fb;color:#6b7280}
+  .stbadge.off i{background:#b3b9c4}
   .stbadge.semi{border-color:#cfd9ea;background:#f4f7fd;color:#2f5e9e}
   .stbadge.semi i{background:#2f6fd0}
   .stbadge:after{content:"⚙";font-size:10px;opacity:.45;margin-left:2px}
-  .statusbar .sbnote{font-size:11px;color:var(--muted);margin-left:auto;white-space:nowrap;flex:none}
+  .statusbar .sbnote{font-size:11px;color:var(--muted);white-space:nowrap;flex:none}
 
   /* ───────── 브리핑 탭 ───────── */
   .brief{display:grid;gap:16px}
@@ -357,6 +358,46 @@
   .pfs button.on{background:#15171c;border-color:#15171c;color:#fff}
   .pfs button .s{font-size:10.5px;opacity:.72;font-weight:600}
 
+  /* ───────── 무매 장부 목록(개요) → 상세 — VR 탭과 같은 구조 ───────── */
+  .v4meta{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+    font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--muted);margin:0 0 10px}
+  .v4cards{display:flex;flex-direction:column;gap:12px}
+  .v4card{background:#fff;border:1px solid var(--line);border-left:4px solid var(--tc,#9aa1ad);
+    border-radius:16px;padding:14px 15px 12px;box-shadow:var(--shadow);cursor:pointer;--tc:#9aa1ad}
+  .v4card:active{transform:scale(.996)}
+  .v4card.sel{box-shadow:0 0 0 2px var(--tc,#15171c)}
+  .v4c-top{display:flex;align-items:center;gap:8px;min-width:0}
+  .v4c-top .pf-badge{flex:none}
+  .v4c-name{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v4c-mode{margin-left:auto;font-size:11px;font-weight:900;border-radius:999px;padding:4px 9px;white-space:nowrap;flex:none}
+  .v4c-mode.off{background:#f1f3f7;color:#6b7280;border:1px solid #e3e6ec}
+  .v4c-mode.semi{background:#eaf1fb;color:#2f5e9e;border:1px solid #cfd9ea}
+  .v4c-mode.on{background:#e8f5ee;color:#178a5b;border:1px solid #bfe3cf}
+  .v4c-big{display:flex;align-items:baseline;gap:7px;margin:12px 0 8px}
+  .v4c-big .lbl{font-size:11.5px;font-weight:700;color:var(--muted)}
+  .v4c-big b{font-size:26px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .v4c-big .s{font-size:13px;font-weight:800;color:var(--muted)}
+  .v4c-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-top:1px dashed #eceef3;padding-top:9px}
+  .v4c-stats div{min-width:0}
+  .v4c-stats span{display:block;font-size:11px;color:var(--muted)}
+  .v4c-stats b{font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .v4c-empty{padding:26px 14px;text-align:center;color:var(--muted);font-size:13px;line-height:1.6;
+    border:1px dashed var(--line);border-radius:16px;background:#fff}
+  .addpf{width:100%;margin-top:14px;padding:15px;border-radius:16px;cursor:pointer;border:1px dashed #d9dde6;
+    background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:800}
+  .addpf:active{background:#f4f6f9}
+  .v4notice{font-size:12px;color:var(--muted);line-height:1.6;margin:12px 0 0;padding-left:11px;border-left:2px solid var(--line)}
+  .v4dbar{display:flex;align-items:center;gap:10px;padding:2px 0 14px}
+  .v4dbar .back{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:#fff;
+    color:var(--ink);font-size:18px;line-height:1;cursor:pointer;flex:none}
+  .v4dbar .dtitle{min-width:0;flex:1}
+  .v4dbar .dtitle b{display:block;font-size:19px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .v4dbar .dtitle span{display:block;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .v4dbar .dmode{flex:none;font-size:11px;font-weight:900;border-radius:999px;padding:5px 10px}
+  .v4dbar .dmode.off{background:#f1f3f7;color:#6b7280;border:1px solid #e3e6ec}
+  .v4dbar .dmode.semi{background:#eaf1fb;color:#2f5e9e;border:1px solid #cfd9ea}
+  .v4dbar .dmode.on{background:#e8f5ee;color:#178a5b;border:1px solid #bfe3cf}
+
   /* ───────── 장부(포트폴리오) 색 구별 — 색은 pfTone()이 정하고 --tc·--tbg·--tl로 넘긴다.
      주문할 때 SOXL 장부인지 TQQQ 장부인지 한눈에 보이게 하는 장치 ───────── */
   .pf-badge{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;
@@ -644,8 +685,11 @@
     .sched-row .ao-sw{margin-left:0}
     .sched-t{width:120px}
   }
-  .vrset-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #eceef3}
+  .vrset-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #eceef3;flex-wrap:wrap}
   .vrset-row:first-of-type{border-top:0}
+  .vrset-row .ao-modes{margin-left:auto}
+  .vrcyc{flex:1 1 100%;display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer}
+  .vrcyc input{width:15px;height:15px;flex:none;accent-color:#15171c;margin:0}
   .vrset-l{min-width:0;flex:1}
   .vrset-l b{display:block;font-size:13.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vrset-l .small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
@@ -681,7 +725,7 @@
   .ao-sw.on{background:var(--green-soft);border-color:#bfe3cf;color:var(--green)}
   .ao-sw.on i::after{background:var(--green)}
   .ao-sw:disabled{opacity:.55;cursor:default}
-  /* 장부별 주문 모드 3단(수동 OFF · 반자동 · 자동주문) */
+  /* 장부별 주문 모드 3단(수동 · 반자동 · 자동) */
   .ao-row{flex-wrap:wrap}
   .ao-modes{flex:none;display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;
     background:#f4f6f9;gap:0}
@@ -1049,6 +1093,14 @@
     background:var(--leaf-bg); color:var(--ok); font-size:12.5px; line-height:1.5}
   #tab-vr .sheetdone b{color:var(--ok); font-weight:700}
   #tab-vr .sheetdone .sub{display:block; margin-top:3px; font-family:var(--mono); font-size:11px; color:var(--leaf)}
+  /* 괴리 구간(특별 LOC) 안내 */
+  #tab-vr .gapbanner{margin:8px 10px 0; padding:10px 12px; border:1px solid #f0dcae; border-radius:12px;
+    background:#fff8e8; color:#7a5500; font-size:12.5px; line-height:1.6; display:grid; gap:3px}
+  #tab-vr .gapbanner b{color:#6b4a00; font-size:13px; font-weight:800}
+  #tab-vr .gapbanner span{display:block; font-weight:600}
+  #tab-vr .gapbanner i{display:block; margin-top:2px; font-style:normal; font-size:11.5px; color:#8a6a20; opacity:.9}
+  #tab-vr .row.gap_loc{background:#fffdf5}
+  #tab-vr .row.gap_loc .price .gaploc{color:#8a5a00; font-weight:700}
   #tab-vr .row.done{cursor:default; background:rgba(0,0,0,.022)}
   #tab-vr .row.done:active{background:rgba(0,0,0,.022)}
   #tab-vr .row.done .qty b{color:var(--muted); font-weight:500}
@@ -1493,14 +1545,8 @@
   </div>
 </header>
 
-<!-- 최상단 자동 상태 배지 — 누르면 설정 탭의 해당 영역으로 이동한다(여기서 바꾸지 않는다) -->
-<div class="statusbar" id="statusBar">
-  <button type="button" class="stbadge" id="badgeAutoV4" data-go="settings-auto"
-    title="설정 탭의 주문 모드(OFF·반자동·자동주문) 영역으로 이동">무매 수동 <b>OFF</b></button>
-  <button type="button" class="stbadge" id="badgeAutoVr" data-go="settings-vr"
-    title="설정 탭의 VR 자동 영역으로 이동">VR 자동 <b>—</b></button>
-  <span class="sbnote" id="statusNote"></span>
-</div>
+<!-- 최상단 자동 상태 배지 — 등록된 모든 포트폴리오(무매·VR)를 하나씩. 누르면 설정 탭의 해당 영역으로 이동한다(여기서 바꾸지 않는다) -->
+<div class="statusbar" id="statusBar"></div>
 
 <div class="app">
   <aside class="side">
@@ -1541,10 +1587,21 @@
 
     <!-- ═══════════ 무한매수 V4 ═══════════ -->
     <section class="tab" id="tab-v4">
-      <!-- 자동 주문 스위치는 설정 탭의 장부별 스위치 하나로만 쓴다(상단 배너 없음) -->
+      <!-- ═══ 목록: 등록된 무매 장부 개요 (VR 탭과 같은 구조) ═══ -->
+      <div id="v4Overview">
+        <div class="v4meta"><span id="v4ListMeta">장부 —</span><span id="v4ListMeta2"></span></div>
+        <div class="v4cards" id="v4Cards"></div>
+        <button class="addpf" id="v4AddBtn" type="button">＋ 새 장부 추가</button>
+        <p class="v4notice">카드를 누르면 그 장부의 대시보드·오늘 주문표·거래 내역이 열립니다. 등록된 장부는 각자 주문 모드대로 함께 돌아갑니다.</p>
+      </div>
 
-      <!-- 여러 포트폴리오를 쓸 때만 보이는 전환 칩 -->
-      <div class="pfs" id="pfChips" hidden></div>
+      <!-- ═══ 상세: 고른 장부의 화면 ═══ -->
+      <div id="v4Detail" hidden>
+      <div class="v4dbar">
+        <button class="back" id="v4BackBtn" type="button" aria-label="목록으로">←</button>
+        <div class="dtitle"><b id="v4DName">—</b><span id="v4DSub"></span></div>
+        <span class="dmode" id="v4DMode"></span>
+      </div>
 
       <!-- ═══ 빠른 실행: 수동 주문 · 잔고 새로고침 · 생체 잠금 ═══ -->
       <div class="quick" id="quickCard">
@@ -1606,6 +1663,7 @@
           </div>
         </div>
       </div>
+      </div><!-- /#v4Detail -->
     </section>
 
     <!-- ═══════════ VR ═══════════ -->
@@ -1738,7 +1796,7 @@
               </select></label>
             </div>
             <div class="grid3">
-              <label class="f">매매구분<span style="font-weight:700;color:var(--ink)">지정가(00) 고정</span><input type="hidden" id="l_trde" value="00"></label>
+              <label class="f">매매구분<span style="font-weight:700;color:var(--ink)">지정가(00) · 괴리 LOC(30)</span><input type="hidden" id="l_trde" value="00"></label>
               <label class="f">예약 시작<input id="l_start" type="date" disabled title="예약 기간은 실행 시 이 VR의 이번 사이클 기간으로 보냅니다"></label>
               <label class="f">예약 종료<input id="l_end" type="date" disabled title="예약 기간은 실행 시 이 VR의 이번 사이클 기간으로 보냅니다"></label>
             </div>
@@ -2104,20 +2162,16 @@
       <div class="setpane" data-pane="v4">
         <div class="set-grid">
 
-        <!-- 주문 모드 = 수동 OFF · 반자동 · 자동주문 -->
+        <!-- 주문 모드 = 수동 · 반자동 · 자동 -->
         <div class="card set-card" id="setAutoCard">
           <div class="set-head">
-            <h3>주문 모드 · OFF · 반자동 · 자동주문</h3>
+            <h3>주문 모드 · 수동 / 반자동 / 자동</h3>
             <span class="pill" id="setAutoPill">—</span>
           </div>
-          <p class="set-desc">장부마다 주문을 어떻게 낼지 정합니다. 바꾸면 비공개 저장소 <b>v4/state.json</b>의 그 장부에 바로 저장돼요.</p>
+          <p class="set-desc">장부마다 주문을 어떻게 낼지 정합니다. 바꾸면 비공개 저장소 <b>v4/state.json</b>의 그 장부에 바로 저장돼요.
+            <button class="qm" type="button" data-help="setModes" aria-label="주문 모드 설명 보기">!</button></p>
           <div class="set-body" id="setAutoBody"></div>
-          <div class="mode-legend">
-            <div><b>수동 OFF</b><span>자동 주문·22:00 확인 알림 없음. 17·22시 외화RP 잔고 점검 알림만 오고, 주문은 무한매수 탭에서 직접 넣습니다.</span></div>
-            <div><b>반자동</b><span>평일 <b>22:00</b>에 오늘 주문표·실계좌 매수가능금액·실제 한투 API 주문 명령을 푸시. 알림을 누르면 확인창이 열리고 <b>[이대로 한투 주문 실행]</b>을 눌러야 주문이 나갑니다.</span></div>
-            <div><b>자동주문</b><span>평일 <b>21·22·23시</b>(개장 30분 전 창)에 확인 없이 바로 한투 주문을 보내고 결과를 푸시. 잔고가 모자라면 주문을 미루고 알립니다.</span></div>
-          </div>
-          <p class="set-tip">반자동·자동주문 모두 <b>장부별</b>로 따로 정합니다. 반자동 장부는 정기 실행이 절대 대신 주문하지 않아요 — 확인창에서만 나갑니다.</p>
+          <p class="set-tip"><b>수동</b> 자동 실행 없음 · <b>반자동</b> 22:00 확인 알림 → 확인창에서 주문 · <b>자동</b> 21·22·23시 정기 실행이 바로 주문</p>
         </div>
 
         <!-- 포트폴리오 관리(지우기) -->
@@ -2171,12 +2225,13 @@
 
           <div class="card set-card" id="setVrAutoCard">
             <div class="set-head">
-              <h3>사이클 자동 정산 · 주문</h3>
+              <h3>주문 모드 · 수동 / 반자동 / 자동</h3>
               <span class="pill" id="setVrAutoPill">—</span>
             </div>
-            <p class="set-desc">VR마다 <b>사이클이 끝나면 자동으로 정산하고 다음 사이클 주문표를 내보낼지</b> 정합니다. 켜 둔 VR만 다음 사이클 주문이 자동으로 나가요. 저장하면 비공개 저장소 <b>vr/state.json</b>의 그 VR 프로필에 기록됩니다.</p>
+            <p class="set-desc">VR마다 주문을 어떻게 낼지 정합니다. 저장하면 비공개 저장소 <b>vr/state.json</b>의 그 VR 프로필에 <b>order_mode</b>로 기록되고, 예약 실행(<b>20:00</b>)이 이 값을 읽어 따릅니다.
+              <button class="qm" type="button" data-help="setVrModes" aria-label="VR 주문 모드 설명 보기">!</button></p>
             <div class="set-body" id="setVrAutoBody"></div>
-            <p class="set-tip" id="setVrAutoTip">예약 실행이 <b>사이클 종료일</b>에 이 값을 읽어 정산·다음 주문을 진행합니다.</p>
+            <p class="set-tip" id="setVrAutoTip">예약 실행이 <b>사이클 종료일</b>에 사이클 자동 정산 값을 읽어 정산·다음 주문을 진행합니다.</p>
           </div>
 
           <div class="card set-card">
@@ -2446,7 +2501,17 @@ function openTerm(key){
    용어 칩과 같은 팝업(termPop)을 쓴다. 화면 문구는 짧게, 자세한 설명은 누르면 보이게. */
 const HELP = {
   vruSheet:{n:'주문표 사용법', d:'한 줄이 주문 한 건입니다. 줄을 누르면 선택이 켜지고 꺼집니다. ↗는 그 줄만, 아래 [당일 지정가]·[기간 잔량 예약]은 선택한 줄 전체를 주문합니다.\n표는 사이클 기준으로 고정되고, 이미 예약·체결된 줄은 잠깁니다.'},
-  vruWarn:{n:'주문 방식 · 확인하지 않는 것', d:''}   /* VR 주문표를 그릴 때 채운다 */
+  vruWarn:{n:'주문 방식 · 확인하지 않는 것', d:''},   /* VR 주문표를 그릴 때 채운다 */
+  setModes:{n:'주문 모드 — 수동 · 반자동 · 자동',
+    d:'수동 — 자동 실행과 22:00 확인 알림이 없습니다. 17·22시 외화RP 잔고 점검 알림만 오고, 주문은 무한매수 탭에서 직접 넣습니다.\n' +
+      '반자동 — 평일 22:00에 오늘 주문표·실계좌 매수가능금액·한투 API 주문 명령이 담긴 확인 알림이 옵니다. 알림을 누르면 확인창이 열리고 [이대로 한투 주문 실행]을 눌러야 주문이 나갑니다.\n' +
+      '자동 — 평일 21·22·23시(개장 30분 전 창)에 확인 없이 바로 한투 주문을 보냅니다. 잔고가 모자라면 주문을 미루고 알립니다.\n' +
+      '모드는 장부마다 따로 정합니다. 반자동 장부는 정기 실행이 절대 대신 주문하지 않습니다.'},
+  setVrModes:{n:'VR 주문 모드 — 수동 · 반자동 · 자동',
+    d:'수동 — 예약 실행이 이 VR을 건너뜁니다. 주문·정산은 앱에서 직접 합니다.\n' +
+      '반자동 — 20:00 예약 실행이 오늘 보낼 예약주문을 계산해 알림으로 보여 주기만 하고, 전송은 앱의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.\n' +
+      '자동 — 20:00 예약 실행이 확인 없이 키움으로 예약주문을 보냅니다.\n' +
+      '사이클 자동 정산 체크 — 사이클 종료일에 정산하고 다음 사이클 주문표를 만듭니다(주문 전송과는 별개).'},
 };
 function openHelp(key){
   const t = HELP[key];
@@ -2765,7 +2830,7 @@ function showTab(t){
   if(fab) fab.hidden = (t !== 'v4');
   if(t==='settings') renderSettings();
   if(t==='briefing') renderBriefing();
-  if(t==='v4'){ try{ renderV4Chart(); }catch(e){} }   /* 숨어 있는 동안 잰 폭을 다시 잰다 */
+  if(t==='v4'){ renderV4(); try{ renderV4Chart(); }catch(e){} }   /* 숨어 있는 동안 잰 폭을 다시 잰다 */
   if(t==='vr') renderVR();
   /* VR 탭을 떠나면 그 탭에서 열어 둔 마법사·팝업을 닫는다(스크롤 잠금이 남지 않게) */
   if(t!=='vr' && typeof vru_closeWizard === 'function'){
@@ -2822,14 +2887,13 @@ function localDash(pf){
 }
 
 /* 지금 쓸 수 있는 포트폴리오 목록 — state.json의 portfolios가 정본, 없으면 스냅샷.
-   auto(자동 주문)는 장부별 값, dash·plan·trade_log는 data.json 스냅샷에서 가져온다. */
-/* ═══════════ 주문 모드 3단 — 수동 OFF · 반자동 · 자동주문 ═══════════
+   auto(자동)는 장부별 값, dash·plan·trade_log는 data.json 스냅샷에서 가져온다. */
+/* ═══════════ 주문 모드 3단 — 수동 · 반자동 · 자동 ═══════════
+   무매와 VR이 같은 말을 쓴다: 수동(off) · 반자동(semi) · 자동(auto).
    저장은 장부에 order_mode 한 칸 + 옛 스위치 두 개(auto_order_enabled·confirm_before_order).
    스위치가 있으면 스위치를 먼저 읽는다 — 예전 화면(캐시된 페이지)이 스위치만 바꿔도 먹히게. */
 const ORDER_MODES = ['off', 'semi', 'auto'];
-const MODE_KO = {off:'수동 OFF', semi:'반자동', auto:'자동주문'};
-const MODE_BADGE = {off:'무매 수동', semi:'무매', auto:'무매 자동'};
-const MODE_BADGE_VAL = {off:'OFF', semi:'반자동', auto:'ON'};
+const MODE_KO = {off:'수동', semi:'반자동', auto:'자동'};
 function pfMode(p){
   if(!p) return 'off';
   if(typeof p.auto_order_enabled === 'boolean')
@@ -2905,25 +2969,96 @@ function pfList(){
     active: p.active || p.id === cur2}));
 }
 
-function renderPfChips(){
-  const box = $('pfChips');
+/* ═══════════ 무매 장부 — 목록(개요) → 상세 ═══════════
+   VR 탭과 같은 구조다. 첫 화면은 등록된 장부 카드 목록이고, 카드를 누르면 그 장부의
+   상세(대시보드·오늘 주문표·거래 내역)가 열린다. ?confirm=v4 처럼 특정 장부로 바로
+   들어오는 딥링크는 그 장부의 상세를 바로 연다. */
+let V4_VIEW = 'overview';                 /* 'overview' | 'detail' */
+try{ const v = sessionStorage.getItem('v4.view'); if(v === 'detail') V4_VIEW = v; }catch(e){}
+function v4SetView(v, scroll){
+  V4_VIEW = (v === 'detail') ? 'detail' : 'overview';
+  try{ sessionStorage.setItem('v4.view', V4_VIEW); }catch(e){}
+  syncV4View();
+  if(scroll) window.scrollTo({top:0, behavior:'smooth'});
+}
+/* 목록/상세 중 어느 쪽을 보여 줄지 */
+function syncV4View(){
+  const open = (V4_VIEW === 'detail');
+  const ov = $('v4Overview'), det = $('v4Detail');
+  if(ov) ov.hidden = open;
+  if(det) det.hidden = !open;
+  const fab = $('pfNewBtn');
+  const tab4 = document.getElementById('tab-v4');
+  const on4 = !!(tab4 && tab4.classList.contains('on'));
+  if(fab) fab.hidden = open || !on4;
+}
+/* 장부 카드 목록 — 이름 · 종목 배지(색) · T값 · 보유·평단·평가 · 주문 모드 */
+function renderV4Cards(){
+  const box = $('v4Cards');
   if(!box) return;
   const list = pfList();
-  if(list.length < 2){ box.hidden = true; box.innerHTML = ''; return; }
-  box.hidden = false;
-  box.innerHTML = list.map(p=>{
-    const t = pfTone(p);
-    const style = '--tc:' + t.c + ';--tbg:' + t.bg + ';--tl:' + t.ln
-      + (p.active ? ';background:' + t.c + ';border-color:' + t.c + ';color:#fff' : '');
-    const nm = String(p.name || p.id);
-    const sym = String(p.symbol || '');
-    const sub = (sym && sym.toUpperCase() === nm.toUpperCase() ? '' : esc(sym) + ' · ') + num(p.H,0) + '주';
-    return `<button type="button" data-pf="${esc(p.id)}" class="${p.active?'on':''}" style="${style}"
-      title="${esc(sym + ' · ' + (p.tag||''))}">
-      <i class="dot"></i>${esc(nm)}<span class="s">${sub}</span></button>`;
-  }).join('');
-  box.querySelectorAll('button').forEach(b=>{ b.onclick = ()=>pfAskSwitch(b.dataset.pf); });
+  if(!list.length){
+    box.innerHTML = '<div class="v4c-empty">아직 등록된 장부가 없습니다.<br>아래 <b>＋ 새 장부 추가</b>로 첫 장부를 만들어 주세요.</div>';
+  }else{
+    box.innerHTML = list.map(p=>{
+      const t = pfTone(p);
+      const m = p.mode || 'off';
+      const H = Number(p.H) || 0, A = Number(p.A) || 0, P = Number(p.P) || 0;
+      const val = H * (P > 0 ? P : A);
+      const nm = String(p.name || p.id);
+      return `<article class="v4card ${p.active ? 'sel' : ''}" data-pf="${esc(p.id)}" style="--tc:${t.c}"
+        role="button" tabindex="0" aria-label="${esc(nm + ' 장부 열기')}">
+        <div class="v4c-top">
+          ${pfBadge(p)}
+          <span class="v4c-name">${esc(nm)}</span>
+          <span class="v4c-mode ${m==='auto' ? 'on' : m}">${modeKo(m)}</span>
+        </div>
+        <div class="v4c-big"><span class="lbl">T</span><b>${num(p.T, 3)}</b><span class="s">/ ${num(p.S, 0)} 분할</span></div>
+        <div class="v4c-stats">
+          <div><span>보유</span><b>${num(H, 0)}주</b></div>
+          <div><span>평단</span><b>${H ? usd(A) : '—'}</b></div>
+          <div><span>평가</span><b>${usd(val)}</b></div>
+        </div>
+      </article>`;
+    }).join('');
+    box.querySelectorAll('.v4card').forEach(function(card){
+      const open = function(){ v4OpenPf(card.dataset.pf); };
+      card.onclick = open;
+      card.onkeydown = function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(); } };
+    });
+  }
+  const onN = list.filter(p=>p.mode !== 'off').length;
+  const lm = $('v4ListMeta');
+  if(lm) lm.textContent = '장부 ' + list.length + '개';
+  const lm2 = $('v4ListMeta2');
+  if(lm2) lm2.textContent = list.length ? (onN ? (onN + '개 자동·반자동') : '모두 수동') : '';
+
+  /* 상세 머리 — 지금 화면에 올린 장부 */
+  const v = (DATA && DATA.v4) || {};
+  const pf = v.portfolio || {};
+  const m = pfMode(pf);
+  const dn = $('v4DName');
+  if(dn) dn.textContent = (pf.name || pf.symbol || pf.id || '—');
+  const ds = $('v4DSub');
+  if(ds) ds.textContent = [pf.symbol, pf.tag, (pf.exchange || '')].filter(Boolean).join(' · ');
+  const dm = $('v4DMode');
+  if(dm){
+    dm.className = 'dmode ' + (m === 'auto' ? 'on' : m);
+    dm.textContent = modeKo(m);
+  }
 }
+/* 카드 클릭 — 지금 장부면 상세로, 다른 장부면 전환 확인 → 그 장부 상세로 */
+function v4OpenPf(id){
+  const hit = pfList().find(p=>p.id === id);
+  if(!hit) return;
+  if(hit.active){ v4SetView('detail', true); renderV4(); return; }
+  pfAskSwitch(id);
+}
+function v4BackToList(){ v4SetView('overview', true); renderV4(); }
+(function(){
+  const b = $('v4BackBtn'); if(b) b.onclick = v4BackToList;
+  const a = $('v4AddBtn'); if(a) a.onclick = function(){ wizOpen(); };
+})();
 
 /* 전환 확인 → state.json의 portfolio를 그 포트폴리오로 바꾼다 */
 function pfAskSwitch(id){
@@ -2932,13 +3067,14 @@ function pfAskSwitch(id){
   const card = $('modalCard');
   card.className = 'modal-card';
   card.innerHTML = `
-    <h3>${esc(t.name || id)} 로 바꿀까요?</h3>
-    <p>화면에 보이는 장부를 바꿉니다. 등록된 다른 장부도 각자 설정대로 함께 정산·주문이 돌아갑니다.</p>
+    <h3>${esc(t.name || id)} 장부로 바꿀까요?</h3>
+    <p>화면에 보이는 장부를 바꾸고 그 장부의 상세를 엽니다. 등록된 다른 장부도 각자 설정대로 함께 정산·주문이 돌아갑니다.</p>
     <div class="kv"><span>종목</span><b>${esc(t.symbol || '—')}</b></div>
     <div class="kv"><span>보유</span><b>${num(t.H,0)}주 · 평단 ${usd(t.A)}</b></div>
+    <div class="kv"><span>주문 모드</span><b>${modeKo(t.mode || 'off')}</b></div>
     <div class="kv"><span>저장 위치</span><b>firegate-auto · v4/state.json</b></div>
     <div class="btns"><button class="btn line" id="mCancel">취소</button>
-      <button class="btn primary" id="mOk">바꾸기</button></div>`;
+      <button class="btn primary" id="mOk">바꾸고 열기</button></div>`;
   $('modal').hidden = false;
   $('mCancel').onclick = closeModal;
   $('mOk').onclick = async ()=>{ closeModal(); await pfDoSwitch(id); };
@@ -2946,18 +3082,27 @@ function pfAskSwitch(id){
 
 async function pfDoSwitch(id){
   const full = (STATE && Array.isArray(STATE.portfolios)) ? STATE.portfolios.find(p=>p && p.id === id) : null;
-  if(!full){ toast('그 포트폴리오의 장부를 찾지 못했어요. 새로고침한 뒤 다시 해주세요.'); return; }
   if(MODE === 'sample'){
-    applyPortfolio(JSON.parse(JSON.stringify(full)));
-    toast('미리보기 — ' + (full.name || id) + ' 로 바꿨어요(저장 안 됨).');
+    /* 미리보기는 state가 없으니 샘플 목록에서 같은 장부를 화면에만 올린다(저장 안 됨) */
+    const flat = (DATA && DATA.v4 && Array.isArray(DATA.v4.portfolios))
+      ? DATA.v4.portfolios.find(p=>p && p.id === id) : null;
+    if(flat) applyPortfolio(pfFromFlat(flat));
+    V4_VIEW = 'detail';
+    try{ sessionStorage.setItem('v4.view', V4_VIEW); }catch(e){}
+    syncV4View();
+    toast('미리보기 — ' + (id) + ' 장부를 열었어요(저장 안 됨).');
     return;
   }
+  if(!full){ toast('그 포트폴리오의 장부를 찾지 못했어요. 새로고침한 뒤 다시 해주세요.'); return; }
   if(MODE !== 'live' || !TOKEN){ openGate(null); return; }
   toast('바꾸는 중…');
   try{
     const st = await pfSave(JSON.parse(JSON.stringify(full)), 'v4: 포트폴리오 전환 → ' + id + ' (InfiniVR PWA)');
     STATE = st;
-    mergeState(); saveCache(); renderAll();
+    mergeState(); saveCache();
+    V4_VIEW = 'detail';
+    try{ sessionStorage.setItem('v4.view', V4_VIEW); }catch(e){}
+    renderAll();
     toast('화면 장부를 ' + (full.name || id) + '로 바꿨어요 (등록된 모든 장부는 각자 설정대로 함께 돌아갑니다).');
   }catch(err){
     toast(pfErrText(err));
@@ -3092,9 +3237,13 @@ function applyPfDelete(st, pid){
 
 function pfFromFlat(p){
   const cap = Number(p.capital || 0);
+  /* 주문 모드도 함께 올린다 — 안 올리면 상세 헤더·배지가 '수동'으로 보인다 */
+  const mode = (ORDER_MODES.indexOf(String(p.order_mode || '')) >= 0) ? String(p.order_mode)
+    : (p.auto_order_enabled ? (p.confirm_before_order ? 'semi' : 'auto') : 'off');
   return {id:p.id, name:p.name || p.alias || p.symbol || p.id, symbol:p.symbol, exchange:p.exchange || 'AMEX',
     tag:p.tag, version:p.version || '4.0', S:p.S, tau:p.tau, fee:p.fee, capital:cap,
-    created_at:p.created_at, auto_order_enabled:!!p.auto_order_enabled,
+    created_at:p.created_at, auto_order_enabled:mode !== 'off', confirm_before_order:mode === 'semi',
+    order_mode:mode,
     book:{H:Number(p.H || 0), A:Number(p.A || 0), R:Number(p.R || 0), T:Number(p.T || 0), rev:!!p.rev,
           recent:[], P:(p.P == null ? null : Number(p.P)), rounds:0, cap:cap, cap_total:cap}};
 }
@@ -3215,6 +3364,7 @@ function pfDeleteLocal(pid, label){
     if(rest.length) applyPortfolio(pfFromFlat(rest[0]));
   }
   renderPfChips(); renderSettings(); renderMeta();
+  if(!pfList().length) v4SetView('overview', false);
   toast('미리보기 — ' + label + ' 장부를 지웠어요(저장 안 됨).');
 }
 
@@ -3517,9 +3667,9 @@ function renderV4Sheet(v){
   if(warnBox){
     const w = [];
     const curPfMode = pfMode((v.portfolio || {}));
-    if(curPfMode === 'off') w.push('<b>주문 모드 수동 OFF</b> — 자동 주문·22:00 확인 알림을 보내지 않습니다. 주문은 무한매수 탭에서 직접 넣습니다.');
+    if(curPfMode === 'off') w.push('<b>주문 모드 수동</b> — 자동 실행·22:00 확인 알림을 보내지 않습니다. 주문은 무한매수 탭에서 직접 넣습니다.');
     else if(curPfMode === 'semi') w.push('<b>주문 모드 반자동</b> — 평일 22:00에 확인 알림이 오고, 확인창의 [이대로 한투 주문 실행]을 눌러야 주문이 나갑니다.');
-    else w.push('<b>주문 모드 자동주문</b> — 평일 21·22·23시 정기 실행이 확인 없이 바로 주문합니다. 잔고가 모자라면 주문을 미루고 알립니다.');
+    else w.push('<b>주문 모드 자동</b> — 평일 21·22·23시 정기 실행이 확인 없이 바로 주문합니다. 잔고가 모자라면 주문을 미루고 알립니다.');
     if(plan && (plan.kind === 'reverse')) w.push('<b>리버스 모드</b> — 폭락 대비 사다리는 기본 주문에 없습니다. 매수표의 <b>선택 추가</b> 줄을 체크해야 함께 나갑니다(기본 주문이 나간 뒤에는 그 줄만 따로 낼 수 있어요).');
     const dup = v4dupInfo((v.portfolio||{}), plan);
     if(dup.warn) w.push('<b>중복 주문 방지</b> — ' + esc(dup.text));
@@ -3600,6 +3750,9 @@ function renderV4Sheet(v){
 }
 
 function renderV4(){
+  /* 목록·상세 전환과 장부 카드는 데이터가 없어도 그린다(STATE만으로도 가능) */
+  renderV4Cards();
+  syncV4View();
   if(!DATA || !DATA.v4) return;
   const v = DATA.v4;
   const pf = v.portfolio || {};
@@ -3688,7 +3841,8 @@ function renderV4(){
   renderV4Trades();
   renderV4Chart();
   renderV4Runs();
-  renderPfChips();
+  renderV4Cards();
+  syncV4View();
   renderQuick();
 }
 
@@ -4558,7 +4712,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v17';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v20';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -4766,7 +4920,7 @@ function openBioModal(){
     <div class="kv"><span>지금 상태</span><b>${on ? '켜짐 — 앱을 열 때 확인' : (bioElsewhere() ? '다른 주소에서 등록됨' : '꺼짐')}</b></div>
     <div class="kv"><span>이 브라우저</span><b>${webauthnOk() ? '지원함' : '지원 안 함'}</b></div>
     ${bioElsewhere() ? `<div class="kv"><span>등록된 주소</span><b>${esc(BIO.rpId)}</b></div>` : ''}
-    <p>켜면 <b>앱을 열 때</b>, 그리고 <b>수동 주문</b>·<b>자동 주문 ON</b>·<b>VR 예약주문</b>·<b>장부/사이클/시간 저장</b> 직전에 지문이나 얼굴로 한 번 더 확인합니다.
+    <p>켜면 <b>앱을 열 때</b>, 그리고 <b>수동 주문</b>·<b>자동 모드 전환</b>·<b>VR 예약주문</b>·<b>장부/사이클/시간 저장</b> 직전에 지문이나 얼굴로 한 번 더 확인합니다.
       확인은 이 기기 안에서만 이뤄지고 생체 정보는 서버로 보내지 않아요.</p>
     <div class="btns">
       <button class="btn line" id="bioCancel">닫기</button>
@@ -5515,7 +5669,7 @@ $('refreshAccountBtn').onclick = dispatchBalance;
 
 /* ═══════════ 주문 모드 3단 — 장부별(설정 탭) ═══════════ */
 const MODE_DESC = {
-  off: '자동 주문·22:00 확인 알림이 없습니다. 17·22시 외화RP 잔고 점검 알림만 오고, 주문은 무한매수 탭에서 직접 넣습니다.',
+  off: '자동 실행·22:00 확인 알림이 없습니다. 17·22시 외화RP 잔고 점검 알림만 오고, 주문은 무한매수 탭에서 직접 넣습니다.',
   semi: '평일 <b>22:00</b>에 오늘 주문표·실계좌 매수가능금액·<b>실제 한투 API 주문 명령</b>이 담긴 확인 알림이 옵니다. 알림을 누르면 <b>주문 확인창</b>이 열리고 <b>[이대로 한투 주문 실행]</b>을 눌러야 주문이 나갑니다 — 확인 없이 자동으로 나가는 주문은 없습니다.',
   auto: '⚠️ 확인 없이 바로 주문이 나갑니다. 평일 <b>21·22·23시</b>(개장 30분 전 창)에 그날 주문표대로 한투 주문을 보내고 결과를 알립니다. 잔고가 모자라면 주문을 미루고 알립니다.'
 };
@@ -5566,7 +5720,7 @@ function applyPfMode(st, pid, mode){
   if(!isActive && !rec) throw new Error('NOPF');
   const put = (p)=>{
     p.order_mode = m;
-    p.auto_order_enabled = m !== 'off';      // 수동 OFF만 꺼짐(반자동도 자동 주문 계열)
+    p.auto_order_enabled = m !== 'off';      // 수동만 꺼짐(반자동도 자동 실행 계열)
     p.confirm_before_order = m === 'semi';   // 확인 후 주문 = 반자동
   };
   if(isActive) put(st.portfolio);
@@ -5625,9 +5779,9 @@ async function setPfMode(pid, mode){
     mergeState();
     saveCache();
     renderV4(); renderSettings(); renderStatusBar(); renderBriefing();
-    toast(m === 'off' ? ('주문 모드 수동 OFF — ' + pid + ' 자동 주문·확인 알림을 보내지 않습니다.')
+    toast(m === 'off' ? ('주문 모드 수동 — ' + pid + ' 자동 실행·확인 알림을 보내지 않습니다.')
       : m === 'semi' ? ('반자동 — ' + pid + ' 평일 22:00 확인 알림이 오고, 확인창에서 실행합니다.')
-      : ('자동주문 — ' + pid + ' 평일 21·22·23시에 확인 없이 주문이 나갑니다.'));
+      : ('자동 — ' + pid + ' 평일 21·22·23시에 확인 없이 주문이 나갑니다.'));
     return true;
   }catch(err){
     const code = (err && err.message) || 'ERR';
@@ -6293,6 +6447,73 @@ function vru_rowState(p, side, row){
   }
   return '';
 }
+/* ── 괴리 구간(특별 LOC) — 엔진(vr/engine.py)과 같은 규칙 ─────────────────────
+   직전 종가가 매수 1줄보다 낮으면 사다리 대신 사이클 첫 거래일(월요일) 하루 LOC 한 줄,
+   첫 매도점이 현재가 대비 +30%를 넘으면 이번 사이클 매도는 예약하지 않는다. */
+function vru_gapStatus(p){
+  const q = vru_sheetBase(p);
+  const price = Number(q.price) || 0;
+  const H = Math.floor(Number(q.H) || 0);
+  const g = {applied:false, price:price, buy_rule:'ladder', buy_reason:'', sell_rule:'ladder',
+             sell_reason:'', buy_first:0, sell_first:0, loc:null};
+  if(!(price > 0) || !(H > 0)) return g;
+  g.buy_first = vru_ladderPrice(q, 'buy', H + 1);
+  g.sell_first = vru_ladderPrice(q, 'sell', H);
+  const cyc = q.cycStart || vru_todayStr();
+  const mdSlash = String(cyc).slice(5,7) + '/' + String(cyc).slice(8,10);
+  if(g.buy_first > 0 && price < g.buy_first){
+    const locPrice = Math.min(Math.ceil(price * 1.11), g.buy_first);
+    const pool = Math.max(0, Number(q.pool) || 0);
+    const poolCap = locPrice > 0 ? Math.floor(pool / locPrice) : 0;
+    const dep = (String(q.kind || '') === 'accum') ? Math.abs(Number(q.deposit) || 0) : 0;
+    const depQty = (dep > 0 && locPrice > 0) ? Math.max(1, Math.round(dep / locPrice)) : 0;
+    let qty = depQty > 0 ? Math.min(poolCap, depQty) : poolCap;
+    qty = Math.max(0, qty);
+    const cash = vru_pyRound(locPrice * qty, 2);
+    g.buy_rule = 'gap_loc';
+    g.applied = true;
+    g.loc = {date:cyc, price:locPrice, qty:qty, pool_cap:poolCap, dep_qty:depQty, cash:cash,
+             after:H + qty, pool_after:vru_pyRound(pool - cash, 2)};
+    const dayKo = '월화수목금토일'.charAt(vru_kWeekday(cyc)) + '요일(' + mdSlash + ')';
+    if(qty > 0){
+      g.buy_reason = '현재가(' + vru_usd(price) + ') < 매수 1줄(' + vru_usd(g.buy_first) + ') 괴리 → '
+        + dayKo + ' 하루 LOC ' + vru_usd(locPrice) + ' × ' + vru_n0(qty) + '주(직전종가 +11% 올림)';
+    }else{
+      g.buy_reason = '현재가(' + vru_usd(price) + ') < 매수 1줄(' + vru_usd(g.buy_first) + ') 괴리지만 '
+        + 'Pool ' + vru_usd(pool) + '이(가) 모자라 ' + dayKo + ' 하루 LOC 매수 주문이 없습니다';
+    }
+  }
+  if(g.sell_first > 0 && g.sell_first > price * 1.30){
+    g.sell_rule = 'skip_over_30pct';
+    g.applied = true;
+    g.sell_reason = '첫 매도점(' + vru_usd(g.sell_first) + ')이 현재가(' + vru_usd(price)
+      + ') 대비 +30% 초과 → 이번 사이클 매도 보류';
+  }
+  return g;
+}
+/* 괴리 LOC 한 줄 — 표·확인창·전송이 같은 모양을 쓴다 */
+function vru_gapRow(g){
+  if(!g || g.buy_rule !== 'gap_loc' || !g.loc || !(g.loc.qty > 0)) return null;
+  const L = g.loc;
+  return {side:'buy', idx:0, qty:L.qty, after:L.after, price:L.price, cash:L.cash,
+          poolAfter:L.pool_after, denom:L.after, special:'gap_loc', date:L.date};
+}
+/* 그 탭에서 실제로 다룰 행 — 괴리 규칙 적용(이미 예약·체결된 줄은 그대로 남긴다) */
+function vru_appliedRows(p, side){
+  const rows = (vru_buildLadder(vru_sheetBase(p), side) || {rows:[]}).rows || [];
+  const g = vru_gapStatus(p);
+  if(side === 'buy' && g.buy_rule === 'gap_loc'){
+    const loc = vru_gapRow(g);
+    const keep = rows.filter(r=> !!vru_rowState(p, 'buy', r)
+      && !(loc && vru_pyRound(r.price, 2) === vru_pyRound(loc.price, 2)));
+    return (loc ? [loc] : []).concat(keep);
+  }
+  if(side === 'sell' && g.sell_rule === 'skip_over_30pct'){
+    return rows.filter(r=> !!vru_rowState(p, 'sell', r));
+  }
+  return rows;
+}
+
 function vru_markOrders(side, rows, status){  if(!vru_P) return;
   const s = vru_sheetOf(vru_P);
   const at = new Date().toISOString();
@@ -6394,6 +6615,7 @@ function vru_addTrade(t){
 /* ---------- 상태 ---------- */
 let vru_PROFS = {}, vru_IDS = [], vru_PID = null, vru_P = null;
 let vru_LADDER = {buy:[], sell:[], note:''};
+let vru_GAP = null;                       /* 괴리 구간 판별 결과(표·배너·전송이 함께 쓴다) */
 let vru_SEL = {buy:[], sell:[]};
 let vru_LADDER_SIG = {buy:'\u0000', sell:'\u0000'};
 let vru_TAB = 'buy';
@@ -6567,10 +6789,13 @@ function vru_renderSheet(){
       const ord = vru_n0(r.qty) + '주 ' + (vru_TAB==='buy' ? '매수' : '매도');
       const badge = st === 'filled' ? '<span class="stt filled">체결 완료</span>'
         : (st === 'reserved' ? '<span class="stt reserved">예약 완료</span>' : '');
-      return `<div class="row ${vru_TAB} ${sel?'sel':''} ${done?('done '+st):''}" data-i="${i}"${done?' aria-disabled="true"':''}>
+      const how = r.special === 'gap_loc'
+        ? `<i class="gaploc">1일 LOC · ${dot(r.date)} 하루 · 직전종가 +11%</i>`
+        : `<i>${(vru_TAB==='buy'?'최소':'최대')}밴드 ÷ ${vru_n0(r.denom)}</i>`;
+      return `<div class="row ${vru_TAB} ${sel?'sel':''} ${done?('done '+st):''} ${r.special || ''}" data-i="${i}"${done?' aria-disabled="true"':''}>
         <span class="box"></span>
         <span class="qty"><b>${vru_n0(total)}주</b><i>${ord}</i></span>
-        <span class="price">${vru_usd(r.price)}${done? badge : `<i>${(vru_TAB==='buy'?'최소':'최대')}밴드 ÷ ${vru_n0(r.denom)}</i>`}</span>
+        <span class="price">${vru_usd(r.price)}${done? badge : how}</span>
         <span class="pool">${vru_usdTrunc(r.poolAfter)}<i>체결 후</i></span>
         <button class="go" data-one="${i}"${done?' disabled aria-label="이미 주문이 완료된 줄"':' aria-label="이 줄만 주문"'}>↗</button>
       </div>`;
@@ -6608,6 +6833,16 @@ function vru_renderSheetBanner(){
     + `<span><b>${vru_rangeTxt(sh.start, sh.end)}</b></span>`
     + `<span>기준 ${md(day)} · H <b>${vru_n0(sh.base.H)}주</b> · Pool <b>${vru_usd(sh.base.pool)}</b> · V <b>${vru_usd(sh.base.V)}</b></span>`
     + `</div>`;
+  /* 괴리 구간(특별 LOC) — 모드(수동·반자동·자동)와 무관하게 적용된 규칙을 그대로 보여 준다 */
+  const g = vru_GAP || vru_gapStatus(vru_P);
+  if(g && (g.buy_rule === 'gap_loc' || g.sell_rule === 'skip_over_30pct')){
+    html += '<div class="gapbanner">'
+      + '<b>괴리 구간 — 특별 규칙이 적용됐어요</b>'
+      + (g.buy_rule === 'gap_loc' ? '<span>⚡ ' + esc(g.buy_reason) + '</span>' : '')
+      + (g.sell_rule === 'skip_over_30pct' ? '<span>⛔ ' + esc(g.sell_reason) + '</span>' : '')
+      + '<i>매수 사다리 대신 사이클 첫 거래일 하루만 LOC(장마감 지정가 · 30)로 냅니다. 규칙은 주문 모드와 무관하게 같습니다.</i>'
+      + '</div>';
+  }
   if((filled + reserved) > 0){                       /* 예약·체결된 줄이 하나라도 있으면 */
     if(left === 0){
       html += `<div class="sheetdone"><b>이번 사이클 예약·체결이 모두 완료되어 추가 주문할 내역이 없습니다.</b>`
@@ -6619,15 +6854,18 @@ function vru_renderSheetBanner(){
   box.innerHTML = html;
   const wl = $('vruWarnLine');
   if(wl){
-    const auto = !!(vru_P.auto_order_enabled || vru_P.auto_cycle_order);
+    const modeN = vrMode(vru_P);
+    const auto = (modeN === 'auto');
     /* 본문에는 짧은 라벨만 — 자세한 안내는 옆 '!' 버튼(모바일 팝업)으로 */
     const lines = [];
-    if(!auto) lines.push('테마 자동 주문 OFF — 이 VR은 사이클이 끝나도 자동 정산·예약 전송을 하지 않습니다. 지금은 아래 버튼으로 직접 보내야 합니다.');
-    lines.push('주문 방식 — 지정가(00) 고정 · 기간 잔량 예약입니다. LOC는 쓰지 않습니다.');
+    if(modeN === 'off') lines.push('이 VR은 수동 모드입니다 — 사이클이 끝나도 자동 정산·예약 전송을 하지 않습니다. 지금은 아래 버튼으로 직접 보내야 합니다.');
+    else if(modeN === 'semi') lines.push('이 VR은 반자동 모드입니다 — 20:00 예약 실행이 보낼 주문만 알림으로 알려 주고, 전송은 이 화면의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.');
+    lines.push('주문 방식 — 기간 잔량 예약(지정가 00)입니다.');
+    lines.push('괴리 구간 — 직전 종가가 매수 1줄보다 낮으면 사이클 첫 거래일 하루만 LOC(30) 한 줄을 내고, 첫 매도점이 현재가 +30%를 넘으면 이번 사이클 매도를 보류합니다. 모드와 무관하게 같은 규칙입니다.');
     lines.push('미리 체크하지 않는 것 — 예약주문은 증거금·잔고·가격제한폭을 미리 확인하지 않으므로 접수 때 거부될 수 있고, 정규장 개시 후 접수하면 익일 정규장으로 넘어갑니다.');
-    HELP.vruWarn = {n: auto ? '주문 방식 · 확인하지 않는 것' : '자동주문 OFF · 확인하지 않는 것', d: lines.join('\n\n')};
-    wl.innerHTML = (auto ? '' : '<span class="wtag">자동주문 OFF</span>')
-      + '<span class="wtag">지정가(00) · 기간 잔량 예약</span>'
+    HELP.vruWarn = {n: auto ? '주문 방식 · 확인하지 않는 것' : (modeKo(modeN) + ' 모드 · 확인하지 않는 것'), d: lines.join('\n\n')};
+    wl.innerHTML = (auto ? '' : '<span class="wtag">' + modeKo(modeN) + ' 모드</span>')
+      + '<span class="wtag">기간 잔량 예약 · 지정가 00</span>'
       + '<button class="qm" type="button" data-help="vruWarn" aria-label="주문 방식 자세히 보기">!</button>';
   }
 }
@@ -6766,10 +7004,24 @@ function vru_recalc(){
   const sv = vru_sheetBase(vru_P);            /* 사이클 고정 기준으로 표를 만든다 */
   const b = vru_buildLadder(sv, 'buy', d);
   const s = vru_buildLadder(sv, 'sell', d);
-  b.rows.forEach(r=>{ r.status = vru_rowState(vru_P, 'buy', r); });
-  s.rows.forEach(r=>{ r.status = vru_rowState(vru_P, 'sell', r); });
-  vru_LADDER = {buy:b.rows, sell:s.rows, note:(vru_TAB==='buy'? b.note : s.note),
-    notes:{buy:b.note, sell:s.note}};
+  const g = vru_gapStatus(vru_P);
+  let brows = b.rows, srows = s.rows, bnote = b.note, snote = s.note;
+  if(g.buy_rule === 'gap_loc'){
+    const loc = vru_gapRow(g);
+    const keep = brows.filter(r=> !!vru_rowState(vru_P, 'buy', r)
+      && !(loc && vru_pyRound(r.price, 2) === vru_pyRound(loc.price, 2)));
+    brows = (loc ? [loc] : []).concat(keep);
+    bnote = g.buy_reason;
+  }
+  if(g.sell_rule === 'skip_over_30pct'){
+    srows = srows.filter(r=> !!vru_rowState(vru_P, 'sell', r));
+    snote = g.sell_reason;
+  }
+  brows.forEach(r=>{ r.status = vru_rowState(vru_P, 'buy', r); });
+  srows.forEach(r=>{ r.status = vru_rowState(vru_P, 'sell', r); });
+  vru_GAP = g;
+  vru_LADDER = {buy:brows, sell:srows, note:(vru_TAB==='buy'? bnote : snote),
+    notes:{buy:bnote, sell:snote}, gap:g};
   ['buy','sell'].forEach(t=>{
     const rows = vru_LADDER[t] || [];
     const sig = (vru_sheetOf(vru_P).at || '') + '#' +
@@ -7596,7 +7848,7 @@ function vru_toRaw(p){
   const keep = ['id','name','account','symbol','stex','kind','deposit','band','g','poolLimit','cycleDays',
     'start','cycStart','cycEnd','cyc','V','pool','csp','H','A','fb','bought','price',
     'createdAt','lastRefresh','resumed','trades','snapshots','base','sheet',
-    'auto_order_enabled','auto_cycle_order'];   /* 설정 탭의 사이클 자동 정산·주문 스위치 */
+    'auto_order_enabled','auto_cycle_order','order_mode'];   /* 설정 탭의 주문 모드·사이클 자동 정산 */
   const o = {};
   keep.forEach(k=>{ if(p[k] !== undefined && p[k] !== null) o[k] = p[k]; });
   o.id = String(p.id || '');
@@ -7614,6 +7866,8 @@ function vru_toRaw(p){
   o.snapshots = Array.isArray(o.snapshots) ? o.snapshots : [];
   o.auto_order_enabled = !!p.auto_order_enabled;
   o.auto_cycle_order = !!(p.auto_cycle_order != null ? p.auto_cycle_order : p.auto_order_enabled);
+  if(ORDER_MODES.indexOf(String(p.order_mode||'')) >= 0) o.order_mode = String(p.order_mode);
+  else delete o.order_mode;
   if(o.sheet && typeof o.sheet === 'object' && o.sheet.base){
     o.sheet = Object.assign({}, o.sheet);
     o.sheet.base = Object.assign({}, o.sheet.base);
@@ -8025,11 +8279,15 @@ function vru_apiPreview(p, rows, side){
   const apiId = side === 'buy' ? 'ust21200' : 'ust21201';
   const start = (p.cycStart || '').replace(/-/g, '');
   const end = (p.cycEnd || '').replace(/-/g, '');
+  let hasLoc = false;
   const blocks = (rows || []).slice(0, 12).map(function(r){
+    const loc = (r.special === 'gap_loc');       /* 괴리 LOC은 하루만 · trde_tp 30 */
+    if(loc) hasLoc = true;
+    const day = String(r.date || p.cycStart || '').replace(/-/g, '');
     const body = {stex_tp:(p.stex || 'ND'), stk_cd:String(p.symbol || '').toUpperCase(),
-      ord_qty:String(Number(r.qty) || 1), trde_tp:'00', rsrv_ord_tp:'2',
-      rsrv_strt_dt:start, rsrv_end_dt:end, ord_uv:Number(r.price).toFixed(2)};
-    return '<span class="c"># ' + vru_n0(r.qty) + '주 @ ' + vru_usd(r.price) + '</span>\n'
+      ord_qty:String(Number(r.qty) || 1), trde_tp: loc ? '30' : '00', rsrv_ord_tp:'2',
+      rsrv_strt_dt: loc ? day : start, rsrv_end_dt: loc ? day : end, ord_uv:Number(r.price).toFixed(2)};
+    return '<span class="c"># ' + (loc ? 'LOC 1일 · ' : '') + vru_n0(r.qty) + '주 @ ' + vru_usd(r.price) + '</span>\n'
       + '<span class="m">POST</span> ' + host + path + '\n'
       + 'Content-Type: application/json;charset=UTF-8\n'
       + '<span class="k">api-id</span>: ' + apiId + '\nauthorization: Bearer ****\ncont-yn: N\nnext-key: \n\n'
@@ -8037,7 +8295,10 @@ function vru_apiPreview(p, rows, side){
   });
   return '<div class="apibox">' + blocks.join('\n\n')
     + (rows.length > 12 ? '\n\n<span class="c">… ' + (rows.length - 12) + '건 더 (같은 형식)</span>' : '') + '</div>'
-    + '<p class="apinote">키움증권 실제 기간예약 주문 API로 나가는 요청입니다(api-id ust21200 매수 / ust21201 매도, trde_tp 00 지정가, rsrv_ord_tp 2 기간예약). 앱키·시크릿·계좌번호는 가렸습니다(****).</p>';
+    + '<p class="apinote">키움증권 실제 기간예약 주문 API로 나가는 요청입니다(api-id ust21200 매수 / ust21201 매도, rsrv_ord_tp 2 기간예약).'
+    + (hasLoc ? ' 괴리 LOC 줄은 <b>trde_tp 30(LOC) · 예약 시작=종료=사이클 첫 거래일</b>로 나갑니다.'
+              : ' 매매구분 trde_tp 00(지정가).')
+    + ' 앱키·시크릿·계좌번호는 가렸습니다(****).</p>';
 }
 
 function vru_openConfirm(idxList, source, orderKind){
@@ -8048,9 +8309,14 @@ function vru_openConfirm(idxList, source, orderKind){
   const kind = orderKind || 'reserve';
   const sideLabel = side === 'buy' ? '매수' : '매도';
   const trdeLabel = '지정가';
-  /* 사이클 고정 표에서 아직 주문하지 않은 줄만 보낼 수 있다 */
-  const whole = (vru_buildLadder(vru_sheetBase(vru_P), side) || {rows:[]}).rows
+  /* 사이클 고정 표에서 아직 주문하지 않은 줄만 보낼 수 있다 — 괴리 규칙을 거친 행 */
+  const whole = vru_appliedRows(vru_P, side)
     .filter(r=> r && r.qty && !vru_rowState(vru_P, side, r));
+  const gapRows = whole.filter(r=> r.special === 'gap_loc');
+  const gapNote = gapRows.length
+    ? '<div class="kv"><span>괴리 LOC</span><span><b>' + vru_n0(gapRows[0].qty) + '주 @ ' + vru_usd(gapRows[0].price)
+      + '</b> — ' + dot(gapRows[0].date) + ' 하루만 LOC(30)</span></div>'
+    : '';
   const total = whole.reduce((s,r)=> s + (side === 'buy' ? (r.cash || r.qty*r.price) : r.qty*r.price), 0);
   const acct = vru_P.account ? ('실전 · ' + vru_maskAcct(vru_P.account)) : '실전 · 저장소 Secrets';
   const period = (vru_P.cycStart ? vru_P.cycStart.replace(/-/g,'.') : '—') + ' ~ ' + (vru_P.cycEnd ? vru_P.cycEnd.replace(/-/g,'.') : '—');
@@ -8086,6 +8352,7 @@ function vru_openConfirm(idxList, source, orderKind){
       <div class="kv"><span>계좌</span><span><b>실전</b> (${esc(acct)})</span></div>
       <div class="kv"><span>구분</span><span style="color:${side==='buy'?'var(--buy)':'var(--sell)'}"><b>${sideLabel} 주문입니다</b></span></div>
       <div class="kv"><span>주문 방식</span><span><b>기간 잔량 예약 · ${trdeLabel}(00)</b></span></div>
+      ${gapNote}
       <div class="kv"><span>예약 기간</span><span><b>${period}</b></span></div>
       <div class="kv"><span>종목 · 건수</span><span><b>${esc(vru_P.symbol)}</b> (${esc(vru_P.stex||'ND')}) · ${whole.length}건</span></div>
       <div class="kv"><span>중복 주문 확인</span><span><b style="color:${dupN ? '#a92c2c' : 'var(--ok)'}">${dupN ? ('기존 예약·체결 ' + dupN + '건 있음 — 같은 줄은 건너뜀') : '중복 주문 없음 (이번 사이클 예약·체결 기록 0건)'}</b></span></div>
@@ -8097,7 +8364,7 @@ function vru_openConfirm(idxList, source, orderKind){
     ${vru_apiPreview(vru_P, whole, side)}
     <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 6px;padding:10px 12px;border:1px solid var(--sell);border-radius:10px;cursor:pointer;font-size:13.5px;line-height:1.4">
       <input type="checkbox" id="chkConfirmOrder" style="margin-top:3px;width:16px;height:16px;flex:0 0 auto">
-      <span>위 내용(<b>${sideLabel} · 기간 잔량 예약 · ${trdeLabel}(00)</b>)을 확인했으며 <b>실전 계좌</b>로 주문을 보냅니다.</span>
+      <span>위 내용(<b>${sideLabel} · 기간 잔량 예약 · ${trdeLabel}(00)${gapRows.length ? ' · 괴리 LOC(30)' : ''}</b>)을 확인했으며 <b>실전 계좌</b>로 주문을 보냅니다.</span>
     </label>
     <div class="warn" style="border-color:var(--rule);color:var(--muted);background:transparent">
       예약주문은 증거금·잔고·가격제한폭을 미리 체크하지 않습니다. 실제 주문 시점에 거부될 수 있고,
@@ -8123,7 +8390,8 @@ async function vru_sendOrders(list, side, live, orderKind){
     'VR 예약주문 · ' + nm + ' · ' + (side === 'buy' ? '매수' : '매도') + ' ' + list.length + '건');
   /* 보낸 줄은 이번 사이클에서 '예약 완료'로 잠근다(같은 줄을 또 보내지 않도록) */
   vru_markOrders(side, list, 'reserved');
-  vru_pushLog(side + '_ord', {orders: list.map(r=>`${side}|limit|${vru_n2(r.price)}|${r.qty}`).join(' ; ')});
+  vru_pushLog(side + '_ord', {orders: list.map(r=> (r.special === 'gap_loc' ? `${side}|loc|` : `${side}|limit|`)
+    + `${vru_n2(r.price)}|${r.qty}`).join(' ; ')});
   vru_saveLog(vru_P.id, vru_LOG);
   vru_persist(); vru_recalc();
   vru_toast('예약주문 실행을 요청했어요 — 진행 상태는 아래 실행 줄에서 확인하세요.');
@@ -8154,7 +8422,7 @@ function vru_saveCfgAction(){
 /* ── 조건 저장(사다리 패널) ────────────────────────────────────────────── */
 function vru_saveLadderAction(){
   const unitTxt = ({'1':'1주','10':'10주','100':'100주'})[$('unitSel').value] || $('unitSel').value;
-  const trdeTxt = '지정가(00) 고정';
+  const trdeTxt = '지정가(00) · 괴리 구간은 하루 LOC(30)';
   vru_confirmAction({
     icon:'💾', title:'조건 저장',
     desc:'지금 고른 <b>표기 단위·매매구분</b>을 비공개 저장소의 config에 저장합니다. 다음 주문표와 예약주문에 이 조건이 쓰입니다.',
@@ -8546,47 +8814,46 @@ function renderBriefing(){
 }
 
 /* ═══════════ 최상단 자동 상태 배지 ═══════════
-   상태만 보여 주고, 누르면 설정 탭의 그 영역으로 이동한다(여기서 바꾸지 않는다). */
+   등록된 모든 포트폴리오를 하나씩 보여 준다 — 무매는 종목(SOXL·TQQQ …), VR은 기수 이름(6기·7기).
+   모드 색은 off(회색) · semi(파랑) · auto(초록). 누르면 설정 탭의 그 영역으로 이동한다(여기서 바꾸지 않는다). */
 function renderStatusBar(){
-  const v = (DATA && DATA.v4) || {};
-  const list = pfList();
+  const box = $('statusBar');
+  if(!box) return;
+  const known = !!(STATE || DATA);
+  const list = known ? pfList() : [];
   const vrProfs = ((VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles
     : ((DATA && DATA.vr && DATA.vr.profiles) || [])).filter(p=>p && p.id);
-  const vrOn = vrProfs.some(p=>!!(p.auto_order_enabled || p.auto_cycle_order));
-  const known = !!(STATE || DATA);
-  const set = (id, label, on)=>{
-    const el = $(id); if(!el) return;
-    el.className = 'stbadge ' + (known ? (on ? 'on' : 'off') : '');
-    el.innerHTML = label + ' <b>' + (known ? (on ? 'ON' : 'OFF') : '—') + '</b>';
-  };
-  /* 무매 배지 = 지금 장부의 주문 모드(수동 OFF · 반자동 · 자동주문) */
-  const cur = list.find(p=>p.active) || list[0] || null;
-  const bv4 = $('badgeAutoV4');
-  if(bv4){
-    if(!known || !cur){
-      bv4.className = 'stbadge';
-      bv4.innerHTML = '무매 <b>—</b>';
-    }else{
-      const m = cur.mode || 'off';
-      bv4.className = 'stbadge ' + (m === 'off' ? 'off' : (m === 'semi' ? 'semi' : 'on'));
-      bv4.innerHTML = MODE_BADGE[m] + ' <b>' + MODE_BADGE_VAL[m] + '</b>';
-      bv4.title = '지금 장부(' + (cur.name || cur.id) + ') 주문 모드 ' + modeKo(m)
-        + (list.length > 1 ? ' · 장부 ' + list.length + '개 중 ' + list.filter(p=>p.mode !== 'off').length + '개 켜짐' : '')
-        + ' — 설정 탭에서 바꿉니다';
-    }
-  }
-  set('badgeAutoVr', 'VR 자동', vrOn);
-  const note = $('statusNote');
-  if(note) note.textContent = '';      /* 배지 옆 문구는 비워 둔다(헤더 연결 칩이 상태를 알린다) */
+  const cls = (m)=> (m === 'auto' ? 'on' : (m === 'semi' ? 'semi' : 'off'));
+  const bits = [];
+  list.forEach(p=>{
+    const m = p.mode || 'off';
+    const nm = String(p.symbol || p.name || p.id);
+    bits.push('<button type="button" class="stbadge ' + cls(m) + '" data-go="settings-auto" data-pf="' + esc(p.id) + '"\n'
+      + '      title="' + esc((p.name || p.id) + ' · ' + (p.tag || '') + ' 주문 모드 ' + modeKo(m) + ' — 누르면 설정 탭 무매 영역으로') + '">'
+      + '<i></i>' + esc(nm) + ' <b>' + modeKo(m) + '</b></button>');
+  });
+  vrProfs.forEach(p=>{
+    const m = vrMode(p);
+    bits.push('<button type="button" class="stbadge ' + cls(m) + '" data-go="settings-vr" data-profile="' + esc(p.id) + '"\n'
+      + '      title="' + esc((p.name || p.id) + ' · VR 주문 모드 ' + modeKo(m) + ' — 누르면 설정 탭 VR 영역으로') + '">'
+      + '<i></i>' + esc(p.name || p.id) + ' <b>' + modeKo(m) + '</b></button>');
+  });
+  box.innerHTML = bits.length ? bits.join('')
+    : '<span class="sbnote">' + (known ? '장부를 불러오는 중…' : '장부 연결 대기') + '</span>';
 }
-document.querySelectorAll('#statusBar .stbadge').forEach(function(b){
-  b.onclick = function(){
+/* 배지 클릭 — 설정 탭의 해당 영역으로 이동(이동만 하고 값은 바꾸지 않는다) */
+(function(){
+  const box = $('statusBar');
+  if(!box) return;
+  box.addEventListener('click', function(ev){
+    const b = ev.target && ev.target.closest ? ev.target.closest('.stbadge') : null;
+    if(!b) return;
     const go = b.dataset.go || '';
     showTab('settings');
-    if(go === 'settings-vr'){ setSettingsPane('vr'); deepFocus('vrCfgCard'); }
+    if(go === 'settings-vr'){ setSettingsPane('vr'); deepFocus('setVrAutoCard'); }
     else { setSettingsPane('v4'); deepFocus('setAutoCard'); }
-  };
-});
+  });
+})();
 
 /* 딥링크·배지가 쓰는 대상 섹션 강조 — 2~3초 빨간 테두리 */
 let _flashTimer = null;
@@ -8640,6 +8907,7 @@ function deepOpenPf(id){
   const hit = list.find(function(p){ return p && String(p.id) === String(id); });
   if(!hit){ toast('그 장부를 찾지 못했어요 — 무한매수 탭에서 골라 주세요.'); return null; }
   if(typeof applyPortfolio === 'function') applyPortfolio(JSON.parse(JSON.stringify(hit)));
+  v4SetView('detail', false);      /* 알림·딥링크는 그 장부의 상세를 바로 연다 */
   return hit;
 }
 function deepScrollTo(id){
@@ -8674,6 +8942,7 @@ function applyDeepLink(){
     showTab('v4');
     const cid = String(DEEP.get('pf') || '').trim();
     if(cid) deepOpenPf(cid);
+    v4SetView('detail', false);
     setTimeout(function(){ try{ openV4Confirm(); }
       catch(e){ toast('확인창을 열지 못했어요: ' + ((e && e.message) || e)); } }, 260);
     return;
@@ -8695,6 +8964,7 @@ function applyDeepLink(){
       setTimeout(function(){ target ? deepFocus(target) : deepFocus('pnlRuns'); }, 260);
     }else{
       showTab('v4');
+      v4SetView('detail', false);
       setTimeout(function(){ target ? deepFocus(target) : deepScrollTo('v4RunsCard'); }, 260);
     }
     return;
@@ -8703,7 +8973,7 @@ function applyDeepLink(){
   if(tab === 'settings'){ showTab('settings'); goFocus(); return; }
   if(tab === 'briefing'){ showTab('briefing'); goFocus(); return; }
   showTab('v4');
-  if(id) deepOpenPf(id);
+  if(id) deepOpenPf(id); else if(target) v4SetView('detail', false);   /* 특정 카드로 가는 링크면 상세 */
   goFocus();
 }
 
@@ -8737,9 +9007,9 @@ function renderSettings(){
       </div>`).join('')
       + `<div class="row" style="border-top:0"><span class="l">마지막 변경</span><span>${v.auto_order_changed_at ? esc(stamp(v.auto_order_changed_at)) : '—'}</span></div>
          <div class="row"><span class="l">반자동 확인 알림</span><span>평일 <b>22:00</b> · 외화RP 2차 점검과 함께</span></div>
-         <div class="row"><span class="l">자동주문 정기 실행</span><span>평일 <b>21·22·23시</b> · 오라클 VM 정시 호출</span></div>
+         <div class="row"><span class="l">자동 모드 정기 실행</span><span>평일 <b>21·22·23시</b> · 오라클 VM 정시 호출</span></div>
          <div class="row"><span class="l">아침 정산</span><span>화~토 <b>${scheduleNow().morning_settle}</b> · 전날 체결(모든 장부)</span></div>
-         <p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">버튼을 누르면 그 장부만 바뀝니다. <b>반자동</b>은 22:00 확인 푸시 → 확인창의 [이대로 한투 주문 실행], <b>자동주문</b>은 21·22·23시 정기 실행이 확인 없이 직접 주문합니다.</p>`
+         <p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">버튼을 누르면 그 장부만 바뀝니다. <b>반자동</b>은 22:00 확인 푸시 → 확인창의 [이대로 한투 주문 실행], <b>자동</b>은 21·22·23시 정기 실행이 확인 없이 직접 주문합니다.</p>`
     : `<div class="row"><span class="l">장부</span><span>${MODE==='live' ? 'state.json에 장부가 없습니다' : '장부를 먼저 연결해 주세요'}</span></div>`;
   document.querySelectorAll('#setAutoBody [data-pfmode]').forEach(b=>{
     b.onclick = ()=>{
@@ -8750,7 +9020,7 @@ function renderSettings(){
     };
   });
 
-  /* 자동주문 전 확인(confirm_before_order)은 반자동의 정의다 — 모드 선택에 포함되므로
+  /* 자동 실행 전 확인(confirm_before_order)은 반자동의 정의다 — 모드 선택에 포함되므로
      설정에 따로 두지 않는다. 모드를 바꾸면 state에 두 스위치를 같은 뜻으로 함께 기록한다. */
 
   /* VR 공통 설정 카드 상태 */
@@ -8996,23 +9266,48 @@ function vrAutoList(){
     return raw.filter(p=>p && p.id).map(p=>({
       id:p.id, name:p.name || p.id, symbol:p.symbol || '',
       account:p.account || '', cycEnd:p.cycEnd || '', H:Number(p.H)||0,
-      auto: !!(p.auto_order_enabled || p.auto_cycle_order)
+      mode: vrMode(p), cyc: vrCycOn(p),
+      auto: vrMode(p) !== 'off'
     }));
   }
   const sum = (DATA && DATA.vr && Array.isArray(DATA.vr.profiles)) ? DATA.vr.profiles : [];
   return sum.filter(p=>p && p.id).map(p=>({
     id:p.id, name:p.name || p.id, symbol:p.symbol || '', account:p.account || '',
-    cycEnd:p.cycEnd || '', H:Number(p.H)||0, auto:false
+    cycEnd:p.cycEnd || '', H:Number(p.H)||0, mode: vrMode(p), cyc: vrCycOn(p), auto: vrMode(p) !== 'off'
   }));
 }
+/* ═══════════ VR 주문 모드 3단 — 무매와 같은 말(수동·반자동·자동) ═══════════
+   order_mode가 정본이고, 없는 옛 프로필은 스위치(auto_order_enabled·auto_cycle_order)로 읽는다. */
+function vrMode(p){
+  if(!p) return 'off';
+  const m = String(p.order_mode || '').toLowerCase();
+  if(ORDER_MODES.indexOf(m) >= 0) return m;
+  return (p.auto_order_enabled || p.auto_cycle_order) ? 'auto' : 'off';
+}
+function vrCycOn(p){                 /* 사이클 자동 정산 — 모드와 별개 스위치 */
+  if(!p) return false;
+  if(p.auto_cycle_order != null) return !!p.auto_cycle_order;
+  return vrMode(p) === 'auto';
+}
+function vrModeFlags(mode){          /* state.json에 함께 적는 값 — 옛 엔진도 같은 뜻으로 읽게 */
+  const m = ORDER_MODES.indexOf(mode) >= 0 ? mode : 'off';
+  return {order_mode: m, auto_order_enabled: m === 'auto'};
+}
+const VR_MODE_DESC = {
+  off:'예약 실행이 이 VR을 건너뜁니다. 주문·정산은 앱에서 직접 합니다.',
+  semi:'20:00 예약 실행이 오늘 보낼 예약주문을 계산해 알림으로 알려만 주고, 전송은 앱의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.',
+  auto:'20:00 예약 실행이 확인 없이 키움으로 예약주문을 보냅니다. 잔고가 모자라면 접수 단계에서 거부될 수 있어요.'
+};
 function renderVrSettings(){
   const live = (MODE === 'live' && !!TOKEN);
   const list = vrAutoList();
-  const onN = list.filter(p=>p.auto).length;
+  const autoN = list.filter(p=>p.mode === 'auto').length;
+  const onN = list.filter(p=>p.mode !== 'off').length;
   const pill = $('setVrAutoPill');
   if(pill){
-    pill.className = 'pill' + (onN ? ' green' : '');
-    pill.textContent = VRSTATE ? (onN + '/' + list.length + ' ON') : (MODE === 'sample' ? '샘플' : '—');
+    pill.className = 'pill' + (autoN ? ' green' : (onN ? ' blue' : ''));
+    pill.textContent = VRSTATE ? ('자동 ' + autoN + ' · 반자동 ' + (onN - autoN) + ' / ' + list.length) 
+      : (MODE === 'sample' ? '샘플' : '—');
   }
   const body = $('setVrAutoBody');
   if(body){
@@ -9020,22 +9315,37 @@ function renderVrSettings(){
       ? list.map(p=>`<div class="vrset-row">
           <span class="vrset-l"><b>${esc(p.name)}</b>
             <span class="small">${esc(p.symbol || '')}${p.account ? ' · ' + esc(p.account) : ''} · ${num(p.H,0)}주${p.cycEnd ? ' · 사이클 ' + esc(dot(p.cycEnd)) + ' 종료' : ''}</span></span>
-          <button type="button" class="ao-sw ${p.auto?'on':'off'}" data-vrauto="${esc(p.id)}" role="switch"
-            aria-checked="${p.auto?'true':'false'}" aria-label="${esc(p.name + ' 사이클 자동 정산·주문')}" ${live?'':'disabled'}>
-            <i></i><b>${p.auto?'ON':'OFF'}</b></button>
+          <div class="ao-modes" role="group" aria-label="${esc(p.name + ' 주문 모드')}">
+            ${ORDER_MODES.map(m=>`<button type="button" data-vrmode="${esc(p.id)}" data-m="${m}"
+              class="${p.mode === m ? 'on' : ''}" aria-pressed="${p.mode === m}" ${live ? '' : 'disabled'}>${MODE_KO[m]}</button>`).join('')}
+          </div>
+          <label class="vrcyc"><input type="checkbox" data-vrcyc="${esc(p.id)}" ${p.cyc ? 'checked' : ''} ${live ? '' : 'disabled'}>
+            <span>사이클 자동 정산</span></label>
         </div>`).join('')
         + `<div class="row" style="border-top:0"><span class="l">마지막 저장</span><span>${(VRSTATE && VRSTATE.schedule_changed_at) ? esc(stamp(VRSTATE.schedule_changed_at)) : '—'}</span></div>`
-        + `<p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">스위치를 누르면 그 VR만 바뀝니다. 켜 둔 VR은 <b>사이클 종료일</b>에 정산하고 다음 사이클 주문표를 냅니다. 정산 없이 주문만 나가지 않도록, 잔고·Pool 확인은 그대로 거칩니다.</p>`
       : `<div class="row"><span class="l">VR</span><span>${MODE==='live' ? 'vr/state.json에 VR이 없습니다' : 'VR을 먼저 연결해 주세요'}</span></div>`;
-    body.querySelectorAll('[data-vrauto]').forEach(function(b){
-      b.onclick = function(){ openVrAutoModal(b.dataset.vrauto); };
+    body.querySelectorAll('[data-vrmode]').forEach(function(b){
+      b.onclick = function(){
+        const pid = b.dataset.vrmode, m = b.dataset.m;
+        const cur = (list.find(x=>x.id === pid) || {}).mode || 'off';
+        if(cur === m){ toast('이미 ' + modeKo(m) + '입니다.'); return; }
+        openVrModeModal(pid, m);
+      };
+    });
+    body.querySelectorAll('[data-vrcyc]').forEach(function(b){
+      b.onclick = function(ev){
+        ev.preventDefault();
+        const pid = b.dataset.vrcyc;
+        if(!(MODE === 'live' && TOKEN)){ toast(MODE==='sample' ? '미리보기 모드에서는 바꿀 수 없어요.' : '토큰으로 연결해 주세요.'); return; }
+        openVrCycModal(pid, !b.checked);
+      };
     });
   }
   const tip = $('setVrAutoTip');
   if(tip){
     tip.innerHTML = live
-      ? '예약 실행이 <b>사이클 종료일</b>에 이 값을 읽어 정산·다음 주문을 진행합니다.'
-      : '토큰으로 연결하면 VR별 스위치를 켜고 끌 수 있어요.';
+      ? '예약 실행이 <b>사이클 종료일</b>에 사이클 자동 정산 값을 읽어 정산·다음 주문을 진행합니다. <b>자동</b>만 20:00에 예약주문을 보내고, <b>반자동</b>은 보낼 주문을 알림으로만 알려 줍니다.'
+      : '토큰으로 연결하면 VR별 주문 모드를 바꿀 수 있어요.';
   }
   renderVrSchedule();
 }
@@ -9122,37 +9432,74 @@ async function saveVrScheduleFromDom(patch, quick){
     vrWriteErr(err);
   }
 }
-function openVrAutoModal(pid){
+function openVrModeModal(pid, mode){
   const p = vrAutoList().find(x=>x.id === pid) || null;
   if(!p) return;
   if(MODE === 'sample'){ toast('미리보기 모드에서는 바꿀 수 없어요. 설정 탭에서 연결하세요.'); return; }
   if(MODE !== 'live' || !TOKEN){ openGate(null); return; }
-  const want = !p.auto;
+  const m = ORDER_MODES.indexOf(mode) >= 0 ? mode : 'off';
+  const from = p.mode || 'off';
   const card = $('modalCard');
   card.innerHTML = `
-    <h3>${esc(p.name)} 사이클 자동 정산·주문을 ${want?'ON':'OFF'}으로 바꿀까요?</h3>
-    <p>${want
-      ? 'ON이면 사이클 종료일에 <b>자동으로 정산하고 다음 사이클 주문표를 예약 전송</b>합니다. 지금 바로 주문이 나가지는 않고, 다음 사이클 종료일부터 적용돼요.'
-      : 'OFF면 사이클이 끝나도 자동 정산·주문을 하지 않습니다. 장부 수정과 수동 주문은 그대로 쓸 수 있어요.'}</p>
+    <h3>${esc(p.name)} 주문 모드를 <b>${modeKo(m)}</b>(으)로 바꿀까요?</h3>
+    <p>${VR_MODE_DESC[m]}</p>
     <div class="kv"><span>VR</span><b>${esc(p.name)} · ${esc(p.symbol || '—')}</b></div>
-    <div class="kv"><span>지금 상태</span><b>${p.auto?'ON':'OFF'}</b></div>
-    <div class="kv"><span>바꿀 상태</span><b>${want?'ON':'OFF'}</b></div>
-    <div class="kv"><span>저장 위치</span><b>vr/state.json · 이 VR 프로필</b></div>
-    ${want && bioOn() ? '<p class="tiny muted" style="margin:10px 0 0;font-size:11.5px">🔒 지문·얼굴로 한 번 더 확인한 뒤 바뀝니다.</p>' : ''}
+    <div class="kv"><span>지금 모드</span><b>${modeKo(from)}</b></div>
+    <div class="kv"><span>바꿀 모드</span><b>${modeKo(m)}</b></div>
+    <div class="kv"><span>저장 위치</span><b>vr/state.json · 이 VR 프로필(order_mode)</b></div>
+    ${(m !== 'off' && bioOn()) ? '<p class="tiny muted" style="margin:10px 0 0;font-size:11.5px">🔒 지문·얼굴로 한 번 더 확인한 뒤 바뀝니다.</p>' : ''}
     <div class="btns">
       <button class="btn line" id="vraCancel">취소</button>
-      <button class="btn ${want?'primary':'dark'}" id="vraOk">${want?'ON으로 바꾸기':'OFF로 바꾸기'}</button>
+      <button class="btn ${m==='auto' ? 'danger' : 'primary'}" id="vraOk">${modeKo(m)}(으)로 바꾸기</button>
     </div>`;
   $('modal').hidden = false;
   $('vraCancel').onclick = closeModal;
   $('vraOk').onclick = async ()=>{
-    if(want && bioOn() && !(await bioGuard())) return;
+    if(m !== 'off' && bioOn() && !(await bioGuard())) return;
     closeModal();
     try{
-      await vrSaveProfile(p.id, (prof)=>{ prof.auto_order_enabled = want; prof.auto_cycle_order = want; },
-        'vr: 사이클 자동 정산·주문 ' + (want?'ON':'OFF') + ' — ' + p.id + ' (InfiniVR PWA)');
+      await vrSaveProfile(p.id, (prof)=>{
+        const f = vrModeFlags(m);
+        prof.order_mode = f.order_mode;
+        prof.auto_order_enabled = f.auto_order_enabled;     /* 옛 화면·엔진 호환 */
+      }, 'vr: 주문 모드 ' + modeKo(m) + ' — ' + p.id + ' (InfiniVR PWA)');
       renderVrSettings();
-      toast(p.name + ' 사이클 자동 정산·주문을 ' + (want?'켰어요':'껐어요') + '.');
+      toast(p.name + ' 주문 모드를 ' + modeKo(m) + '로 바꿨어요.');
+    }catch(err){
+      vrWriteErr(err);
+    }
+  };
+}
+
+/* 사이클 자동 정산 — 주문 모드와 별개 스위치(auto_cycle_order) */
+function openVrCycModal(pid, want){
+  const p = vrAutoList().find(x=>x.id === pid) || null;
+  if(!p) return;
+  if(MODE === 'sample'){ toast('미리보기 모드에서는 바꿀 수 없어요. 설정 탭에서 연결하세요.'); return; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); return; }
+  const card = $('modalCard');
+  card.innerHTML = `
+    <h3>${esc(p.name)} 사이클 자동 정산을 ${want?'켤까요?':'끌까요?'}</h3>
+    <p>${want
+      ? '사이클 종료일에 <b>자동으로 정산하고 다음 사이클 주문표</b>를 만듭니다. 주문 전송 여부는 위 주문 모드(수동·반자동·자동)를 따릅니다.'
+      : '사이클이 끝나도 자동 정산을 하지 않습니다. [사이클 갱신]은 앱에서 직접 할 수 있어요.'}</p>
+    <div class="kv"><span>VR</span><b>${esc(p.name)} · ${esc(p.symbol || '—')}</b></div>
+    <div class="kv"><span>지금</span><b>${p.cyc ? '켜짐' : '꺼짐'}</b></div>
+    <div class="kv"><span>바꿀 값</span><b>${want ? '켜짐' : '꺼짐'}</b></div>
+    <div class="kv"><span>저장 위치</span><b>vr/state.json · auto_cycle_order</b></div>
+    <div class="btns">
+      <button class="btn line" id="vrcCancel">취소</button>
+      <button class="btn primary" id="vrcOk">${want?'켜기':'끄기'}</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('vrcCancel').onclick = closeModal;
+  $('vrcOk').onclick = async ()=>{
+    closeModal();
+    try{
+      await vrSaveProfile(p.id, (prof)=>{ prof.auto_cycle_order = !!want; },
+        'vr: 사이클 자동 정산 ' + (want?'ON':'OFF') + ' — ' + p.id + ' (InfiniVR PWA)');
+      renderVrSettings();
+      toast(p.name + ' 사이클 자동 정산을 ' + (want?'켰어요':'껐어요') + '.');
     }catch(err){
       vrWriteErr(err);
     }
@@ -9165,7 +9512,7 @@ const SCHED_DEFAULT = {rp_alert_1:'17:00', rp_alert_2:'22:00', auto_order:'23:00
 const SCHED_FIELDS = [
   ['rp_alert_1','외화RP 매도 확인 1차','기본 17:00 · 외화RP 자동매도(16:00) 뒤 잔고 확인'],
   ['rp_alert_2','외화RP 매도 확인 2차','기본 22:00 · 개장 전 마지막 확인(반자동 확인 알림도 이때)'],
-  /* 자동주문 정기 실행(21·22·23시)은 서버 크론이 정한 값이라 화면에서 바꾸지 않는다 —
+  /* 자동 모드 정기 실행(21·22·23시)은 서버 크론이 정한 값이라 화면에서 바꾸지 않는다 —
      주문 모드 카드가 그 시각을 설명한다. */
   ['morning_settle','아침 체결 정산','기본 07:00 · 전날 체결을 장부에 반영']
 ];
