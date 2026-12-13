@@ -2183,7 +2183,7 @@
             <h3>포트폴리오</h3>
             <span class="pill" id="setPfPill">—</span>
           </div>
-          <p class="set-desc">장부 목록입니다. 지운 장부는 <b>v4/state.json</b>의 <b>portfolios[]</b>에서 빠지고, 지금 장부였으면 남은 첫 장부로 바뀝니다. 완료 사이클 리포트는 그대로 남아요.</p>
+          <p class="set-desc">장부 목록입니다. 지운 장부는 <b>v4/state.json</b>의 <b>portfolios[]</b>에서 빠지고, 저장소의 활성 장부였으면 남은 첫 장부로 바뀝니다. 완료 사이클 리포트는 그대로 남아요.</p>
           <div class="set-body" id="setPfBody"></div>
           <p class="pf-tip">최소 1개의 포트폴리오는 유지해야 해요. 지우기는 되돌릴 수 없어요.</p>
         </div>
@@ -2235,6 +2235,17 @@
               <button class="qm" type="button" data-help="setVrModes" aria-label="VR 주문 모드 설명 보기">!</button></p>
             <div class="set-body" id="setVrAutoBody"></div>
             <p class="set-tip" id="setVrAutoTip">예약 실행이 <b>사이클 종료일</b>에 사이클 자동 정산 값을 읽어 정산·다음 주문을 진행합니다.</p>
+          </div>
+
+          <!-- 포트폴리오 관리(지우기) — 무매 설정의 장부 삭제 카드와 같은 모양 -->
+          <div class="card set-card">
+            <div class="set-head">
+              <h3>포트폴리오</h3>
+              <span class="pill" id="setVrPfPill">—</span>
+            </div>
+            <p class="set-desc">VR 목록입니다. 지운 VR은 <b>vr/state.json</b>의 <b>profiles[]</b>에서 빠지고, 장부·거래·사이클 기록도 함께 빠집니다. 키움 계좌의 잔고·예약주문은 그대로예요.</p>
+            <div class="set-body" id="setVrPfBody"></div>
+            <p class="pf-tip">최소 1개의 VR은 유지해야 해요. 지우기는 되돌릴 수 없어요.</p>
           </div>
 
           <div class="card set-card">
@@ -2725,17 +2736,23 @@ function mergeState(){
   const cyc = (STATE.report||{}).completed_cycles;
   if(Array.isArray(cyc) && cyc.length) DATA.report.cycles = cyc;
   if(STATE.portfolio && STATE.portfolio.id){
-    // 장부는 state.json이 정본 — 전환·생성 직후에도 화면이 바로 새 장부를 보여 준다.
+    // 장부는 state.json이 정본 — 생성 직후에도 화면이 바로 새 장부를 보여 준다.
     const prevId = (DATA.v4.portfolio || {}).id;
-    if(prevId && prevId !== STATE.portfolio.id){
-      const e = dataPfEntry(STATE.portfolio.id);
-      DATA.v4.plan = (e && e.plan) || null;      // 다른 포트폴리오의 주문표를 그대로 보여 주면 안 된다
-      DATA.v4.dash = (e && e.dash) || null;
-      DATA.v4.trade_log = (e && e.trade_log) || null;   // 거래 내역·그래프도 그 장부의 것
-      DATA.v4.settle_history = [];
-      DATA.v4.planPending = !(e && e.plan);
+    const keep = (prevId && prevId !== STATE.portfolio.id) ? statePf(prevId) : null;
+    if(keep){
+      /* 화면에 올려 둔 다른 장부가 아직 있으면 그대로 둔다 — 장부 열기는 저장이 아니라 화면 표시다. */
+      DATA.v4.portfolio = JSON.parse(JSON.stringify(keep));
+    }else{
+      if(prevId && prevId !== STATE.portfolio.id){
+        const e = dataPfEntry(STATE.portfolio.id);
+        DATA.v4.plan = (e && e.plan) || null;      // 다른 포트폴리오의 주문표를 그대로 보여 주면 안 된다
+        DATA.v4.dash = (e && e.dash) || null;
+        DATA.v4.trade_log = (e && e.trade_log) || null;   // 거래 내역·그래프도 그 장부의 것
+        DATA.v4.settle_history = [];
+        DATA.v4.planPending = !(e && e.plan);
+      }
+      DATA.v4.portfolio = STATE.portfolio;
     }
-    DATA.v4.portfolio = STATE.portfolio;
   }else if(!DATA.v4.portfolio && STATE.portfolio) DATA.v4.portfolio = STATE.portfolio;
   /* 자동 주문 배너 = 지금 선택된 포트폴리오의 스위치(장부별). 최상위 값은 옛 호환용 합계. */
   DATA.v4.auto_order_enabled = !!(DATA.v4.portfolio || {}).auto_order_enabled;
@@ -2867,9 +2884,6 @@ function renderMeta(){
   const notes = [];
   if(MODE==='sample') notes.push('🧪 <b>미리보기(샘플 데이터)</b>입니다. 실제 장부가 아닙니다. <b>설정</b> 탭에서 연결하세요.');
   else if(NO_PLAN) notes.push('계획 표(주문·사다리)는 저장소의 <b>web/index.html</b> 스냅샷에서 읽어요. 다음 정기 실행이 이 파일을 다시 만듭니다.');
-  else if(gen && STATE && STATE.updated_at && String(STATE.updated_at) > String(gen)){
-    notes.push('장부가 화면 스냅샷보다 최신이에요. 주문표는 다음 정기 실행(정산·주문)에서 다시 계산됩니다.');
-  }
   if(notes.length) showDataNote(notes.join('<br>'), MODE!=='live' || NO_PLAN);
   else showDataNote('', false);
 }
@@ -3000,6 +3014,7 @@ function renderV4Cards(){
   const box = $('v4Cards');
   if(!box) return;
   const list = pfList();
+  const shownId = ((DATA && DATA.v4 && DATA.v4.portfolio) || {}).id || '';   /* 지금 화면에 올린 장부 */
   if(!list.length){
     box.innerHTML = '<div class="v4c-empty">아직 등록된 장부가 없습니다.<br>아래 <b>＋ 새 장부 추가</b>로 첫 장부를 만들어 주세요.</div>';
   }else{
@@ -3009,7 +3024,7 @@ function renderV4Cards(){
       const H = Number(p.H) || 0, A = Number(p.A) || 0, P = Number(p.P) || 0;
       const val = H * (P > 0 ? P : A);
       const nm = String(p.name || p.id);
-      return `<article class="v4card ${p.active ? 'sel' : ''}" data-pf="${esc(p.id)}" style="--tc:${t.c}"
+      return `<article class="v4card ${p.id === shownId ? 'sel' : ''}" data-pf="${esc(p.id)}" style="--tc:${t.c}"
         role="button" tabindex="0" aria-label="${esc(nm + ' 장부 열기')}">
         <div class="v4c-top">
           ${pfBadge(p)}
@@ -3050,12 +3065,25 @@ function renderV4Cards(){
     dm.textContent = modeKo(m);
   }
 }
-/* 카드 클릭 — 지금 장부면 상세로, 다른 장부면 전환 확인 → 그 장부 상세로 */
+/* 카드 클릭 — 그 장부를 화면에 올려 상세를 바로 연다(VR 탭과 같은 방식).
+   저장소 v4/state.json의 활성 장부는 그대로 두고, 화면이 보는 장부(DATA.v4.portfolio)만 바꾼다.
+   수동 주문은 실행할 때 그 장부 id를 워크플로 inputs로 넘기므로, 화면 장부와 활성 장부가
+   달라도 주문은 화면에 보이는 그 장부로만 나간다. */
 function v4OpenPf(id){
   const hit = pfList().find(p=>p.id === id);
   if(!hit) return;
-  if(hit.active){ v4SetView('detail', true); renderV4(); return; }
-  pfAskSwitch(id);
+  const full = statePf(id);
+  if(full){
+    applyPortfolio(JSON.parse(JSON.stringify(full)));      /* 화면에 올리는 것만 — 저장하지 않는다 */
+  }else if(!hit.active){
+    /* 미리보기(state 없음)는 샘플 목록에서 같은 장부를 화면에만 올린다(저장 안 됨) */
+    const flat = (DATA && DATA.v4 && Array.isArray(DATA.v4.portfolios))
+      ? DATA.v4.portfolios.find(p=>p && String(p.id) === String(id)) : null;
+    if(!flat){ toast('그 장부를 찾지 못했어요. 새로고침한 뒤 다시 시도해 주세요.'); return; }
+    applyPortfolio(pfFromFlat(flat));
+  }
+  v4SetView('detail', true);
+  renderV4();
 }
 function v4BackToList(){ v4SetView('overview', true); renderV4(); }
 (function(){
@@ -3063,54 +3091,6 @@ function v4BackToList(){ v4SetView('overview', true); renderV4(); }
   const a = $('v4AddBtn'); if(a) a.onclick = function(){ wizOpen(); };
 })();
 
-/* 전환 확인 → state.json의 portfolio를 그 포트폴리오로 바꾼다 */
-function pfAskSwitch(id){
-  const t = pfList().find(p=>p.id === id);
-  if(!t || t.active) return;
-  const card = $('modalCard');
-  card.className = 'modal-card';
-  card.innerHTML = `
-    <h3>${esc(t.name || id)} 장부로 바꿀까요?</h3>
-    <p>화면에 보이는 장부를 바꾸고 그 장부의 상세를 엽니다. 등록된 다른 장부도 각자 설정대로 함께 정산·주문이 돌아갑니다.</p>
-    <div class="kv"><span>종목</span><b>${esc(t.symbol || '—')}</b></div>
-    <div class="kv"><span>보유</span><b>${num(t.H,0)}주 · 평단 ${usd(t.A)}</b></div>
-    <div class="kv"><span>주문 모드</span><b>${modeKo(t.mode || 'off')}</b></div>
-    <div class="kv"><span>저장 위치</span><b>firegate-auto · v4/state.json</b></div>
-    <div class="btns"><button class="btn line" id="mCancel">취소</button>
-      <button class="btn primary" id="mOk">바꾸고 열기</button></div>`;
-  $('modal').hidden = false;
-  $('mCancel').onclick = closeModal;
-  $('mOk').onclick = async ()=>{ closeModal(); await pfDoSwitch(id); };
-}
-
-async function pfDoSwitch(id){
-  const full = (STATE && Array.isArray(STATE.portfolios)) ? STATE.portfolios.find(p=>p && p.id === id) : null;
-  if(MODE === 'sample'){
-    /* 미리보기는 state가 없으니 샘플 목록에서 같은 장부를 화면에만 올린다(저장 안 됨) */
-    const flat = (DATA && DATA.v4 && Array.isArray(DATA.v4.portfolios))
-      ? DATA.v4.portfolios.find(p=>p && p.id === id) : null;
-    if(flat) applyPortfolio(pfFromFlat(flat));
-    V4_VIEW = 'detail';
-    try{ sessionStorage.setItem('v4.view', V4_VIEW); }catch(e){}
-    syncV4View();
-    toast('미리보기 — ' + (id) + ' 장부를 열었어요(저장 안 됨).');
-    return;
-  }
-  if(!full){ toast('그 포트폴리오의 장부를 찾지 못했어요. 새로고침한 뒤 다시 해주세요.'); return; }
-  if(MODE !== 'live' || !TOKEN){ openGate(null); return; }
-  toast('바꾸는 중…');
-  try{
-    const st = await pfSave(JSON.parse(JSON.stringify(full)), 'v4: 포트폴리오 전환 → ' + id + ' (InfiniVR PWA)');
-    STATE = st;
-    mergeState(); saveCache();
-    V4_VIEW = 'detail';
-    try{ sessionStorage.setItem('v4.view', V4_VIEW); }catch(e){}
-    renderAll();
-    toast('화면 장부를 ' + (full.name || id) + '로 바꿨어요 (등록된 모든 장부는 각자 설정대로 함께 돌아갑니다).');
-  }catch(err){
-    toast(pfErrText(err));
-  }
-}
 
 /* 화면에 새 포트폴리오를 바로 반영(다음 빌드 전까지는 python dash가 없으므로 로컬 계산) */
 function applyPortfolio(pf){
@@ -3269,9 +3249,8 @@ function pfDeleteAsk(pid){
     <div class="kv"><span>장부</span><b>${esc(label)}</b></div>
     <div class="kv"><span>보유</span><b>${num(p.H,0)}주 · 평단 ${usd(p.A)}</b></div>
     <div class="kv"><span>시드</span><b>${usd(p.capital,0)}</b></div>
-    ${p.active ? `<div class="kv"><span>지금 장부</span><b>${esc(next)} 장부로 바뀝니다</b></div>` : ''}
+    ${p.active ? `<div class="kv"><span>저장소 활성 장부</span><b>${esc(next)} 장부로 바뀝니다</b></div>` : ''}
     <div class="kv"><span>완료 사이클 리포트</span><b>그대로 남습니다</b></div>
-    <div class="kv"><span>저장 위치</span><b>firegate-auto · v4/state.json</b></div>
     ${bioOn() ? '<p class="tiny muted" style="margin:10px 0 0;font-size:11.5px">🔒 지문·얼굴로 한 번 더 확인한 뒤 지웁니다.</p>' : ''}
     <div class="btns">
       <button class="btn line" id="mCancel">취소</button>
@@ -4715,7 +4694,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v21';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v22';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -5147,10 +5126,12 @@ function openManualOrder(){
         return;
       }
     }
-    /* 화면에 보여 준 주문표가 그 장부의 것이므로, 실행도 지금 장부 하나로만 간다(서버가 활성 장부만 주문).
-       기준가도 화면이 쓴 직전 종가를 그대로 넘겨, 워크플로가 같은 주문표를 계산하게 한다
-       (가격이 달라지면 체크한 선택 추가 줄을 찾지 못해 보내지 않는다). */
+    /* 화면에 보여 준 주문표가 그 장부의 것이므로, 실행도 그 장부 하나로만 간다.
+       화면에서 고른 장부(활성 장부와 다를 수 있다)를 --portfolio로 넘겨, 서버가 다른 장부를
+       주문하지 않게 한다. 기준가도 화면이 쓴 직전 종가를 그대로 넘겨, 워크플로가 같은 주문표를
+       계산하게 한다(가격이 달라지면 체크한 선택 추가 줄을 찾지 못해 보내지 않는다). */
     const inputs = {mode:'order', live:'true'};
+    if(pf && pf.id) inputs.portfolio = String(pf.id);
     const ref = Number((plan && plan.close_ref) || (pf.book && pf.book.P) || 0);
     if(ref > 0) inputs.price = String(ref);
     if(extraOnly) inputs.force = 'true';      /* 오늘 기본 주문이 이미 나갔으니 선택 추가 줄만 다시 낸다 */
@@ -5683,18 +5664,13 @@ function openModeModal(pid, mode){
   const m = ORDER_MODES.indexOf(mode) >= 0 ? mode : 'off';
   if(MODE==='sample'){ toast('미리보기 모드에서는 바꿀 수 없어요. 설정 탭에서 연결하세요.'); return; }
   if(MODE!=='live' || !TOKEN){ openGate(null); return; }
-  const from = p.mode || 'off';
   const label = (p.name || p.symbol || p.id) + ' (#' + p.id + ')';
   const otherOn = pfList().filter(x=>x.mode !== 'off' && x.id !== p.id).length;
   const card = $('modalCard');
   card.innerHTML = `
     <h3>${esc(label)} 주문 모드를 <b>${modeKo(m)}</b>(으)로 바꿀까요?</h3>
     <p>${MODE_DESC[m]}</p>
-    <div class="kv"><span>장부</span><b>${esc(label)} · ${esc(p.symbol || '—')}</b></div>
-    <div class="kv"><span>지금 모드</span><b>${modeKo(from)}</b></div>
-    <div class="kv"><span>바꿀 모드</span><b>${modeKo(m)}</b></div>
     <div class="kv"><span>다른 장부</span><b>${otherOn}개 켜짐 — 그대로 둡니다</b></div>
-    <div class="kv"><span>저장 위치</span><b>firegate-auto · v4/state.json</b></div>
     ${(m !== 'off' && bioOn()) ? '<p class="tiny muted" style="margin:10px 0 0;font-size:11.5px">🔒 지문·얼굴로 한 번 더 확인한 뒤 바뀝니다.</p>' : ''}
     <div class="btns">
       <button class="btn line" id="mCancel">취소</button>
@@ -8991,17 +8967,15 @@ function renderSettings(){
   /* 주문 모드 — 장부별 3단 선택 */
   const list = pfList();
   const onCount = list.filter(p=>p.mode !== 'off').length;
-  const curId = ((v.portfolio || {}).id) || '';
-  const curName = (v.portfolio || {}).name || (v.portfolio || {}).symbol || curId;
-  const curMode = (list.find(p=>p.id === curId) || {}).mode || 'off';
+  const autoN = list.filter(p=>p.mode === 'auto').length;
   const ap = $('setAutoPill');
-  ap.className = 'pill' + (MODE==='live' && onCount ? ' green' : '');
+  ap.className = 'pill' + (autoN ? ' green' : (onCount ? ' blue' : ''));
   ap.textContent = MODE==='live'
-    ? (list.length ? '지금 장부 ' + modeKo(curMode) + ' · ' + onCount + '/' + list.length + ' 켜짐' : '—')
+    ? (list.length ? '자동 ' + autoN + ' · 반자동 ' + (onCount - autoN) + ' / ' + list.length : '—')
     : (MODE==='sample' ? '샘플' : '—');
   $('setAutoBody').innerHTML = list.length
     ? list.map(p=>`<div class="ao-row">
-        <span class="ao-l"><b>${esc(p.name || p.symbol || p.id)}${p.id === curId ? ' <span class="pill blue" style="font-size:10px;padding:1px 6px">선택</span>' : ''}</b>
+        <span class="ao-l"><b>${esc(p.name || p.symbol || p.id)}</b>
           <span class="small">${esc(p.symbol || '')} · ${esc(p.tag || ('#' + p.id))} · ${num(p.H,0)}주 · ${modeKo(p.mode)}</span></span>
         <div class="ao-modes" role="group" aria-label="${esc((p.name || p.id) + ' 주문 모드')}">
           ${ORDER_MODES.map(m=>`<button type="button" data-pfmode="${esc(p.id)}" data-m="${m}"
@@ -9045,7 +9019,7 @@ function renderSettings(){
   if(pfBody){
     pfBody.innerHTML = list.length
       ? list.map(p=>`<div class="pf-row">
-          <span class="pf-l"><b>${esc(p.name || p.symbol || p.id)}${p.id === curId ? ' <span class="pill blue" style="font-size:10px;padding:1px 6px">지금 장부</span>' : ''}</b>
+          <span class="pf-l"><b>${esc(p.name || p.symbol || p.id)}</b>
             <span class="small">${esc(p.symbol || '')} · ${esc(p.tag || ('#' + p.id))} · ${num(p.H,0)}주 · 시드 ${usd(p.capital,0)}</span></span>
           <button type="button" class="pf-del" data-pfdel="${esc(p.id)}" ${onlyOne?'disabled aria-disabled="true"':''}
             title="${onlyOne?'최소 1개의 포트폴리오는 유지해야 해요':'이 장부를 지우기(되돌릴 수 없음)'}"
@@ -9356,7 +9330,124 @@ function renderVrSettings(){
       ? '예약 실행이 <b>사이클 종료일</b>에 사이클 자동 정산 값을 읽어 정산·다음 주문을 진행합니다. <b>자동</b>만 20:00에 예약주문을 보내고, <b>반자동</b>은 보낼 주문을 알림으로만 알려 줍니다.'
       : '토큰으로 연결하면 VR별 주문 모드를 바꿀 수 있어요.';
   }
+  renderVrPfSettings();
   renderVrSchedule();
+}
+
+/* VR 포트폴리오 — 목록과 삭제(무매 설정의 장부 삭제 카드와 같은 모양) */
+function vrPfRows(){
+  const raw = (VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles
+    : ((DATA && DATA.vr && Array.isArray(DATA.vr.profiles)) ? DATA.vr.profiles : []);
+  return raw.filter(p=>p && p.id).map(p=>({
+    id:p.id, name:p.name || p.id, symbol:p.symbol || '', account:p.account || '',
+    H:Number(p.H)||0, V:Number(p.V)||0
+  }));
+}
+function renderVrPfSettings(){
+  const body = $('setVrPfBody');
+  if(!body) return;
+  const list = vrPfRows();
+  const onlyOne = list.length <= 1;
+  const pill = $('setVrPfPill');
+  if(pill){
+    pill.className = 'pill' + (list.length ? ' blue' : '');
+    pill.textContent = list.length ? list.length + '개' : '—';
+  }
+  body.innerHTML = list.length
+    ? list.map(p=>`<div class="pf-row">
+        <span class="pf-l"><b>${esc(p.name)}</b>
+          <span class="small">${esc(p.symbol || '')}${p.account ? ' · ' + esc(p.account) : ''} · ${num(p.H,0)}주 · V ${usd(p.V)}</span></span>
+        <button type="button" class="pf-del" data-vrpfdel="${esc(p.id)}" ${onlyOne?'disabled aria-disabled="true"':''}
+          title="${onlyOne?'최소 1개의 VR은 유지해야 해요':'이 VR을 지우기(되돌릴 수 없음)'}"
+          aria-label="${esc(p.name + ' 장부 삭제')}">삭제</button>
+      </div>`).join('')
+      + (onlyOne ? `<p class="pf-tip">VR이 하나뿐이라 지울 수 없어요.</p>`
+                  : `<p class="pf-tip">삭제를 누르면 VR 이름과 함께 한 번 더 확인해요.</p>`)
+    : `<div class="row"><span class="l">VR</span><span>${MODE==='live' ? 'vr/state.json에 VR이 없습니다' : 'VR을 먼저 연결해 주세요'}</span></div>`;
+  body.querySelectorAll('[data-vrpfdel]').forEach(b=>{
+    b.onclick = ()=>{
+      if(b.disabled){ toast('최소 1개의 VR은 유지해야 해요'); return; }
+      vrPfDeleteAsk(b.dataset.vrpfdel);
+    };
+  });
+}
+
+/* VR 삭제 — 확인 모달을 거쳐 vr/state.json의 profiles[]에서 그 VR만 뺀다.
+   지금 보고 있던 VR이면 남은 첫 VR로 바꾸고 화면을 다시 그린다. */
+function vrPfDeleteAsk(id){
+  const list = vrPfRows();
+  const p = list.find(x=>x.id === id);
+  if(!p) return;
+  if(list.length <= 1){ toast('최소 1개의 VR은 유지해야 해요'); return; }
+  if(MODE !== 'sample' && (MODE !== 'live' || !TOKEN)){ openGate(null); return; }
+  const rest = list.filter(x=>x.id !== id);
+  const next = rest[0] ? rest[0].name : '—';
+  const card = $('modalCard');
+  card.className = 'modal-card';
+  card.innerHTML = `
+    <h3>${esc(p.name)} VR을 지울까요?</h3>
+    <p>이 VR을 <b>vr/state.json</b>에서 지웁니다. 장부·거래·사이클 기록도 함께 빠지고, 되돌릴 수 없어요.</p>
+    <div class="kv"><span>VR</span><b>${esc(p.name)}</b></div>
+    <div class="kv"><span>종목 · 계좌</span><b>${esc(p.symbol || '—')}${p.account ? ' · ' + esc(p.account) : ''}</b></div>
+    <div class="kv"><span>보유 수량</span><b>${num(p.H,0)}주</b></div>
+    <div class="kv"><span>V 값</span><b>${usd(p.V)}</b></div>
+    <div class="kv"><span>키움 계좌</span><b>잔고·예약주문은 그대로</b></div>
+    ${vru_PID === id ? `<div class="kv"><span>지금 보고 있는 VR</span><b>${esc(next)} VR로 바뀝니다</b></div>` : ''}
+    ${bioOn() ? '<p class="tiny muted" style="margin:10px 0 0;font-size:11.5px">🔒 지문·얼굴로 한 번 더 확인한 뒤 지웁니다.</p>' : ''}
+    <div class="btns">
+      <button class="btn line" id="mCancel">취소</button>
+      <button class="btn danger" id="mOk">삭제</button>
+    </div>`;
+  $('modal').hidden = false;
+  $('mCancel').onclick = closeModal;
+  $('mOk').onclick = async ()=>{
+    if(bioOn() && !(await bioGuard())) return;
+    closeModal();
+    await vrPfDoDelete(id);
+  };
+}
+
+async function vrPfDoDelete(id){
+  const list = vrPfRows();
+  const p = list.find(x=>x.id === id);
+  if(!p) return;
+  if(list.length <= 1){ toast('최소 1개의 VR은 유지해야 해요'); return; }
+  if(MODE === 'sample'){
+    /* 미리보기 — 화면 데이터에서만 지운다(저장 안 됨) */
+    if(DATA && DATA.vr && Array.isArray(DATA.vr.profiles))
+      DATA.vr.profiles = DATA.vr.profiles.filter(x=>x && x.id !== id);
+    delete vru_PROFS[id];
+    vru_IDS = vru_IDS.filter(x=>x !== id);
+    if(vru_PID === id){
+      const first = vru_IDS[0] || null;
+      vru_PID = first; vru_P = first ? (vru_PROFS[first] || null) : null;
+      vru_LOG = vru_PID ? vru_logOf(vru_PID) : [];
+    }
+    renderAll();
+    toast('미리보기 — ' + p.name + ' VR을 지웠어요(저장 안 됨).');
+    return;
+  }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); return; }
+  toast('지우는 중…');
+  try{
+    const ok = await vru_deleteProfileState(id, 'vr: 프로필 삭제 — ' + id + ' (InfiniVR PWA)');
+    if(!ok) return;
+    try{ localStorage.removeItem(VRA_LS_LOG + id); }catch(e){}
+    vru_refreshFromState();                       /* 저장소 기준으로 목록을 다시 만든다 */
+    if(vru_PID === id || !vru_PROFS[vru_PID]){
+      const first = vru_IDS[0] || null;
+      vru_PID = first; vru_P = first ? (vru_PROFS[first] || null) : null;
+      vru_LOG = vru_PID ? vru_logOf(vru_PID) : [];
+    }
+    saveCache(); renderAll();
+    toast(p.name + ' VR을 지웠어요.' + (vru_PID ? ' 지금 보고 있는 VR은 ' + ((vru_P || {}).name || vru_PID) + '예요.' : ''));
+  }catch(err){
+    const code = (err && err.message) || 'ERR';
+    toast({TOKEN401:'토큰이 만료됐어요. 설정 탭에서 새 토큰으로 연결해 주세요.',
+           FORBIDDEN:'이 토큰에는 쓰기 권한이 없어요. Contents: Read and write로 다시 만들어 주세요.',
+           NOFILE:'저장소에서 vr/state.json을 찾지 못했어요.'}[code]
+          || ('지우지 못했어요 (' + code + '). 잠시 후 다시 시도해 주세요.'));
+  }
 }
 function renderVrSchedule(){
   const body = $('setVrSchedBody');
@@ -9447,15 +9538,10 @@ function openVrModeModal(pid, mode){
   if(MODE === 'sample'){ toast('미리보기 모드에서는 바꿀 수 없어요. 설정 탭에서 연결하세요.'); return; }
   if(MODE !== 'live' || !TOKEN){ openGate(null); return; }
   const m = ORDER_MODES.indexOf(mode) >= 0 ? mode : 'off';
-  const from = p.mode || 'off';
   const card = $('modalCard');
   card.innerHTML = `
     <h3>${esc(p.name)} 주문 모드를 <b>${modeKo(m)}</b>(으)로 바꿀까요?</h3>
     <p>${VR_MODE_DESC[m]}</p>
-    <div class="kv"><span>VR</span><b>${esc(p.name)} · ${esc(p.symbol || '—')}</b></div>
-    <div class="kv"><span>지금 모드</span><b>${modeKo(from)}</b></div>
-    <div class="kv"><span>바꿀 모드</span><b>${modeKo(m)}</b></div>
-    <div class="kv"><span>저장 위치</span><b>vr/state.json · 이 VR 프로필(order_mode)</b></div>
     ${(m !== 'off' && bioOn()) ? '<p class="tiny muted" style="margin:10px 0 0;font-size:11.5px">🔒 지문·얼굴로 한 번 더 확인한 뒤 바뀝니다.</p>' : ''}
     <div class="btns">
       <button class="btn line" id="vraCancel">취소</button>
@@ -9493,9 +9579,6 @@ function openVrCycModal(pid, want){
       ? '사이클 종료일에 <b>자동으로 정산하고 다음 사이클 주문표</b>를 만듭니다. 주문 전송 여부는 위 주문 모드(수동·반자동·자동)를 따릅니다.'
       : '사이클이 끝나도 자동 정산을 하지 않습니다. [사이클 갱신]은 앱에서 직접 할 수 있어요.'}</p>
     <div class="kv"><span>VR</span><b>${esc(p.name)} · ${esc(p.symbol || '—')}</b></div>
-    <div class="kv"><span>지금</span><b>${p.cyc ? '켜짐' : '꺼짐'}</b></div>
-    <div class="kv"><span>바꿀 값</span><b>${want ? '켜짐' : '꺼짐'}</b></div>
-    <div class="kv"><span>저장 위치</span><b>vr/state.json · auto_cycle_order</b></div>
     <div class="btns">
       <button class="btn line" id="vrcCancel">취소</button>
       <button class="btn primary" id="vrcOk">${want?'켜기':'끄기'}</button>
