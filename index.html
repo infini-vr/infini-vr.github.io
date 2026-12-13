@@ -2282,6 +2282,22 @@
           <button class="btn line set-btn" id="setLockNow" type="button" hidden>지금 잠그기</button>
         </div>
 
+        <!-- 실주문 잠금 키 (ORDER_AUTH_KEY) -->
+        <div class="card set-card">
+          <div class="set-head">
+            <h3>실주문 잠금 키</h3>
+            <span class="pill" id="setKeyPill">—</span>
+          </div>
+          <p class="set-desc">실주문(<b>무매 주문</b>·<b>VR 예약주문</b>)은 저장소 Secrets의 <b>ORDER_AUTH_KEY</b>와 <b>같은 값</b>을 함께 보내야만 실행됩니다. 그 값을 여기에 한 번만 저장해 두면 지문·얼굴 확인을 통과한 주문에만 실려 나갑니다. 값이 없으면 실주문은 거부되고 조회·정산·알림은 그대로 돼요.</p>
+          <div class="set-body" id="setKeyBody"></div>
+          <label class="f" style="display:block;margin-top:10px">잠금 키<input id="orderKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GitHub Secrets의 ORDER_AUTH_KEY 값"></label>
+          <div class="set-btn-row">
+            <button class="btn primary" id="orderKeySave" type="button">저장</button>
+            <button class="btn line" id="orderKeyClear" type="button">지우기</button>
+          </div>
+          <p class="set-tip">이 값은 이 브라우저에만 저장되고, 지문·얼굴 확인을 통과한 실주문 요청에만 실려 GitHub API로 전달돼요.</p>
+        </div>
+
         <!-- 저장소 연결 -->
         <div class="card set-card">
           <div class="set-head">
@@ -4780,7 +4796,10 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v25';   // sw.js CACHE와 같이 올린다
+/* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
+   저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
+const LS_ORDER_KEY = 'fg_order_key_v1';
+const SHELL_VER = 'infinivr-shell-v26';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -4885,6 +4904,56 @@ async function bioGuard(){
   if(!bioOn()) return true;
   try{ await bioAssert(); return true; }
   catch(e){ toast(bioErrText(e)); return false; }
+}
+
+/* ═══════════ 실주문 잠금 키 (ORDER_AUTH_KEY) ═══════════
+   실주문(V4 order · VR reserve)만 이 키를 함께 보낸다. 조회·정산·잔고는 보내지 않는다. */
+function orderKey(){
+  try{ return String(localStorage.getItem(LS_ORDER_KEY) || '').trim(); }catch(e){ return ''; }
+}
+function storeOrderKey(v){
+  const s = String(v || '').trim();
+  try{ if(s) localStorage.setItem(LS_ORDER_KEY, s); else localStorage.removeItem(LS_ORDER_KEY); }catch(e){}
+}
+let ORDERKEY_WAITER = null;            // 키 입력창을 기다리는 쪽(전송 직전 확인)
+
+/* 키가 아직 없을 때만 띄우는 입력창. 저장하면 true, 닫으면 false. */
+function askOrderKey(){
+  return new Promise(function(resolve){
+    ORDERKEY_WAITER = resolve;
+    const card = $('modalCard');
+    card.className = 'modal-card';
+    card.innerHTML = `
+      <h3>실주문 잠금 키가 필요해요</h3>
+      <p>실주문(<b>무매 주문</b>·<b>VR 예약주문</b>)은 저장소 Secrets의 <b>ORDER_AUTH_KEY</b>와 같은 값을 함께 보내야만 실행됩니다.
+        한 번만 저장해 두면 지문·얼굴 확인 뒤 자동으로 실려 나가요.</p>
+      <div class="kv"><span>지금 상태</span><b style="color:#a92c2c">저장된 키 없음 — 실주문이 거부됩니다</b></div>
+      <label class="f" style="display:block;margin-top:8px">잠금 키<input id="okKeyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="GitHub Secrets의 ORDER_AUTH_KEY 값"></label>
+      <p class="tiny muted" style="margin:8px 0 0;font-size:11.5px">값은 이 기기(브라우저)에만 저장되고, 실주문 요청에만 실립니다. 조회·정산·알림에는 쓰이지 않아요.</p>
+      <div class="btns">
+        <button class="btn line" id="okKeyCancel">나중에</button>
+        <button class="btn primary" id="okKeySave">저장하고 계속</button>
+      </div>`;
+    $('modal').hidden = false;
+    $('okKeyCancel').onclick = ()=>{ const r = ORDERKEY_WAITER; ORDERKEY_WAITER = null; closeModal(); if(r) r(false); };
+    $('okKeySave').onclick = ()=>{
+      const el = $('okKeyIn');
+      const v = String((el && el.value) || '').trim();
+      if(!v){ toast('실주문 잠금 키를 입력해 주세요.'); return; }
+      storeOrderKey(v);
+      const r = ORDERKEY_WAITER; ORDERKEY_WAITER = null;
+      closeModal(); renderSettings();
+      toast('실주문 잠금 키를 저장했어요. 이제 실주문을 보낼 수 있어요.');
+      if(r) r(true);
+    };
+    const inp = $('okKeyIn');
+    if(inp) setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 60);
+  });
+}
+/* 전송 직전 확인 — 저장된 키가 있으면 그대로, 없으면 입력창을 띄운다. */
+async function ensureOrderKey(){
+  if(orderKey()) return true;
+  return await askOrderKey();
 }
 
 /* ── 잠금 화면 ── */
@@ -5209,6 +5278,8 @@ function openManualOrder(){
   $('moOk').onclick = async ()=>{
     if(!$('moChk').checked) return;
     closeModal();
+    /* 실주문 잠금 키가 없으면 여기서 입력받는다(없으면 주문을 보내지 않는다). */
+    if(!(await ensureOrderKey())) return;
     if(bioOn() && !(await bioGuard())) return;
     /* 선택 추가 줄은 워크플로가 다시 계산하므로, 고른 가격을 v4/state.json에 먼저 남긴다. */
     if(extras.length || (STATE && STATE.manual_ladder_pick)){
@@ -5222,7 +5293,7 @@ function openManualOrder(){
        화면에서 고른 장부(활성 장부와 다를 수 있다)를 --portfolio로 넘겨, 서버가 다른 장부를
        주문하지 않게 한다. 기준가도 화면이 쓴 직전 종가를 그대로 넘겨, 워크플로가 같은 주문표를
        계산하게 한다(가격이 달라지면 체크한 선택 추가 줄을 찾지 못해 보내지 않는다). */
-    const inputs = {mode:'order', live:'true'};
+    const inputs = {mode:'order', live:'true', order_key: orderKey()};
     if(pf && pf.id) inputs.portfolio = String(pf.id);
     const ref = Number((plan && plan.close_ref) || (pf.book && pf.book.P) || 0);
     if(ref > 0) inputs.price = String(ref);
@@ -5437,10 +5508,11 @@ async function v4cfExecute(pfId){
   if(!it){ toast('주문 내용을 찾지 못했어요. 주문표를 새로고침한 뒤 다시 시도해 주세요.'); return; }
   if(pc && fresh && String(pc.status || '') === 'sent'){ toast('이미 실행 요청된 주문입니다.'); return; }
   if(MODE !== 'live' || !TOKEN){ closeModal(); openGate(); toast('먼저 GitHub 토큰으로 연결해 주세요.'); return; }
+  if(!(await ensureOrderKey())) return;
   if(bioOn() && !(await bioGuard())) return;
   const btn = $('cfExec') || document.querySelector('.cf-exec[data-pf="' + String(pfId || '') + '"]');
   if(btn){ btn.disabled = true; btn.textContent = '요청 보내는 중…'; }
-  const inputs = {mode:'order', live:'true'};
+  const inputs = {mode:'order', live:'true', order_key: orderKey()};
   if(it.pf) inputs.portfolio = String(it.pf);
   const ref = Number(it.close_ref || 0);
   if(ref > 0) inputs.price = String(ref);   /* 확인창에 보여 준 기준가로 같은 주문표를 계산한다 */
@@ -5761,7 +5833,9 @@ function openModeModal(pid, mode){
 }
 
 function closeModal(){ $('modal').hidden = true; $('modalCard').className = 'modal-card';
-  if(v4cfTimer){ clearInterval(v4cfTimer); v4cfTimer = null; } }
+  if(v4cfTimer){ clearInterval(v4cfTimer); v4cfTimer = null; }
+  /* 잠금 키 입력창을 기다리는 전송이 있으면 '취소'로 끝낸다(그 주문은 나가지 않는다). */
+  if(ORDERKEY_WAITER){ const r = ORDERKEY_WAITER; ORDERKEY_WAITER = null; r(false); } }
 $('modal').addEventListener('click', (e)=>{ if(e.target === $('modal')) closeModal(); });
 
 /* state.json에 그 장부의 주문 모드만 바꾼다 — 다른 장부·다른 값은 건드리지 않는다.
@@ -8535,11 +8609,12 @@ async function vru_sendOrders(list, side, live, orderKind){
   if(!vru_P) return;
   if(!list || !list.length){ vru_toast('보낼 주문이 없습니다.'); return; }
   vru_closeModal();
+  if(!(await ensureOrderKey())) return;
   if(bioOn() && !(await bioGuard())) return;
   const pid = vru_P.id;
   const nm = vru_P.name || pid;
   const sent = vru_dispatch({mode:'reserve', live:'true', profile: pid,
-    trde:'00', confirm:'LIVE'},
+    trde:'00', confirm:'LIVE', order_key: orderKey()},
     'VR 예약주문 · ' + nm + ' · ' + (side === 'buy' ? '매수' : '매도') + ' ' + list.length + '건');
   if(sent === false){
     /* 요청 자체가 나가지 않았으면 예약도 나가지 않았다 — 줄을 잠그지 않는다 */
@@ -9244,6 +9319,24 @@ function renderSettings(){
   bb.className = 'btn set-btn ' + (on ? 'line' : 'primary');
   $('setLockNow').hidden = !on;
 
+  /* 실주문 잠금 키 (ORDER_AUTH_KEY) */
+  const key = orderKey();
+  const kp = $('setKeyPill');
+  if(kp){
+    kp.className = 'pill' + (key ? ' green' : ' red');
+    kp.textContent = key ? '저장됨' : '없음';
+  }
+  const kb = $('setKeyBody');
+  if(kb){
+    kb.innerHTML =
+      `<div class="row"><span class="l">지금 상태</span><span class="set-badge ${key?'on':'off'}"><i></i>${key ? '실주문 가능 (키 저장됨)' : '키 없음 — 실주문 거부됨'}</span></div>
+       <div class="row"><span class="l">저장 위치</span><span>이 브라우저에만 (${OWNER}/${REPO} Secrets와 같은 값)</span></div>
+       <div class="row"><span class="l">함께 보내는 곳</span><span>무매 주문(order) · VR 예약주문(reserve)</span></div>
+       <div class="row"><span class="l">안 보내는 곳</span><span>조회 · 정산 · 잔고 · 알림</span></div>`;
+  }
+  if($('orderKeyInput')) $('orderKeyInput').value = '';
+  if($('orderKeyClear')) $('orderKeyClear').disabled = !key;
+
   /* 저장소 연결 */
   const cp = $('setConnPill');
   cp.className = 'pill' + (MODE==='live' && TOKEN ? ' green' : (MODE==='sample' ? ' blue' : ''));
@@ -9910,6 +10003,21 @@ $('setVrSchedReset').onclick = ()=>{
 };
 $('setBioBtn').onclick = ()=>openBioModal();
 $('setLockNow').onclick = ()=>lockNow();
+if($('orderKeySave')) $('orderKeySave').onclick = ()=>{
+  const el = $('orderKeyInput');
+  const v = String((el && el.value) || '').trim();
+  if(!v){ toast('실주문 잠금 키를 입력해 주세요.'); return; }
+  storeOrderKey(v);
+  if(el) el.value = '';
+  renderSettings();
+  toast('실주문 잠금 키를 이 기기에 저장했어요.');
+};
+if($('orderKeyClear')) $('orderKeyClear').onclick = ()=>{
+  if(!orderKey()){ toast('저장된 잠금 키가 없어요.'); return; }
+  storeOrderKey('');
+  renderSettings();
+  toast('실주문 잠금 키를 지웠어요. 실주문을 보내려면 다시 저장해야 해요.');
+};
 $('setTokenBtn').onclick = ()=>openGate(null);
 $('setDisconnectBtn').onclick = ()=>openDisconnectModal();
 $('setRefreshBtn').onclick = ()=>refresh();
