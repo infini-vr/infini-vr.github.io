@@ -2924,8 +2924,10 @@ $('sampleBtn').onclick = () => {
 /* ───────── 탭 ───────── */
 const TITLES = {briefing:'전날 거래 브리핑', v4:'무한매수법', vr:'밸류 리밸런싱', report:'리포트', settings:'설정'};
 const TAB_FALLBACK = 'briefing';
-function showTab(t){
+function showTab(t, opt){
   if(!TITLES[t]) t = TAB_FALLBACK;
+  const prevTab = CUR_TAB;
+  CUR_TAB = t;
   document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on', el.id==='tab-'+t));
   document.querySelectorAll('.nav button, .bottom button').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
   $('title').textContent = TITLES[t] || '';
@@ -2940,12 +2942,13 @@ function showTab(t){
     vru_closeWizard(); vru_closeModal(); vru_closeConfirmAction();
     if(!$('modal').hidden) closeModal();
   }
-  try{ history.replaceState(null, '', '#' + t); }catch(e){}
+  histTab(prevTab, t);                        /* 사용자가 탭을 옮겼을 때만 기록을 쌓는다 */
   window.scrollTo({top:0, behavior:'smooth'});
 }
 window.addEventListener('hashchange', ()=>{
+  if(HIST_RESTORE) return;                    /* popstate(뒤로가기)가 이미 처리했다 */
   const h = (location.hash||'').replace('#','');
-  if(TITLES[h]) showTab(h);
+  if(TITLES[h] && h !== CUR_TAB) showTab(h);  /* 주소창으로 해시를 직접 바꾼 경우만 */
 });
 document.querySelectorAll('.nav button, .bottom button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 const pfNewBtn = $('pfNewBtn');
@@ -3168,8 +3171,13 @@ function v4OpenPf(id){
   }
   v4SetView('detail', true);
   renderV4();
+  histPushDetailV4(id);                       /* 뒤로가기 한 번이면 목록으로 돌아오게 기록을 쌓는다 */
 }
-function v4BackToList(){ v4SetView('overview', true); renderV4(); }
+function v4BackToList(){
+  /* 화면 안의 ← : 이 기록이 상세라면 쌓아 둔 기록을 되돌린다(딥링크로 바로 들어왔으면 아래처럼) */
+  if(histIsDetailV4()){ histGoBack(); return; }
+  v4SetView('overview', true); renderV4();
+}
 (function(){
   const b = $('v4BackBtn'); if(b) b.onclick = v4BackToList;
   const a = $('v4AddBtn'); if(a) a.onclick = function(){ wizOpen(); };
@@ -4771,7 +4779,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v23';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v24';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -7103,6 +7111,8 @@ function vru_showView(v){
   window.scrollTo(0,0);
 }
 function vru_backToList(){
+  /* 화면 안의 ← : 이 기록이 VR 상세라면 쌓아 둔 기록을 되돌린다(딥링크 직행이면 아래처럼) */
+  if(histIsDetailVR()){ histGoBack(); return; }
   vru_persist();
   vru_P = null;
   vru_showView('list');
@@ -7322,6 +7332,7 @@ vrg('wizBack').addEventListener('click', ()=>{
 vrg('vrCards').addEventListener('click', e=>{
   const card = e.target.closest('[data-id]'); if(!card) return;
   vru_openProfile(card.dataset.id);
+  histPushDetailVR(card.dataset.id);        /* 뒤로가기 한 번이면 VR 목록으로 돌아오게 */
 });
 vrg('btnAddVr').addEventListener('click', ()=> vru_openWizard('create'));
 vrg('btnBackList').addEventListener('click', vru_backToList);
@@ -8967,7 +8978,7 @@ function cleanDeepUrl(){
     const u = new URL(location.href);
     let hit = false;
     ['tab','pf','profile','focus','confirm'].forEach(function(k){ if(u.searchParams.has(k)){ u.searchParams.delete(k); hit = true; } });
-    if(hit) history.replaceState(null, '', u.pathname + (u.search || '') + (location.hash || ''));
+    if(hit) history.replaceState(history.state, '', u.pathname + (u.search || '') + (location.hash || ''));
   }catch(e){}
 }
 /* focus 이름 → 실제 섹션. ntfy 푸시의 ?tab=...&focus=... 가 이 표를 쓴다. */
@@ -8977,7 +8988,7 @@ const FOCUS_MAP = {
   vrcfg:'vrCfgCard', vrcfgcard:'vrCfgCard', vrtrades:'vrTradesSec', trades:'vrTradesSec',
   vr:'setVrAutoCard', vrauto:'setVrAutoCard', pnllog:'pnlLog', logs:'v4RunsCard'
 };
-function applyDeepLink(){
+function applyDeepLinkRaw(){
   if(DEEP_DONE || !DATA) return;
   const tab = String(DEEP.get('tab') || '').toLowerCase();
   const focus = String(DEEP.get('focus') || '').trim();
@@ -9023,6 +9034,15 @@ function applyDeepLink(){
   showTab('v4');
   if(id) deepOpenPf(id); else if(target) v4SetView('detail', false);   /* 특정 카드로 가는 링크면 상세 */
   goFocus();
+}
+/* 알림·딥링크로 열린 화면은 히스토리 기록을 쌓거나 고치지 않는다.
+   (앱을 열자마자 상세·팝업이 열리면서 뒤로가기 기록이 여러 개 생기면, 뒤로가기 한 번에
+   앱을 나가지 못하고 엉뚱한 화면으로 돌아간다.) */
+function applyDeepLink(){
+  if(DEEP_DONE || !DATA) return;
+  HIST_RESTORE++;
+  try{ applyDeepLinkRaw(); }
+  finally{ HIST_RESTORE--; }
 }
 
 /* ═══════════ 설정 탭 ═══════════ */
@@ -9827,6 +9847,196 @@ window.addEventListener('beforeinstallprompt', (e)=>{
   toast('홈 화면에 앱으로 설치할 수 있어요. 설정 탭 → 앱 설치');
 });
 
+/* ═══════════ 갤럭시 뒤로가기 — 브라우저 히스토리로 화면 단계 관리 ═══════════
+   안드로이드(갤럭시) 뒤로가기 버튼·제스처는 history.back()과 같다. 그래서 화면이 한 단계
+   바뀔 때마다 history에 그 화면을 되살릴 상태를 한 칸씩 쌓고, popstate에서 그 상태로 되돌린다.
+     기록 하나 = {iv:1, tab, v4View, v4PfId, vrView, vrId, modal:[열린 팝업]}
+   뒤로가기 순서: 팝업 닫기 → 상세에서 목록 → 직전 탭 → 첫 화면에서 한 번 더 누르면 앱 종료 */
+const HIST_V = 1;
+let HIST_READY = false;      /* 앱 첫 화면(기준점)을 replaceState로 잡기 전에는 기록을 만들지 않는다 */
+let HIST_RESTORE = 0;        /* popstate·딥링크로 화면을 되돌리는 중 — 새 기록을 만들지 않는다 */
+let CUR_TAB = TAB_FALLBACK;
+let OV_STATE = [];           /* 이 히스토리 기록에 담긴 열린 팝업 */
+let OV_SHOWN = [];           /* 지금 실제로 열려 있는 팝업 */
+let OV_BASE = [];            /* 앱을 열 때 처음부터 떠 있던 팝업(연결 게이트 등) — 뒤로가기로 닫지 않는다 */
+let HIST_BACKING = false;   /* 우리가 history.back()을 부른 직후 — popstate가 올 때까지 둘러보기 */
+
+const OV_DEFS = [            /* 뒤에 있는 것이 위에 뜨는 팝업 */
+  {k:'term',      el:'termPop',  kind:'h'},   /* 용어·도움말 설명 */
+  {k:'modal',     el:'modal',    kind:'h'},   /* 일반 모달(확인·설정·주문 확인창 등) */
+  {k:'vrModal',   el:'vrScrim',  kind:'c'},   /* VR 탭 전용 모달 */
+  {k:'vrConfirm', el:'vrcfScrim',kind:'c'},   /* VR 기능 확인 팝업 */
+  {k:'wizard',    el:'wiz',      kind:'c'},   /* VR 마법사 */
+  {k:'gate',      el:'gate',     kind:'h'}    /* 연결(토큰) 게이트 */
+];
+const OV_CLOSE = {
+  term:      function(){ closeTerm(); },
+  modal:     function(){ closeModal(); },
+  vrModal:   function(){ vru_closeModal(); },
+  vrConfirm: function(){ vru_closeConfirmAction(); },
+  wizard:    function(){ vru_closeWizard(); },
+  gate:      function(){ closeGate(); }
+};
+
+function ovNow(){
+  const out = [];
+  OV_DEFS.forEach(function(d){
+    const el = $(d.el); if(!el) return;
+    const open = (d.kind === 'c') ? el.classList.contains('on') : !el.hidden;
+    if(open) out.push(d.k);
+  });
+  return out;
+}
+function ovCloseKey(k){
+  const fn = OV_CLOSE[k];
+  if(fn){ try{ fn(); }catch(e){} }
+}
+
+/* 지금 화면 상태 — 기록 한 칸에 담는다 */
+function histState(extra){
+  const pf = (DATA && DATA.v4 && DATA.v4.portfolio) || {};
+  const st = {
+    iv: HIST_V,
+    tab: CUR_TAB,
+    v4View: (V4_VIEW === 'detail') ? 'detail' : 'overview',
+    v4PfId: pf.id ? String(pf.id) : '',
+    vrView: (typeof vru_VIEW === 'string' && vru_VIEW === 'detail') ? 'detail' : 'list',
+    vrId: (typeof vru_P !== 'undefined' && vru_P && vru_P.id) ? String(vru_P.id) : '',
+    modal: OV_STATE.slice()
+  };
+  return extra ? Object.assign(st, extra) : st;
+}
+function histUrl(hash){
+  /* 주소창의 path?query 는 그대로 두고 해시만 바꾼다(?confirm=v4 같은 알림 링크를 잃지 않게) */
+  return location.pathname + (location.search || '') + (hash || ('#' + CUR_TAB));
+}
+function histPushEntry(hash, extra){
+  if(!HIST_READY || HIST_RESTORE) return;
+  try{ history.pushState(histState(extra), '', histUrl(hash)); }catch(e){}
+}
+function histReplaceEntry(hash, extra){
+  if(!HIST_READY || HIST_RESTORE) return;
+  try{ history.replaceState(histState(extra), '', histUrl(hash)); }catch(e){}
+}
+/* 탭 이동 — 같은 탭을 다시 눌렀거나 첫 로드·복원이면 기록을 늘리지 않고 지금 기록만 고친다 */
+function histTab(prevTab, t){
+  if(!HIST_READY || HIST_RESTORE) return;
+  OV_STATE = [];
+  OV_SHOWN = ovNow();                        /* showTab이 닫은 팝업을 '사용자가 닫은 것'으로 오해하지 않게 */
+  if(prevTab === t) histReplaceEntry('#' + t);
+  else histPushEntry('#' + t);
+}
+/* 상세 진입 기록 */
+function histPushDetailV4(id){
+  histPushEntry(null, { v4View:'detail', v4PfId: String(id || '') });
+}
+function histPushDetailVR(id){
+  if(!(vru_VIEW === 'detail')) return;       /* 그 VR을 열지 못했으면 기록도 쌓지 않는다 */
+  histPushEntry(null, { vrView:'detail', vrId: String(id || '') });
+}
+function histIsDetailV4(){
+  const st = history.state;
+  return !!(HIST_READY && !HIST_RESTORE && st && st.iv === HIST_V && st.v4View === 'detail');
+}
+function histIsDetailVR(){
+  const st = history.state;
+  return !!(HIST_READY && !HIST_RESTORE && st && st.iv === HIST_V && st.vrView === 'detail');
+}
+/* 우리가 스스로 기록을 되돌릴 때 — popstate가 올 때까지 중복 back()을 막는다 */
+function histGoBack(){
+  if(HIST_BACKING) return;
+  HIST_BACKING = true;
+  try{ history.back(); }catch(e){}
+  setTimeout(function(){ HIST_BACKING = false; }, 1500);   /* popstate가 안 오는 경우 대비 */
+}
+
+/* popstate — 기록에 담긴 화면으로 되돌린다 */
+function histRestore(st){
+  const want = Array.isArray(st.modal) ? st.modal : (st.modal ? [st.modal] : []);
+  /* 1) 그 기록에 없는 팝업은 닫는다(처음부터 떠 있던 게이트는 그대로 둔다) */
+  ovNow().forEach(function(k){
+    if(want.indexOf(k) < 0 && OV_BASE.indexOf(k) < 0) ovCloseKey(k);
+  });
+  /* 2) 탭 */
+  if(TITLES[st.tab] && st.tab !== CUR_TAB) showTab(st.tab);
+  /* 3) 무한매수 목록 ↔ 상세 */
+  const v4want = (st.v4View === 'detail') ? 'detail' : 'overview';
+  if(v4want !== V4_VIEW){
+    if(v4want === 'detail' && st.v4PfId){
+      const hit = pfList().find(function(p){ return p && String(p.id) === String(st.v4PfId); });
+      if(hit) v4OpenPf(st.v4PfId);           /* 앞으로가기: 그 장부 상세를 다시 연다 */
+      else { v4SetView('overview', false); renderV4(); }
+    }else{
+      v4SetView('overview', false); renderV4();
+    }
+  }
+  /* 4) VR 목록 ↔ 상세 */
+  const vrwant = (st.vrView === 'detail') ? 'detail' : 'list';
+  if(vrwant === 'detail'){
+    if(!(vru_VIEW === 'detail' && vru_P && String(vru_P.id) === String(st.vrId)) && st.vrId && vru_PROFS[st.vrId]){
+      vru_openProfile(st.vrId);              /* 앞으로가기: 그 VR 상세를 다시 연다 */
+    }
+  }else if(vru_VIEW === 'detail' || vru_P){
+    vru_persist(); vru_P = null; vru_showView('list'); vru_renderList();
+  }
+  /* 복원이 끝난 화면을 기준으로 팝업 상태를 맞춘다(뮤테이션 감시가 헛 back()을 부르지 않게) */
+  OV_STATE = ovNow();
+  OV_SHOWN = OV_STATE.slice();
+}
+window.addEventListener('popstate', function(ev){
+  const st = ev.state;
+  HIST_BACKING = false;
+  HIST_RESTORE++;
+  try{ if(st && st.iv === HIST_V) histRestore(st); }
+  finally{ HIST_RESTORE--; }
+});
+
+/* 팝업이 열리고 닫히는 것을 DOM에서 감시한다 — 팝업을 여는 곳이 20군데라 한 곳에서 잡는다 */
+function ovSync(){
+  const before = OV_SHOWN;
+  const now = ovNow();
+  OV_SHOWN = now;
+  if(!HIST_READY || HIST_RESTORE) return;
+  const added = now.filter(function(k){ return before.indexOf(k) < 0; });
+  const removed = before.filter(function(k){ return now.indexOf(k) < 0; });
+  if(!added.length && !removed.length) return;
+  const recRemoved = removed.some(function(k){ return OV_STATE.indexOf(k) >= 0; });
+  if(HIST_BACKING){ OV_STATE = now.slice(); return; }   /* 이미 기록을 되돌리는 중 */
+  if(added.length && removed.length && recRemoved){
+    OV_STATE = now.slice();                 /* 팝업이 다른 팝업으로 바뀐 것 — 기록 한 칸 그대로 */
+    histReplaceEntry();
+  }else if(added.length){
+    OV_STATE = now.slice();
+    histPushEntry();
+  }else if(recRemoved){
+    /* 사용자가 팝업을 직접 닫았다 — 쌓아 둔 기록 한 칸을 회수한다 */
+    OV_STATE = now.slice();
+    histGoBack();
+  }else{
+    OV_STATE = now.slice();
+  }
+}
+(function(){
+  if(typeof MutationObserver !== 'function') return;
+  const mo = new MutationObserver(function(){ ovSync(); });
+  OV_DEFS.forEach(function(d){
+    const el = $(d.el);
+    if(el) mo.observe(el, { attributes:true, attributeFilter:['hidden','class'] });
+  });
+})();
+
+/* 앱 첫 화면을 기준점으로 — 이 기록보다 더 뒤로 가면 앱을 나간다고 브라우저가 판단한다 */
+function histInit(){
+  if(HIST_READY) return;
+  const h = (location.hash || '').replace('#','');
+  if(TITLES[h]) CUR_TAB = h;
+  OV_SHOWN = ovNow();
+  OV_BASE = OV_SHOWN.slice();
+  OV_STATE = [];
+  try{ history.replaceState(histState(), '', histUrl('#' + CUR_TAB)); }catch(e){}
+  HIST_READY = true;
+}
+
 /* ═══════════ 시작 ═══════════ */
 function boot(){
   loadBio();
@@ -9863,6 +10073,7 @@ if('serviceWorker' in navigator && location.protocol==='https:'){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('./sw.js').catch(()=>{}); });
 }
 boot();
+histInit();   /* 갤럭시 뒤로가기 기준점 — 첫 화면 기록을 1회 정리 */
 </script>
 </body>
 </html>
