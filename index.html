@@ -2653,8 +2653,15 @@ function readCache(){
 }
 
 /* ───────── 데이터 불러오기(연결) ───────── */
+/* 새로고침(loadLive) 직전에 화면에 올려 둔 장부 id — 데이터를 새로 받아도 그 장부를 계속 보여 준다. */
+let MERGE_KEEP = '';
+function currentPfId(){
+  const p = (DATA && DATA.v4 && DATA.v4.portfolio) || null;
+  return String((p && p.id) || '');
+}
 async function loadLive(opts){
   const keep = opts && opts.keep;
+  const keepId = currentPfId();      /* 덮어쓰기 전에 지금 보고 있던 장부를 기억한다 */
   $('refreshBtn').classList.add('spin');
   if(!keep) setChip('', '불러오는 중');
   try{
@@ -2666,6 +2673,7 @@ async function loadLive(opts){
     if(!state) throw new Error('NOSTATE');
     STATE = state; VRSTATE = vr;
     NO_PLAN = !data;
+    MERGE_KEEP = keepId;
     DATA = data ? data : buildFallback(state, vr);
     mergeState();
     MODE = 'live';
@@ -2708,6 +2716,8 @@ function buildFallback(state, vr){
     band:p.band, cyc:p.cyc, cycStart:p.cycStart, cycEnd:p.cycEnd, invest: Number(p.H||0)*Number(p.A||0),
     budget: p.csp, ladder:null
   }));
+  /* 스냅숏을 아직 못 받았어도, 새로고침이 state.json에 저장한 오늘 주문표가 있으면 같이 보여 준다. */
+  const plan = savedPlanFor(pf);
   return {
     generated_at: null,
     usdkrw: ((state.report||{}).usdkrw) || 0,
@@ -2715,8 +2725,8 @@ function buildFallback(state, vr){
       portfolio: pf,
       dash: {mode:mode, used: Math.max(0, cap - R), invest: H*A, progress: S? (T/S)*100:0,
              progress_pct: S? (T/S)*100:0, used_pct: cap? (cap-R)/cap*100 : 0},
-      plan: null,
-      cash_required: null,
+      plan: plan,
+      cash_required: plan ? planCash(plan) : null,
       trading_day: null,
       current_round: state.current_round || null
     },
@@ -2725,7 +2735,12 @@ function buildFallback(state, vr){
   };
 }
 
-/* state.json(진짜 값)을 화면 데이터 위에 덮는다 — 스위치는 항상 state가 기준 */
+/* state.json(진짜 값)을 화면 데이터 위에 덮는다 — 스위치·고른 장부는 항상 state가 기준.
+
+   새로고침하면 DATA를 서버 스냅숏으로 통째로 바꾸는데, 스냅숏의 portfolio는 활성 장부
+   (예: soxl30) 하나뿐이다. 그대로 두면 TQQQ를 보다가 새로고침할 때마다 SOXL로 튕긴다.
+   그래서 loadLive가 넘긴 MERGE_KEEP(새로고침 직전에 보던 장부)을 먼저 보고, 그 장부가
+   state.portfolios에 있으면 그 장부의 숫자·주문표·거래 내역을 화면에 올린다. */
 function mergeState(){
   if(!DATA || !STATE) return;
   DATA.v4 = DATA.v4 || {};
@@ -2737,21 +2752,22 @@ function mergeState(){
   if(Array.isArray(cyc) && cyc.length) DATA.report.cycles = cyc;
   if(STATE.portfolio && STATE.portfolio.id){
     // 장부는 state.json이 정본 — 생성 직후에도 화면이 바로 새 장부를 보여 준다.
-    const prevId = (DATA.v4.portfolio || {}).id;
-    const keep = (prevId && prevId !== STATE.portfolio.id) ? statePf(prevId) : null;
-    if(keep){
-      /* 화면에 올려 둔 다른 장부가 아직 있으면 그대로 둔다 — 장부 열기는 저장이 아니라 화면 표시다. */
-      DATA.v4.portfolio = JSON.parse(JSON.stringify(keep));
+    const actId = String(STATE.portfolio.id);
+    const prevId = String((DATA.v4.portfolio || {}).id || '');
+    const keepId = MERGE_KEEP;
+    MERGE_KEEP = '';
+    /* 보고 있던 장부 유지: 새로고침 전 장부 → 방금 화면 장부 → (둘 다 아니면) 활성 장부 */
+    const wantId = (keepId && keepId !== actId && statePf(keepId)) ? keepId
+                 : (prevId && prevId !== actId && statePf(prevId)) ? prevId : '';
+    if(wantId){
+      showPfOnScreen(statePf(wantId));
     }else{
-      if(prevId && prevId !== STATE.portfolio.id){
-        const e = dataPfEntry(STATE.portfolio.id);
-        DATA.v4.plan = (e && e.plan) || null;      // 다른 포트폴리오의 주문표를 그대로 보여 주면 안 된다
-        DATA.v4.dash = (e && e.dash) || null;
-        DATA.v4.trade_log = (e && e.trade_log) || null;   // 거래 내역·그래프도 그 장부의 것
-        DATA.v4.settle_history = [];
-        DATA.v4.planPending = !(e && e.plan);
-      }
       DATA.v4.portfolio = STATE.portfolio;
+      if(!DATA.v4.plan){
+        /* 스냅숏이 이 장부의 주문표를 아직 만들지 못했으면 저장된 오늘 계획으로 채운다. */
+        const plan = (dataPfEntry(actId) || {}).plan || savedPlanFor(STATE.portfolio);
+        if(plan){ DATA.v4.plan = plan; DATA.v4.planPending = false; DATA.v4.cash_required = planCash(plan); }
+      }
     }
   }else if(!DATA.v4.portfolio && STATE.portfolio) DATA.v4.portfolio = STATE.portfolio;
   /* 자동 주문 배너 = 지금 선택된 포트폴리오의 스위치(장부별). 최상위 값은 옛 호환용 합계. */
@@ -2759,6 +2775,73 @@ function mergeState(){
   DATA.v4.auto_order_any = !!(STATE.auto_order_enabled);
   DATA.v4.auto_order_changed_at = STATE.auto_order_changed_at || null;
   DATA.v4.auto_order_changed_by = STATE.auto_order_changed_by || null;
+}
+
+/* 주문표의 매수 합계(달러) — 화면 표시용 */
+function planCash(plan){
+  if(!plan || !Array.isArray(plan.orders)) return 0;
+  return Math.round(plan.orders.filter(function(o){ return o.side === 'buy'; })
+    .reduce(function(s,o){ return s + Number(o.cash || 0); }, 0) * 100) / 100;
+}
+
+/* state.plans_by_pf의 그 장부·오늘(미국 날짜) 계획 — 새로고침이 저장해 둔 오늘 주문표.
+   스냅숏(web/index.html·data.json)이 그 장부의 주문표를 아직 만들지 못했을 때의 안전장치다:
+   새 장부(tqqq30)는 직전 종가(book.P)가 정산 전까지 없어 스냅숏이 주문표를 못 만든다. */
+const V4_ROLE_KO = {first_buy:'처음매수', ladder_buy:'사다리', ladder_opt:'추가 매수(리버스)',
+  star_buy:'별지점 매수', avg_buy:'평단 매수', limit_sell:'지정가 매도(3/4)',
+  quarter_sell:'별지점 매도(1/4)', reverse_sell:'리버스 매도', reverse_buy:'리버스 매수'};
+const V4_DVSN_NAME = {'34':'LOC(장마감 지정가)', '00':'지정가', '33':'MOC(장마감 시장가)', '01':'시장가'};
+/* 엔진 주문(state 저장분) → 화면·한투 주문 명령 모양(scripts/build_web.py와 같은 규칙) */
+function kisOrdersFromEngine(orders, pf){
+  const fee = Number((pf && pf.fee) || 0.00044);
+  return (orders || []).map(function(o){
+    const qty = Math.round(Number(o.qty || 0));
+    const price = Number(o.price || 0);
+    const buy = o.side === 'buy';
+    let dvsn = '00';
+    if(o.type === 'loc') dvsn = '34';
+    else if(o.type === 'moc') dvsn = '33';
+    else if(o.type === 'market') dvsn = buy ? '34' : '33';
+    const cash = price ? qty * price * (1 + (buy ? fee : -fee)) : 0;
+    return {role:o.role, role_ko:V4_ROLE_KO[o.role] || o.role, side:o.side, type:o.type,
+      qty:qty, price:Math.round(price*100)/100, ord_dvsn:dvsn, ord_dvsn_name:V4_DVSN_NAME[dvsn] || '',
+      tr_id:(buy ? 'TTTT1002U' : 'TTTT1006U'),
+      symbol:(pf && pf.symbol) || '', exchange:(pf && pf.exchange) || '',
+      cash:Math.round(cash*100)/100};
+  }).filter(function(o){ return o.qty > 0 && !(o.ord_dvsn !== '33' && o.price <= 0); });
+}
+function savedPlanFor(pf){
+  try{
+    const pid = String((pf && pf.id) || '');
+    const us = etDateStr();                    /* 미국 날짜가 다르면 지난 장의 표 — 쓰지 않는다 */
+    const entry = (((STATE && STATE.plans_by_pf) || {})[pid] || {})[us];
+    const js = entry && entry.plan;
+    if(!js || !Array.isArray(js.orders) || !js.orders.length) return null;
+    const orders = kisOrdersFromEngine(js.orders, pf);
+    if(!orders.length) return null;
+    return {kind:js.kind, orders:orders, close_ref:entry.close_ref, ctx:js.ctx || {},
+            optional_orders:kisOrdersFromEngine(js.optional_orders, pf), saved:true};
+  }catch(e){ return null; }
+}
+
+/* 화면에 그 장부를 올린다 — 장부 '열기'는 저장이 아니라 화면 표시다(state.json은 건드리지 않는다).
+   숫자(dash)·주문표(plan)·거래 내역(trade_log)은 그 장부의 스냅숏 항목에서 가져오고,
+   스냅숏에 주문표가 아직 없으면(새 장부) 새로고침이 저장한 오늘 계획(savedPlanFor)으로 채운다. */
+function showPfOnScreen(stPf){
+  if(!stPf || !stPf.id) return null;
+  const id = String(stPf.id);
+  const e = dataPfEntry(id) || {};
+  const plan = e.plan || savedPlanFor(stPf) || null;
+  DATA.v4 = DATA.v4 || {};
+  DATA.v4.portfolio = JSON.parse(JSON.stringify(stPf));
+  DATA.v4.plan = plan;
+  DATA.v4.planPending = !plan;
+  DATA.v4.cash_required = (e.plan && e.cash_required != null) ? e.cash_required : (plan ? planCash(plan) : null);
+  DATA.v4.dash = e.dash || localDash(stPf);
+  DATA.v4.trade_log = e.trade_log || null;
+  DATA.v4.current_round = stPf.current_round || {start:null, buy_amount:0, sell_amount:0};
+  if(Array.isArray(DATA.v4.portfolios)) DATA.v4.portfolios.forEach(function(p){ if(p) p.active = (p.id === id); });
+  return DATA.v4.portfolio;
 }
 
 /* data.json(빌드 스냅샷)의 장부별 항목 — dash·plan·trade_log가 장부마다 들어 있다 */
@@ -2976,7 +3059,8 @@ function pfList(){
       return {id:p.id, name:p.name || p.alias || p.symbol || p.id, symbol:p.symbol, tag:p.tag,
               exchange:p.exchange, S:p.S, capital:p.capital, H:b.H, A:b.A, R:b.R, T:b.T, rev:b.rev, P:b.P,
               mode: pfMode(p), auto: pfMode(p) !== 'off',
-              dash: e.dash || null, plan: e.plan || null, trade_log: e.trade_log || null,
+              /* 주문표: 스냅숏 → 없으면 새로고침이 저장한 오늘 계획(새 장부) */
+              dash: e.dash || null, plan: e.plan || savedPlanFor(p) || null, trade_log: e.trade_log || null,
               active:p.id === cur};
     });
   }
@@ -3096,15 +3180,8 @@ function v4BackToList(){ v4SetView('overview', true); renderV4(); }
 function applyPortfolio(pf){
   if(!DATA) DATA = {};
   DATA.v4 = DATA.v4 || {};
-  const e = dataPfEntry(pf.id) || {};
-  DATA.v4.portfolio = pf;
-  DATA.v4.dash = (e && e.dash) || localDash(pf);
-  DATA.v4.plan = (e && e.plan) || null;
-  DATA.v4.planPending = !(e && e.plan);   // 스냅샷에도 주문표가 없으면 다음 실행에서 만들어진다
-  DATA.v4.trade_log = (e && e.trade_log) || null;
+  showPfOnScreen(pf);
   DATA.v4.auto_order_enabled = !!pf.auto_order_enabled;
-  DATA.v4.current_round = pf.current_round || {start:null, buy_amount:0, sell_amount:0};
-  if(Array.isArray(DATA.v4.portfolios)) DATA.v4.portfolios.forEach(p=>{ if(p) p.active = (p.id === pf.id); });
   tradeLimit = TRADE_PAGE;
   renderV4();
   renderMeta();
@@ -4694,7 +4771,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v22';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v23';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -5010,26 +5087,32 @@ function renderQuick(){
   const live = (MODE === 'live' && !!TOKEN);
   const sample = (MODE === 'sample');
   const mo = $('manualOrderBtn'), rb = $('refreshAccountBtn');
+  const v = (DATA && DATA.v4) || {};
+  let blocked = false, why = '';
+  const noPlan = !v.plan;
+  if(noPlan){ blocked = true; why = '오늘 주문표가 없습니다 — 먼저 잔고·주문표를 새로고침해 주세요'; }
+  else {
+    const pos = v4ordPos(v);
+    if(pos.pending){ blocked = true; why = '주문 결과 확인 중입니다 — 결과가 들어온 뒤에 다시 주문해 주세요'; }
+    else if(pos.baseLeft > 0 && pos.baseDone > 0){ blocked = true; why = '일부 줄이 이미 주문되어 남은 줄만 다시 낼 수 없습니다'; }
+    else if(pos.baseLeft === 0 && !pos.optLeft){ blocked = true; why = '오늘 주문·체결이 모두 끝났습니다'; }
+  }
   if(mo){
-    let blocked = false, why = '';
-    const v = (DATA && DATA.v4) || {};
-    if(!v.plan){ blocked = true; why = '오늘 주문표가 없습니다 — 먼저 잔고·주문표를 새로고침해 주세요'; }
-    else {
-      const pos = v4ordPos(v);
-      if(pos.pending){ blocked = true; why = '주문 결과 확인 중입니다 — 결과가 들어온 뒤에 다시 주문해 주세요'; }
-      else if(pos.baseLeft > 0 && pos.baseDone > 0){ blocked = true; why = '일부 줄이 이미 주문되어 남은 줄만 다시 낼 수 없습니다'; }
-      else if(pos.baseLeft === 0 && !pos.optLeft){ blocked = true; why = '오늘 주문·체결이 모두 끝났습니다'; }
-    }
     mo.disabled = !live || blocked;
     mo.title = !live ? '' : why;
   }
   if(rb) rb.disabled = !live;
   const note = $('quickNote');
   if(note){
-    note.innerHTML = sample
-      ? '미리보기(샘플) 모드예요. 실제 주문은 <b>설정</b> 탭에서 토큰으로 연결한 뒤에 넣을 수 있어요.'
-      : (!live ? '<b>설정</b> 탭에서 토큰으로 연결하면 주문 버튼이 켜져요.'
-               : '수동 주문은 주문표를 확인하고 <b>체크</b>한 뒤에만 실행돼요. 오늘 이미 주문한 기록이 있으면 중복을 막기 위해 건너뜁니다.');
+    /* 안내문은 [지금 수동 주문 넣기]가 잠겨 있을 때만 보여 준다(2026-12-13 확정):
+       주문표 없음이면 새로고침을 안내하고, 주문표가 있어 버튼이 켜지면 안내문은 완전히 숨긴다. */
+    let txt = '';
+    if(sample) txt = '미리보기(샘플) 모드예요. 실제 주문은 <b>설정</b> 탭에서 토큰으로 연결한 뒤에 넣을 수 있어요.';
+    else if(!live) txt = '<b>설정</b> 탭에서 토큰으로 연결하면 주문 버튼이 켜져요.';
+    else if(noPlan) txt = '오늘 주문표가 없습니다 — <b>한투 잔고·주문표 새로고침</b>을 누르면 이 장부의 주문표가 만들어지고 <b>지금 수동 주문 넣기</b>가 켜집니다.';
+    else if(blocked) txt = esc(why);
+    note.innerHTML = txt;
+    note.hidden = !txt;
   }
   renderRunLine(RUNNERS.v4);
 }
@@ -5380,22 +5463,6 @@ function v4cfRunTick(){
   };
   paint();
   v4cfTimer = setInterval(paint, 3000);
-}
-
-/* 알림을 거치지 않고 앱을 열어도, 확인 대기 주문이 있으면 한 번은 확인창을 띄운다(같은 카드는 한 번만). */
-function maybeOpenPendingConfirm(){
-  try{
-    if(MODE !== 'live' || !TOKEN) return;
-    if(String(DEEP.get('confirm') || '')) return;
-    const pc = pendingConfirm();
-    if(!pc || String(pc.status || '') !== 'pending' || !v4cfFresh(pc)) return;
-    const key = 'fg_cf_seen_v1';
-    if(sessionStorage.getItem(key) === String(pc.at)) return;
-    sessionStorage.setItem(key, String(pc.at));
-    if(!$('modal').hidden) return;
-    showTab('v4');
-    setTimeout(function(){ try{ openV4Confirm(); }catch(e){} }, 300);
-  }catch(e){}
 }
 
 /* 중복 주문 점검 — 오늘(미국 날짜) 주문·체결 기록과 지금 주문표를 비교해 팝업에 보여 준다.
@@ -8853,7 +8920,9 @@ function renderAll(){
   renderV4(); renderVR(); renderReport();
   renderMeta(); renderSettings(); renderBriefing(); renderStatusBar();
   applyDeepLink();
-  maybeOpenPendingConfirm();   /* 확인 대기 주문이 있으면(알림 없이 들어와도) 확인창을 한 번 띄운다 */
+  /* 전체 주문 확인창(pending_confirm)은 스스로 띄우지 않는다 — 낮에 새로고침하거나 앱을 열 때
+     SOXL·TQQQ 주문 확인창이 갑자기 뜨지 않게, 22:00 확인 푸시(?confirm=v4)로 들어왔을 때만
+     applyDeepLink 안에서 연다(2026-12-13 확정). */
 }
 
 /* ═══════════ 알림(ntfy) 딥링크 — ?tab=v4|vr|logs|settings&pf=·&profile=··&confirm=v4 ═══════════
