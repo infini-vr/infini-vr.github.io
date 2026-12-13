@@ -688,8 +688,11 @@
   .vrset-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #eceef3;flex-wrap:wrap}
   .vrset-row:first-of-type{border-top:0}
   .vrset-row .ao-modes{margin-left:auto}
-  .vrcyc{flex:1 1 100%;display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer}
-  .vrcyc input{width:15px;height:15px;flex:none;accent-color:#15171c;margin:0}
+  .vrcyc{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding-top:9px;margin-top:3px;border-top:1px dashed #eceef3}
+  .vrcyc-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .vrcyc-l b{font-size:13.5px;font-weight:800;color:var(--ink)}
+  .vrcyc-l .small{font-size:11.5px;color:var(--muted)}
   .vrset-l{min-width:0;flex:1}
   .vrset-l b{display:block;font-size:13.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vrset-l .small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
@@ -9319,8 +9322,12 @@ function renderVrSettings(){
             ${ORDER_MODES.map(m=>`<button type="button" data-vrmode="${esc(p.id)}" data-m="${m}"
               class="${p.mode === m ? 'on' : ''}" aria-pressed="${p.mode === m}" ${live ? '' : 'disabled'}>${MODE_KO[m]}</button>`).join('')}
           </div>
-          <label class="vrcyc"><input type="checkbox" data-vrcyc="${esc(p.id)}" ${p.cyc ? 'checked' : ''} ${live ? '' : 'disabled'}>
-            <span>사이클 자동 정산</span></label>
+          <div class="vrcyc">
+            <span class="vrcyc-l"><b>사이클 자동 정산</b>
+              <span class="small">${p.cyc ? '켜짐' : '꺼짐'} · 사이클 종료일에 자동 정산 · 주문 전송은 위 모드를 따름</span></span>
+            <button type="button" class="ao-sw ${p.cyc ? 'on' : 'off'}" data-vrcyc="${esc(p.id)}" data-cur="${p.cyc ? '1' : '0'}"
+              role="switch" aria-checked="${p.cyc ? 'true' : 'false'}" aria-label="${esc(p.name + ' 사이클 자동 정산')}" ${live ? '' : 'disabled'}><i></i><b>${p.cyc ? 'ON' : 'OFF'}</b></button>
+          </div>
         </div>`).join('')
         + `<div class="row" style="border-top:0"><span class="l">마지막 저장</span><span>${(VRSTATE && VRSTATE.schedule_changed_at) ? esc(stamp(VRSTATE.schedule_changed_at)) : '—'}</span></div>`
       : `<div class="row"><span class="l">VR</span><span>${MODE==='live' ? 'vr/state.json에 VR이 없습니다' : 'VR을 먼저 연결해 주세요'}</span></div>`;
@@ -9333,11 +9340,13 @@ function renderVrSettings(){
       };
     });
     body.querySelectorAll('[data-vrcyc]').forEach(function(b){
-      b.onclick = function(ev){
-        ev.preventDefault();
+      b.onclick = function(){
         const pid = b.dataset.vrcyc;
         if(!(MODE === 'live' && TOKEN)){ toast(MODE==='sample' ? '미리보기 모드에서는 바꿀 수 없어요.' : '토큰으로 연결해 주세요.'); return; }
-        openVrCycModal(pid, !b.checked);
+        /* 브라우저 체크 상태가 아니라 실제 저장된 값의 반대를 넘긴다 */
+        const row = list.find(x=>x.id === pid);
+        const cur = row ? !!row.cyc : (b.dataset.cur === '1');
+        openVrCycModal(pid, !cur);
       };
     });
   }
