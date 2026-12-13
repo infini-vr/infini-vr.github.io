@@ -9922,8 +9922,12 @@ function histReplaceEntry(hash, extra){
 function histTab(prevTab, t){
   if(!HIST_READY) return;
   if(HIST_RESTORE){
-    /* 딥링크(?tab=…)·뒤로가기 복원으로 화면만 옮긴 경우 — 기록은 그대로 두고 주소만 맞춘다 */
-    try{ history.replaceState(history.state, '', histUrl('#' + t)); }catch(e){}
+    /* 딥링크(?tab=…)·뒤로가기 복원으로 화면만 옮긴 경우 — 기록은 그대로 두고 주소와 탭 표시만 맞춘다 */
+    try{
+      const cur = history.state;
+      const st = (cur && cur.iv === HIST_V) ? Object.assign({}, cur, { tab: t }) : cur;
+      history.replaceState(st, '', histUrl('#' + t));
+    }catch(e){}
     return;
   }
   OV_STATE = [];
