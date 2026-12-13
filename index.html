@@ -9941,7 +9941,8 @@ function histPushDetailVR(id){
 }
 function histIsDetailV4(){
   const st = history.state;
-  return !!(HIST_READY && !HIST_RESTORE && st && st.iv === HIST_V && st.v4View === 'detail');
+  return !!(HIST_READY && !HIST_RESTORE && st && st.iv === HIST_V
+    && st.v4View === 'detail' && st.v4PfId);
 }
 function histIsDetailVR(){
   const st = history.state;
@@ -10038,7 +10039,9 @@ function histInit(){
   OV_SHOWN = ovNow();
   OV_BASE = OV_SHOWN.slice();
   OV_STATE = [];
-  try{ history.replaceState(histState(), '', histUrl('#' + CUR_TAB)); }catch(e){}
+  /* 기준점은 언제나 앱 첫 화면으로 기록한다 — 새로고침으로 보던 상세가 되살아났더라도
+     뒤로가기는 "앱을 나가기"여야 하고, 화면 안 ←는 목록으로 가야 한다. */
+  try{ history.replaceState(histState({v4View:'overview', v4PfId:'', vrView:'list', vrId:''}), '', histUrl('#' + CUR_TAB)); }catch(e){}
   HIST_READY = true;
 }
 
