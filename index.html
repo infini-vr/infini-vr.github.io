@@ -1124,6 +1124,7 @@
     border:1px solid color-mix(in srgb, var(--ok) 30%, transparent)}
   #tab-vr .row .stt.reserved{background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--accent);
     border:1px solid color-mix(in srgb, var(--accent) 28%, transparent)}
+  #tab-vr .row .stt.pending{background:#fffaf1; color:#8a5a00; border:1px solid #f0d6a8}
   #tab-vr .row .go:disabled{opacity:.3; cursor:default}
   #tab-vr .actionbar button:disabled{opacity:.4; cursor:default}
   #tab-vr .actionbar{position:fixed; left:0; right:0; bottom:0; z-index:20;
@@ -4779,7 +4780,7 @@ function vrTradesOf(p){
 /* ═══════════ 생체 인증 잠금 (WebAuthn) ═══════════
    서버 없이 이 기기의 지문·얼굴만으로 확인한다. 등록한 credential ID만 localStorage에 남는다. */
 const LS_BIO = 'fg_bio_v1';
-const SHELL_VER = 'infinivr-shell-v24';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v25';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -6491,6 +6492,64 @@ function vru_sheetBase(p){ return Object.assign({}, p, vru_sheetOf(p).base); }
 function vru_okey(side, price){
   return String(side) + '|' + (Math.round((Number(price)||0)*100)/100).toFixed(2);
 }
+/* ── 보낸 주문의 '접수 확인 중' — 워크플로 성공이 확인되기 전에는 예약 완료로 잠그지 않는다 ────
+   예약이 실제로 접수됐는지는 GitHub Actions(vr-manual.yml)가 끝나야 알 수 있다. 그 전에는
+   이 기기에만 '확인 중'으로 남겨 다시 보내지 못하게 막고, 성공이 확인되면 'reserved'로 바꾼다.
+   실패로 끝나면 주문은 나가지 않았으므로 표시를 지워 다시 보낼 수 있게 푼다. */
+var vru_LS_PEND = 'infinivr:vrpending';
+var vru_PENDST = null;
+function vru_pendLoad(){
+  if(!vru_PENDST){
+    try{ vru_PENDST = JSON.parse(localStorage.getItem(vru_LS_PEND) || '{}') || {}; }
+    catch(e){ vru_PENDST = {}; }
+  }
+  return vru_PENDST;
+}
+function vru_pendStore(){
+  try{ localStorage.setItem(vru_LS_PEND, JSON.stringify(vru_pendLoad())); }catch(e){}
+}
+function vru_pendOf(id){
+  const st = vru_pendLoad(), e = id ? st[String(id)] : null;
+  if(!e) return null;
+  if(Date.now() - Number(e.at || 0) > 40*60*1000){ delete st[String(id)]; vru_pendStore(); return null; }
+  return e;
+}
+function vru_pendSet(id, side, rows){
+  if(!id) return;
+  const st = vru_pendLoad(), k = String(id);
+  if(!rows || !rows.length){ delete st[k]; }
+  else {
+    st[k] = {at: Date.now(), side: String(side || ''),
+      rows: rows.map(r=>({side:r.side || side, price:Number(r.price) || 0, qty:Number(r.qty) || 0,
+                          special:r.special || ''}))};
+  }
+  vru_pendStore();
+}
+function vru_pendRow(id, side, price){
+  const e = vru_pendOf(id);
+  if(!e) return false;
+  const key = vru_okey(side, price);
+  return (e.rows || []).some(r=> vru_okey(r.side, r.price) === key);
+}
+/* state.json의 그 VR 시트에 줄 상태를 직접 찍는다 — 접수가 확인된 줄만 'reserved'로.
+   시트(사이클 기준)가 아직 없는 VR은 만들지 않는다(앱이 다음에 새로 만든다). */
+function vru_stateMarkOrders(st, pid, rows, status){
+  const list = (st && Array.isArray(st.profiles)) ? st.profiles : [];
+  const p = list.find(x=> x && String(x.id) === String(pid));
+  if(!p || !p.sheet || !p.sheet.base || !Array.isArray(p.sheet.orders)) return 0;
+  const at = new Date().toISOString();
+  let n = 0;
+  (rows || []).forEach(r=>{
+    if(!(Number(r.qty) > 0)) return;
+    const side = r.side || 'buy';
+    const key = vru_okey(side, r.price);
+    let hit = p.sheet.orders.find(o=> o && vru_okey(o.side, o.price) === key);
+    if(!hit){ hit = {side: side, price: Number(r.price) || 0, qty: Number(r.qty) || 0}; p.sheet.orders.push(hit); }
+    hit.status = status; hit.at = at;
+    n++;
+  });
+  return n;
+}
 function vru_rowState(p, side, row){
   if(!row || !row.qty) return '';
   const s = vru_sheetOf(p);
@@ -6499,6 +6558,8 @@ function vru_rowState(p, side, row){
     const o = s.orders[i];
     if(o && vru_okey(o.side, o.price) === key) return (o.status === 'filled') ? 'filled' : 'reserved';
   }
+  /* 보냈지만 접수 결과를 아직 못 받은 줄 — 잠그되 '예약 완료'로는 세지 않는다 */
+  if(vru_pendRow(p && p.id, side, row.price)) return 'pending';
   return '';
 }
 /* ── 괴리 구간(특별 LOC) — 엔진(vr/engine.py)과 같은 규칙 ─────────────────────
@@ -6588,18 +6649,22 @@ function vru_confirmSheetReset(){
   if(!vru_P) return;
   const s = vru_sheetOf(vru_P);
   const n = (s.orders||[]).length;
-  if(!n){ vru_toast('이번 사이클에 잠긴 줄이 없습니다.'); return; }
+  const pend = vru_pendOf(vru_P.id);
+  const pendN = (pend && Array.isArray(pend.rows)) ? pend.rows.length : 0;
+  if(!n && !pendN){ vru_toast('이번 사이클에 잠긴 줄이 없습니다.'); return; }
   const filled = (s.orders||[]).filter(o=>o.status === 'filled').length;
   vru_confirmAction({
     icon:'🔓', title:'주문표 잠금 풀기',
     desc:'이번 사이클 주문표에 찍힌 <b>체결·예약 표시만</b> 지워 다시 주문할 수 있게 합니다. 사이클 기준값과 장부는 그대로입니다.',
     detail: vru_cfRow('이번 사이클', vru_rangeTxt(s.start, s.end)) +
-      vru_cfRow('잠긴 줄', '체결 ' + filled + '건 · 예약 ' + (n - filled) + '건'),
+      vru_cfRow('잠긴 줄', '체결 ' + filled + '건 · 예약 ' + (n - filled) + '건'
+        + (pendN ? ' · 접수 확인 중 ' + pendN + '건' : '')),
     changes:['주문표의 체결·예약 표시가 지워져 다시 선택할 수 있습니다'],
     unchanged:['사이클 기준값(H·Pool·V)과 장부 숫자는 그대로입니다','키움 계좌의 예약주문은 취소되지 않습니다 — 실제 취소는 키움에서 하세요'],
     warn:'이미 나간 예약주문은 그대로 남아 있습니다. 표시만 지우면 같은 줄을 또 보낼 수 있으니 주의하세요.',
     onConfirm: ()=>{
       s.orders = [];
+      vru_pendSet(vru_P.id, '', null);      /* 접수 확인 중 표시도 함께 치료 */
       vru_pushLog('sheet_reset', {});
       vru_persist(); vru_recalc();
       vru_toast('주문표 잠금을 풀었습니다.');
@@ -6842,7 +6907,8 @@ function vru_renderSheet(){
       const total = (r.after != null) ? r.after : r.qty;
       const ord = vru_n0(r.qty) + '주 ' + (vru_TAB==='buy' ? '매수' : '매도');
       const badge = st === 'filled' ? '<span class="stt filled">체결 완료</span>'
-        : (st === 'reserved' ? '<span class="stt reserved">예약 완료</span>' : '');
+        : (st === 'reserved' ? '<span class="stt reserved">예약 완료</span>'
+        : (st === 'pending' ? '<span class="stt pending">접수 확인 중</span>' : ''));
       const how = r.special === 'gap_loc'
         ? `<i class="gaploc">1일 LOC · ${dot(r.date)} 하루 · 직전종가 +11%</i>`
         : `<i>${(vru_TAB==='buy'?'최소':'최대')}밴드 ÷ ${vru_n0(r.denom)}</i>`;
@@ -6881,6 +6947,7 @@ function vru_renderSheetBanner(){
   const all = buy.concat(sell);
   const filled = all.filter(r=>r.status === 'filled').length;
   const reserved = all.filter(r=>r.status === 'reserved').length;
+  const pendingN = all.filter(r=>r.status === 'pending').length;
   const left = vru_validRows('buy').length + vru_validRows('sell').length;
   const day = String(sh.at || '').slice(0, 10);
   let html = `<div class="sheetlock"><span class="lk">사이클 고정</span>`
@@ -6897,12 +6964,19 @@ function vru_renderSheetBanner(){
       + '<i>매수 사다리 대신 사이클 첫 거래일 하루만 LOC(장마감 지정가 · 30)로 냅니다. 규칙은 주문 모드와 무관하게 같습니다.</i>'
       + '</div>';
   }
-  if((filled + reserved) > 0){                       /* 예약·체결된 줄이 하나라도 있으면 */
+  if((filled + reserved + pendingN) > 0){                       /* 예약·체결·접수 확인 중인 줄이 하나라도 있으면 */
     if(left === 0){
-      html += `<div class="sheetdone"><b>이번 사이클 예약·체결이 모두 완료되어 추가 주문할 내역이 없습니다.</b>`
-        + `<span class="sub">체결 ${filled}건 · 예약 ${reserved}건 · 다음 갱신 ${md(sh.end)}</span></div>`;
+      html += `<div class="sheetdone"><b>${pendingN ? '이번 사이클 주문은 모두 보냈고 접수 결과를 확인 중입니다.'
+        : (filled > 0 && reserved === 0) ? '이번 사이클 체결이 모두 완료되어 추가 주문할 내역이 없습니다.'
+        : (reserved > 0 && filled === 0) ? '이번 사이클 예약이 모두 완료되어 추가 주문할 내역이 없습니다.'
+        : '이번 사이클 예약·체결이 모두 완료되어 추가 주문할 내역이 없습니다.'}</b>`
+        + `<span class="sub">체결 ${filled}건 · 예약 ${reserved}건`
+        + (pendingN ? ' · 접수 확인 중 ' + pendingN + '건' : '')
+        + ` · 다음 갱신 ${md(sh.end)}</span></div>`;
     } else {
-      html += `<div class="sheetlock"><span>체결 <b>${filled}</b>건 · 예약 <b>${reserved}</b>건 완료 · 남은 주문 <b>${left}</b>건</span></div>`;
+      html += `<div class="sheetlock"><span>체결 <b>${filled}</b>건 · 예약 <b>${reserved}</b>건`
+        + (pendingN ? ' · 접수 확인 중 <b>' + pendingN + '</b>건' : '')
+        + ` 완료 · 남은 주문 <b>${left}</b>건</span></div>`;
     }
   }
   box.innerHTML = html;
@@ -7010,22 +7084,43 @@ function vru_renderSnaps(){
 async function vru_logRunResult(R, ok, conclusion, url){
   if(!(MODE === 'live' && TOKEN)) return;
   if(!(VRSTATE && Array.isArray(VRSTATE.profiles))) return;
+  /* 보낸 줄의 잠금을 결과에 맞춘다 — 성공(접수)이면 'reserved', 실패면 '확인 중'을 지운다. */
+  const pid = String((R && R.st && R.st.pfId) || (vru_P ? vru_P.id : '') || '');
+  const pend = pid ? vru_pendOf(pid) : null;
+  const pending = (pend && Array.isArray(pend.rows)) ? pend.rows : [];
   const label = (R && R.st && R.st.label) || 'VR 실행';
-  const entry = {at: kstIso(), mode:'vr', pf:(vru_P ? vru_P.id : ''), ok:!!ok,
+  const entry = {at: kstIso(), mode:'vr', pf:(pid || (vru_P ? vru_P.id : '')), ok:!!ok,
     summary: label + ' — ' + (ok ? '실행 성공' : '실행 실패'),
     reason: ok ? '' : ('워크플로 결론: ' + (conclusion || '실패') + ' — GitHub 실행 로그를 확인하세요'),
     orders:[], balance:{}, detail:[], url:(url || ''), source:'infinivr-pwa', by:'화면 기록'};
+  let wrote = false;
   try{
     const obj = await ghWriteJson('vr/state.json', (s)=>{
       const runs = Array.isArray(s.last_runs) ? s.last_runs : [];
       runs.unshift(entry);
       s.last_runs = runs.slice(0, 10);
+      /* 성공한 실행이 보낸 줄은 여기서 예약 완료로 잠근다 — 실패한 실행은 잠그지 않는다 */
+      if(ok && pending.length) vru_stateMarkOrders(s, pid, pending, 'reserved');
       s.updated_at = kstIso(); s.updated_by = 'infinivr-pwa';
       return s;
     }, 'vr: 실행 기록 — ' + label);
     VRSTATE = obj;
+    wrote = true;
     vru_renderRuns();
   }catch(e){ /* 기록 실패는 실행 결과를 막지 않는다 */ }
+  /* 화면 쪽 상태도 같은 결과로 맞춘다 */
+  if(pid) vru_pendSet(pid, '', null);
+  const same = !!(vru_P && String(vru_P.id) === pid);
+  if(ok && pending.length){
+    if(same){
+      vru_markOrders(pend.side, pending, 'reserved');
+      if(!wrote) vru_persist();      /* 기록이 실패했으면 화면 장부를 저장해 예약 표시를 남긴다 */
+    }
+    vru_toast('예약주문 ' + pending.length + '건이 접수되어 예약 완료로 잠갔어요.');
+  } else if(!ok && same){
+    vru_toast('예약주문이 접수되지 않아 보낸 줄을 다시 열었어요 — 사유는 실행 로그에서 확인하세요.');
+  }
+  if(same) vru_recalc();
 }
 
 function vru_renderRuns(){
@@ -8249,9 +8344,9 @@ function vru_apiLoad(){ vru_apiStateRender(); }
 
 /* ── 워크플로 실행 ─────────────────────────────────────────────────────── */
 function vru_dispatch(inputs, label){
-  if(MODE === 'sample'){ vru_toast('미리보기 모드에서는 실행할 수 없어요.'); return; }
-  if(MODE !== 'live' || !TOKEN){ openGate(null); vru_toast('먼저 설정 탭에서 토큰으로 연결해 주세요.'); return; }
-  runDispatch(RUNNERS.vr, inputs, label);
+  if(MODE === 'sample'){ vru_toast('미리보기 모드에서는 실행할 수 없어요.'); return false; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); vru_toast('먼저 설정 탭에서 토큰으로 연결해 주세요.'); return false; }
+  return runDispatch(RUNNERS.vr, inputs, label);     /* 요청을 못 보냈으면 false — 부르는 쪽이 줄을 잠그지 않는다 */
 }
 function vru_doConnect(){
   vru_confirmAction({
@@ -8441,17 +8536,25 @@ async function vru_sendOrders(list, side, live, orderKind){
   if(!list || !list.length){ vru_toast('보낼 주문이 없습니다.'); return; }
   vru_closeModal();
   if(bioOn() && !(await bioGuard())) return;
-  const nm = vru_P.name || vru_P.id;
-  vru_dispatch({mode:'reserve', live:'true', profile:vru_P.id,
+  const pid = vru_P.id;
+  const nm = vru_P.name || pid;
+  const sent = vru_dispatch({mode:'reserve', live:'true', profile: pid,
     trde:'00', confirm:'LIVE'},
     'VR 예약주문 · ' + nm + ' · ' + (side === 'buy' ? '매수' : '매도') + ' ' + list.length + '건');
-  /* 보낸 줄은 이번 사이클에서 '예약 완료'로 잠근다(같은 줄을 또 보내지 않도록) */
-  vru_markOrders(side, list, 'reserved');
+  if(sent === false){
+    /* 요청 자체가 나가지 않았으면 예약도 나가지 않았다 — 줄을 잠그지 않는다 */
+    vru_toast('예약주문을 요청하지 못했어요 — 주문은 나가지 않았고 줄도 잠그지 않았습니다.');
+    return;
+  }
+  /* 보낸 줄은 '접수 확인 중'으로만 잠근다 — 워크플로가 성공하면 '예약 완료'로 바뀌고,
+     실패하면 다시 보낼 수 있게 풀린다(실제로 접수된 줄만 잠근다). */
+  vru_pendSet(pid, side, list);
+  if(RUNNERS.vr && RUNNERS.vr.st) RUNNERS.vr.st.pfId = pid;   /* 결과가 왔을 때 어느 VR인지 */
   vru_pushLog(side + '_ord', {orders: list.map(r=> (r.special === 'gap_loc' ? `${side}|loc|` : `${side}|limit|`)
     + `${vru_n2(r.price)}|${r.qty}`).join(' ; ')});
-  vru_saveLog(vru_P.id, vru_LOG);
+  vru_saveLog(pid, vru_LOG);
   vru_persist(); vru_recalc();
-  vru_toast('예약주문 실행을 요청했어요 — 진행 상태는 아래 실행 줄에서 확인하세요.');
+  vru_toast('예약주문 실행을 요청했어요 — 접수가 확인되면 예약 완료로 잠깁니다.');
 }
 
 /* ── 공통 설정 저장 ────────────────────────────────────────────────────── */

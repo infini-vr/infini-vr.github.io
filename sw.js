@@ -1,6 +1,6 @@
 /* InfiniVR PWA 서비스 워커 — 사이트 루트(/)의 껍데기만 캐시한다.
    장부(v4/state.json, web/data.json)는 절대 캐시하지 않는다(항상 네트워크에서 최신). */
-const CACHE = 'infinivr-shell-v24'; /* 화면 구성이 바뀌면 올린다(v24: 갤럭시 뒤로가기 — 팝업 닫기 → 상세에서 목록 → 직전 탭 → 첫 화면에서 종료) */
+const CACHE = 'infinivr-shell-v25'; /* 화면 구성이 바뀌면 올린다(v25: 예약주문은 접수(워크플로 성공) 전에는 잠그지 않고 '접수 확인 중'으로 둔다 · 완료 문구를 체결·예약 건수에 맞게 나눔) */
 const SHELL = [
   './',
   './index.html',
