@@ -9324,7 +9324,7 @@ function renderVrSettings(){
           </div>
           <div class="vrcyc">
             <span class="vrcyc-l"><b>사이클 자동 정산</b>
-              <span class="small">${p.cyc ? '켜짐' : '꺼짐'} · 사이클 종료일에 자동 정산 · 주문 전송은 위 모드를 따름</span></span>
+              <span class="small">${p.cyc ? '켜짐' : '꺼짐'} · 사이클 종료일에 자동 정산</span></span>
             <button type="button" class="ao-sw ${p.cyc ? 'on' : 'off'}" data-vrcyc="${esc(p.id)}" data-cur="${p.cyc ? '1' : '0'}"
               role="switch" aria-checked="${p.cyc ? 'true' : 'false'}" aria-label="${esc(p.name + ' 사이클 자동 정산')}" ${live ? '' : 'disabled'}><i></i><b>${p.cyc ? 'ON' : 'OFF'}</b></button>
           </div>
