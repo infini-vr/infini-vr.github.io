@@ -9920,7 +9920,12 @@ function histReplaceEntry(hash, extra){
 }
 /* 탭 이동 — 같은 탭을 다시 눌렀거나 첫 로드·복원이면 기록을 늘리지 않고 지금 기록만 고친다 */
 function histTab(prevTab, t){
-  if(!HIST_READY || HIST_RESTORE) return;
+  if(!HIST_READY) return;
+  if(HIST_RESTORE){
+    /* 딥링크(?tab=…)·뒤로가기 복원으로 화면만 옮긴 경우 — 기록은 그대로 두고 주소만 맞춘다 */
+    try{ history.replaceState(history.state, '', histUrl('#' + t)); }catch(e){}
+    return;
+  }
   OV_STATE = [];
   OV_SHOWN = ovNow();                        /* showTab이 닫은 팝업을 '사용자가 닫은 것'으로 오해하지 않게 */
   if(prevTab === t) histReplaceEntry('#' + t);
