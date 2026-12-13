@@ -4532,8 +4532,7 @@ function wizRender(){
       <div class="rowline"><span>1회 투자금</span><b>${split ? usd(seed / split, 2) : '—'}</b></div>
       <div class="rowline"><span>태그</span><b>${esc(tagTxt)}</b></div>
       ${PFW.mode === 'continue' ? `<div class="rowline"><span>이어받는 장부</span><b>${num(PFW.H,0)}주 · 평단 ${usd(PFW.A)} · R ${usd(PFW.R)}</b></div>` : ''}
-      <div class="rowline"><span>저장</span><b>${MODE === 'sample' ? '미리보기 (저장 안 함)' : 'firegate-auto · v4/state.json'}</b></div>
-      <p class="note">만들면 지금 장부는 목록에 남고 새 장부가 활성으로 바뀝니다. 주문표는 다음 정산·주문 실행에서 계산돼요.</p>`;
+      <p class="note">만들면 새 장부가 화면에 열리고, 기존 장부는 목록에 그대로 남습니다. 주문표는 다음 정산·주문 실행에서 계산돼요.</p>`;
   }
 
   const btns = `
