@@ -5250,7 +5250,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v28';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v29';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -5611,7 +5611,11 @@ function renderApiKeys(){
   opts.push('<option value="new|kiwoom|">＋ 새 키움 계좌 (계좌번호 직접 입력)</option>');
   opts.push('<option value="new|kis|">＋ 새 한투 계좌 (계좌번호 직접 입력)</option>');
   sel.innerHTML = opts.join('');
-  if(prev && Array.prototype.some.call(sel.options, function(o){ return o.value === prev; })) sel.value = prev;
+  /* 기본 선택은 등록된 첫 계좌 — '새 계좌'는 사용자가 고를 때만 */
+  const firstAcct = accs.length ? (accs[0].broker + '|' + accs[0].ident + '|' + accs[0].acct) : '';
+  if(prev && prev.indexOf('new|') !== 0 &&
+     Array.prototype.some.call(sel.options, function(o){ return o.value === prev; })) sel.value = prev;
+  else if(firstAcct) sel.value = firstAcct;
   else if(sel.options.length) sel.value = sel.options[0].value;
 
   if($('setApiPill')){
