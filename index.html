@@ -2175,7 +2175,7 @@
           <p class="set-desc">장부마다 주문을 어떻게 낼지 정합니다. 바꾸면 비공개 저장소 <b>v4/state.json</b>의 그 장부에 바로 저장돼요.
             <button class="qm" type="button" data-help="setModes" aria-label="주문 모드 설명 보기">!</button></p>
           <div class="set-body" id="setAutoBody"></div>
-          <p class="set-tip"><b>수동</b> 자동 실행 없음 · <b>반자동</b> 22:00 확인 알림 → 확인창에서 주문 · <b>자동</b> 21·22·23시 정기 실행이 바로 주문</p>
+          <p class="set-tip"><b>수동</b> 자동 실행 없음 · <b>반자동</b> 외화RP 2차 알림 → 확인창에서 주문 · <b>자동</b> 외화RP 1·2차 알림 1시간 뒤 미주문 시 바로 주문</p>
         </div>
 
         <!-- 포트폴리오 관리(지우기) -->
@@ -2201,7 +2201,7 @@
             <button class="btn primary" id="setSchedSave" type="button">시간 저장</button>
             <button class="btn line" id="setSchedReset" type="button">기본값</button>
           </div>
-          <p class="set-tip">반자동 장부의 주문은 확인창에서 <b>[이대로 한투 주문 실행]</b>을 눌러야 나갑니다. 22:00 확인 알림은 외화RP 2차 점검과 함께 가고, 아침 정산은 전날 체결을 장부에 반영합니다.</p>
+          <p class="set-tip">반자동 장부의 주문은 확인창에서 <b>[이대로 한투 주문 실행]</b>을 눌러야 나갑니다. 확인 알림은 외화RP 2차 점검과 함께 가고, 아침 정산은 전날 체결을 장부에 반영합니다.</p>
         </div>
         </div>
       </div>
@@ -2962,10 +2962,14 @@ const HELP = {
   vruSheet:{n:'주문표 사용법', d:'한 줄이 주문 한 건입니다. 줄을 누르면 선택이 켜지고 꺼집니다. ↗는 그 줄만, 아래 [당일 지정가]·[기간 잔량 예약]은 선택한 줄 전체를 주문합니다.\n표는 사이클 기준으로 고정되고, 이미 예약·체결된 줄은 잠깁니다.'},
   vruWarn:{n:'주문 방식 · 확인하지 않는 것', d:''},   /* VR 주문표를 그릴 때 채운다 */
   setModes:{n:'주문 모드 — 수동 · 반자동 · 자동',
-    d:'수동 — 자동 실행과 22:00 확인 알림이 없습니다. 17·22시 외화RP 잔고 점검 알림만 오고, 주문은 무한매수 탭에서 직접 넣습니다.\n' +
-      '반자동 — 평일 22:00에 오늘 주문표·실계좌 매수가능금액·한투 API 주문 명령이 담긴 확인 알림이 옵니다. 알림을 누르면 확인창이 열리고 [이대로 한투 주문 실행]을 눌러야 주문이 나갑니다.\n' +
-      '자동 — 평일 21·22·23시(개장 30분 전 창)에 확인 없이 바로 한투 주문을 보냅니다. 잔고가 모자라면 주문을 미루고 알립니다.\n' +
-      '모드는 장부마다 따로 정합니다. 반자동 장부는 정기 실행이 절대 대신 주문하지 않습니다.'},
+    /* 알림·주문 시각은 설정의 외화RP 1차·2차 알림에서 1시간 뒤로 따라간다(rpTimes). */
+    d:function(){
+      const t = rpTimes();
+      return '수동 — 자동 실행과 확인 알림이 없습니다. 외화RP 1차(' + t.a1 + ')·2차(' + t.a2 + ') 잔고 점검 알림만 오고, 주문은 무한매수 탭에서 직접 넣습니다.\n' +
+      '반자동 — 외화RP 2차 알림(' + t.a2 + ')에 오늘 주문표·실계좌 매수가능금액·한투 API 주문 명령이 담긴 확인 알림이 옵니다. 알림을 누르면 확인창이 열리고 [이대로 한투 주문 실행]을 눌러야 주문이 나갑니다.\n' +
+      '자동 — 외화RP 1차·2차 알림 1시간 뒤(' + t.o1 + '·' + t.o2 + ')에 그날 주문이 아직 없으면 확인 없이 바로 한투 주문을 보냅니다. 잔고가 모자라면 주문을 미루고 알립니다.\n' +
+      '모드는 장부마다 따로 정합니다. 반자동 장부는 정기 실행이 절대 대신 주문하지 않습니다.';
+    },
   setVrModes:{n:'VR 주문 모드 — 수동 · 반자동 · 자동',
     d:'수동 — 예약 실행이 이 VR을 건너뜁니다. 주문·정산은 앱에서 직접 합니다.\n' +
       '반자동 — 20:00 예약 실행이 오늘 보낼 예약주문을 계산해 알림으로 보여 주기만 하고, 전송은 앱의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.\n' +
@@ -2975,8 +2979,10 @@ const HELP = {
 function openHelp(key){
   const t = HELP[key];
   if(!t || !t.d) return;
+  const body = (typeof t.d === 'function') ? t.d() : t.d;   /* 설정 시각을 따라가는 설명은 함수로 */
+  if(!body) return;
   $('tpName').textContent = t.n;
-  $('tpDesc').textContent = t.d;
+  $('tpDesc').textContent = body;
   $('termPop').hidden = false;
 }
 function closeTerm(){ $('termPop').hidden = true; }
@@ -4108,9 +4114,9 @@ function v4PaintWarn(v, plan){
   if(!warnBox) return;
   const w = [];
   const curPfMode = pfMode((v && v.portfolio) || {});
-  if(curPfMode === 'off') w.push('<b>주문 모드 수동</b> — 자동 실행·22:00 확인 알림을 보내지 않습니다. 주문은 무한매수 탭에서 직접 넣습니다.');
-  else if(curPfMode === 'semi') w.push('<b>주문 모드 반자동</b> — 평일 22:00에 확인 알림이 오고, 확인창의 [이대로 한투 주문 실행]을 눌러야 주문이 나갑니다.');
-  else w.push('<b>주문 모드 자동</b> — 평일 21·22·23시 정기 실행이 확인 없이 바로 주문합니다. 잔고가 모자라면 주문을 미루고 알립니다.');
+  if(curPfMode === 'off') w.push('<b>주문 모드 수동</b> — 자동 실행·확인 알림을 보내지 않습니다. 주문은 무한매수 탭에서 직접 넣습니다.');
+  else if(curPfMode === 'semi') w.push('<b>주문 모드 반자동</b> — 외화RP 2차 알림(' + rpTimes().a2 + ')에 확인 알림이 오고, 확인창의 [이대로 한투 주문 실행]을 눌러야 주문이 나갑니다.');
+  else w.push('<b>주문 모드 자동</b> — 외화RP 1·2차 알림 1시간 뒤(그날 아직 미주문일 때) 확인 없이 바로 주문합니다. 잔고가 모자라면 주문을 미루고 알립니다.');
   if(plan && (plan.kind === 'reverse')) w.push('<b>리버스 모드</b> — 폭락 대비 사다리는 기본 주문에 없습니다. 매수표의 <b>선택 추가</b> 줄을 체크해야 함께 나갑니다(기본 주문이 나간 뒤에는 그 줄만 따로 낼 수 있어요).');
   const dup = v4dupInfo((v && v.portfolio) || {}, plan);
   if(dup.warn) w.push('<b>중복 주문 방지</b> — ' + esc(dup.text));
@@ -5250,7 +5256,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v37';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v38';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -6048,7 +6054,7 @@ function openManualOrder(){
 }
 
 /* ═══════════ 주문 확인 시트 — ?confirm=v4 (ntfy 알림을 누르면 바로 열린다) ═══════════
-   22:00 잔고 점검이 v4/state.json 의 pending_confirm 에 남긴 오늘 주문표·매수가능금액·한투 API
+   외화RP 2차 알림(설정 시각) 잔고 점검이 v4/state.json 의 pending_confirm 에 남긴 오늘 주문표·매수가능금액·한투 API
    주문 명령을 그대로 보여 주고, [이대로 한투 주문 실행]을 눌렀을 때만 v4-manual.yml(mode=order,
    live=true)을 부른다. 확인 카드가 없으면 화면 주문표(data.json)로 같은 형식의 미리보기를 만든다. */
 let v4cfTimer = null;
@@ -6540,9 +6546,9 @@ $('refreshAccountBtn').onclick = dispatchBalance;
 
 /* ═══════════ 주문 모드 3단 — 장부별(설정 탭) ═══════════ */
 const MODE_DESC = {
-  off: '자동 실행·22:00 확인 알림이 없습니다. 17·22시 외화RP 잔고 점검 알림만 오고, 주문은 무한매수 탭에서 직접 넣습니다.',
-  semi: '평일 <b>22:00</b>에 오늘 주문표·실계좌 매수가능금액·<b>실제 한투 API 주문 명령</b>이 담긴 확인 알림이 옵니다. 알림을 누르면 <b>주문 확인창</b>이 열리고 <b>[이대로 한투 주문 실행]</b>을 눌러야 주문이 나갑니다 — 확인 없이 자동으로 나가는 주문은 없습니다.',
-  auto: '⚠️ 확인 없이 바로 주문이 나갑니다. 평일 <b>21·22·23시</b>(개장 30분 전 창)에 그날 주문표대로 한투 주문을 보내고 결과를 알립니다. 잔고가 모자라면 주문을 미루고 알립니다.'
+  off: ()=> '자동 실행·확인 알림이 없습니다. 외화RP 1차·2차 잔고 점검 알림만 오고, 주문은 무한매수 탭에서 직접 넣습니다.',
+  semi: ()=> '외화RP 2차 알림(<b>' + rpTimes().a2 + '</b>)에 오늘 주문표·실계좌 매수가능금액·<b>실제 한투 API 주문 명령</b>이 담긴 확인 알림이 옵니다. 알림을 누르면 <b>주문 확인창</b>이 열리고 <b>[이대로 한투 주문 실행]</b>을 눌러야 주문이 나갑니다 — 확인 없이 자동으로 나가는 주문은 없습니다.',
+  auto: ()=> '⚠️ 확인 없이 바로 주문이 나갑니다. 외화RP 1차·2차 알림 <b>1시간 뒤</b>(<b>' + rpTimes().o1 + '·' + rpTimes().o2 + '</b>)에 그날 주문이 아직 없으면 주문표대로 한투 주문을 보내고 결과를 알립니다. 잔고가 모자라면 주문을 미루고 알립니다.'
 };
 
 function openModeModal(pid, mode){
@@ -6556,7 +6562,7 @@ function openModeModal(pid, mode){
   const card = $('modalCard');
   card.innerHTML = `
     <h3>${esc(label)} 주문 모드를 <b>${modeKo(m)}</b>(으)로 바꿀까요?</h3>
-    <p>${MODE_DESC[m]}</p>
+    <p>${(typeof MODE_DESC[m] === 'function') ? MODE_DESC[m]() : MODE_DESC[m]}</p>
     <div class="kv"><span>다른 장부</span><b>${otherOn}개 켜짐 — 그대로 둡니다</b></div>
     ${(m !== 'off' && bioOn()) ? '<p class="tiny muted" style="margin:10px 0 0;font-size:11.5px">🔒 지문·얼굴로 한 번 더 확인한 뒤 바뀝니다.</p>' : ''}
     <div class="btns">
@@ -6648,8 +6654,8 @@ async function setPfMode(pid, mode){
     saveCache();
     renderV4(); renderSettings(); renderStatusBar(); renderBriefing();
     toast(m === 'off' ? ('주문 모드 수동 — ' + pid + ' 자동 실행·확인 알림을 보내지 않습니다.')
-      : m === 'semi' ? ('반자동 — ' + pid + ' 평일 22:00 확인 알림이 오고, 확인창에서 실행합니다.')
-      : ('자동 — ' + pid + ' 평일 21·22·23시에 확인 없이 주문이 나갑니다.'));
+      : m === 'semi' ? ('반자동 — ' + pid + ' 외화RP 2차 알림(' + rpTimes().a2 + ')에 확인 알림이 오고, 확인창에서 실행합니다.')
+      : ('자동 — ' + pid + ' 외화RP 알림 1시간 뒤에 확인 없이 주문이 나갑니다.'));
     return true;
   }catch(err){
     const code = (err && err.message) || 'ERR';
@@ -9849,7 +9855,7 @@ function renderAll(){
   renderMeta(); renderSettings(); renderBriefing(); renderStatusBar();
   applyDeepLink();
   /* 전체 주문 확인창(pending_confirm)은 스스로 띄우지 않는다 — 낮에 새로고침하거나 앱을 열 때
-     SOXL·TQQQ 주문 확인창이 갑자기 뜨지 않게, 22:00 확인 푸시(?confirm=v4)로 들어왔을 때만
+     SOXL·TQQQ 주문 확인창이 갑자기 뜨지 않게, 외화RP 2차 알림의 확인 푸시(?confirm=v4)로 들어왔을 때만
      applyDeepLink 안에서 연다(2026-12-13 확정). */
 }
 
@@ -9989,10 +9995,10 @@ function renderSettings(){
         </div>
       </div>`).join('')
       + `<div class="row" style="border-top:0"><span class="l">마지막 변경</span><span>${v.auto_order_changed_at ? esc(stamp(v.auto_order_changed_at)) : '—'}</span></div>
-         <div class="row"><span class="l">반자동 확인 알림</span><span>평일 <b>22:00</b> · 외화RP 2차 점검과 함께</span></div>
-         <div class="row"><span class="l">자동 모드 정기 실행</span><span>평일 <b>21·22·23시</b> · 오라클 VM 정시 호출</span></div>
+         <div class="row"><span class="l">반자동 확인 알림</span><span>외화RP 2차 <b>${rpTimes().a2}</b> · 잔고 점검과 함께</span></div>
+         <div class="row"><span class="l">자동 모드 정기 실행</span><span>외화RP 1차·2차 알림 <b>1시간 뒤</b> · <b>${rpTimes().o1}</b>·<b>${rpTimes().o2}</b> (그날 미주문 시)</span></div>
          <div class="row"><span class="l">아침 정산</span><span>화~토 <b>${scheduleNow().morning_settle}</b> · 전날 체결(모든 장부)</span></div>
-         <p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">버튼을 누르면 그 장부만 바뀝니다. <b>반자동</b>은 22:00 확인 푸시 → 확인창의 [이대로 한투 주문 실행], <b>자동</b>은 21·22·23시 정기 실행이 확인 없이 직접 주문합니다.</p>`
+         <p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">버튼을 누르면 그 장부만 바뀝니다. <b>반자동</b>은 외화RP 2차 알림(${rpTimes().a2}) 확인 푸시 → 확인창의 [이대로 한투 주문 실행], <b>자동</b>은 외화RP 알림 1시간 뒤(${rpTimes().o1}·${rpTimes().o2}) 그날 미주문 시 확인 없이 직접 주문합니다.</p>`
     : `<div class="row"><span class="l">장부</span><span>${MODE==='live' ? 'state.json에 장부가 없습니다' : '장부를 먼저 연결해 주세요'}</span></div>`;
   document.querySelectorAll('#setAutoBody [data-pfmode]').forEach(b=>{
     b.onclick = ()=>{
@@ -10629,11 +10635,10 @@ function openVrCycModal(pid, want){
    시각은 KST 'HH:MM'. 저장된 값을 예약 실행(scheduled-actions)이 읽어 쓴다. */
 const SCHED_DEFAULT = {rp_alert_1:'17:00', rp_alert_2:'22:00', auto_order:'23:00', morning_settle:'07:00'};
 const SCHED_FIELDS = [
-  ['rp_alert_1','외화RP 매도 확인 1차','기본 17:00 · 외화RP 자동매도(16:00) 뒤 잔고 확인'],
-  ['rp_alert_2','외화RP 매도 확인 2차','기본 22:00 · 개장 전 마지막 확인(반자동 확인 알림도 이때)'],
-  /* 자동 모드 정기 실행(21·22·23시)은 서버 크론이 정한 값이라 화면에서 바꾸지 않는다 —
-     주문 모드 카드가 그 시각을 설명한다. */
-  ['morning_settle','아침 체결 정산','기본 07:00 · 전날 체결을 장부에 반영']
+  ['rp_alert_1','외화RP 매도 확인 1차','외화RP 자동매도(16:00) 뒤 잔고 확인 — 자동 모드 주문은 이 시각 1시간 뒤'],
+  ['rp_alert_2','외화RP 매도 확인 2차','개장 전 마지막 확인 · 반자동 확인 알림도 이때 — 자동 모드 주문은 이 시각 1시간 뒤'],
+  /* 자동 모드 정기 실행 시각은 화면에서 바꾸지 않는다 — 위 1차·2차 알림 시각의 1시간 뒤로 따라간다. */
+  ['morning_settle','아침 체결 정산','전날 체결을 장부에 반영']
 ];
 function schedValid(v){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||'')); }
 function scheduleNow(){
@@ -10643,6 +10648,18 @@ function scheduleNow(){
     out[k] = schedValid(src[k]) ? String(src[k]) : SCHED_DEFAULT[k];
   });
   return out;
+}
+/* 외화RP 알림 시각(KST 'HH:MM')에서 1시간 뒤 = 자동 모드 정기 실행 시각.
+   2026-12-14 사용자 확정: 자동 주문은 RP 1차·2차 알림 설정 시각의 1시간 뒤에 돌고,
+   그때 그날 주문이 아직 없으면 나간다(설정 시각을 바꾸면 주문 시각도 같이 따라간다). */
+function hmPlus1(hm){
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '').trim());
+  if(!m) return '';
+  return String((parseInt(m[1], 10) + 1) % 24).padStart(2, '0') + ':' + m[2];
+}
+function rpTimes(){
+  const s = scheduleNow();
+  return {a1: s.rp_alert_1, a2: s.rp_alert_2, o1: hmPlus1(s.rp_alert_1), o2: hmPlus1(s.rp_alert_2), settle: s.morning_settle};
 }
 /* state.json의 schedule만 바꾼다 — 다른 값은 건드리지 않는다. */
 function applySchedule(st, times){
