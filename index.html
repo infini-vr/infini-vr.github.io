@@ -5249,7 +5249,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v35';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v36';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -5598,9 +5598,9 @@ function renderApiKeys(){
     else if(canSee) badge = '<span class="set-badge off"><i></i>미등록</span>';
     else badge = '<span class="set-badge"><i></i>확인 필요</span>';
     const acctD = apiDigits(a.acct);
-    const showMask = !!(a.acct && acctD && apiDigits(a.label).indexOf(acctD) < 0);
+    a.showAcct = !!(a.acct && acctD && apiDigits(a.label).indexOf(acctD) < 0);
     rows.push('<div class="row"><span class="l">' + esc(a.label) +
-      (showMask ? ' <span class="muted small">' + esc(apiMask(a.acct)) + '</span>' : '') +
+      (a.showAcct ? ' <span class="muted small">' + esc(apiMask(a.acct)) + '</span>' : '') +
       '</span><span>' + badge + '</span></div>');
   });
   if(!accs.length){
@@ -5626,7 +5626,7 @@ function renderApiKeys(){
   const opts = [];
   accs.forEach(function(a){
     opts.push('<option value="' + esc(a.broker + '|' + a.ident + '|' + a.acct) + '">' +
-      esc(API_BROKER_KO[a.broker] + ' · ' + a.label + (showMask ? ' (' + apiMask(a.acct) + ')' : '')) + '</option>');
+      esc(API_BROKER_KO[a.broker] + ' · ' + a.label + (a.showAcct ? ' (' + apiMask(a.acct) + ')' : '')) + '</option>');
   });
   opts.push('<option value="new|kiwoom|">＋ 새 키움 계좌 (계좌번호 직접 입력)</option>');
   opts.push('<option value="new|kis|">＋ 새 한투 계좌 (계좌번호 직접 입력)</option>');
