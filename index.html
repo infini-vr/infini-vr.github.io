@@ -5250,7 +5250,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v27';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v28';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -5420,6 +5420,7 @@ const API_PREFIX = {kiwoom: 'KIWOOM_ACCT_KEY_', kis: 'KIS_ACCT_KEY_'};
 const API_BROKER_KO = {kiwoom: '키움', kis: '한국투자'};
 const API_SINGLE_KO = {kiwoom: 'KIWOOM_APP_KEY', kis: 'KIS_APP_KEY'};
 let APISEC = {at: 0, names: {}, err: ''};     // Secrets 목록(이름 → 등록 시각). 값은 읽을 수 없다.
+let APIPUB = {at: 0, ok: false, err: ''};     // 저장 권한 확인(공개키 조회 = 읽기만)
 
 function apiNorm(s){ return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, ''); }
 function apiDigits(s){ return String(s == null ? '' : s).replace(/[^0-9]/g, ''); }
@@ -5501,6 +5502,23 @@ function apiWhenKst(iso){
   const k = new Date(d.getTime() + 9 * 3600 * 1000).toISOString();
   return k.slice(5, 10).replace('-', '.') + ' ' + k.slice(11, 16);
 }
+/* 저장 권한 확인 — GitHub이 주는 저장소 공개키를 읽어 본다(아무것도 쓰지 않는다).
+   토큰에 Secrets 권한이 없으면 여기서 403/404 가 나므로, 저장을 눌러 보기 전에 알 수 있다. */
+async function apiCheckSecretScope(force){
+  if(!(MODE === 'live' && TOKEN)) return;
+  if(!force && APIPUB.at && (Date.now() - APIPUB.at < 120000)) return;
+  try{
+    const r = await fetch(SECRETS_API + '/public-key?t=' + Date.now(), {headers: ghHeaders(), cache: 'no-store'});
+    if(r.status === 401) { APIPUB = {at: Date.now(), ok: false, err: 'TOKEN401'}; return; }
+    if(r.status === 403 || r.status === 404) { APIPUB = {at: Date.now(), ok: false, err: 'NO_SECRET_SCOPE'}; return; }
+    if(!r.ok) { APIPUB = {at: Date.now(), ok: false, err: 'HTTP' + r.status}; return; }
+    const j = await r.json().catch(function(){ return null; });
+    APIPUB = {at: Date.now(), ok: !!(j && j.key && j.key_id), err: (j && j.key) ? '' : 'BAD_PUBLIC_KEY'};
+  }catch(e){
+    APIPUB = {at: Date.now(), ok: false, err: 'NET'};
+  }
+}
+
 function apiErrText(err){
   const code = (err && err.message) || 'ERR';
   return {
@@ -5541,6 +5559,9 @@ function renderApiKeys(){
   if(MODE === 'live' && TOKEN && (!APISEC.at || (Date.now() - APISEC.at > 60000))) {
     apiRefreshSecrets().then(function(){ renderApiKeys(); });
   }
+  if(MODE === 'live' && TOKEN && (!APIPUB.at || (Date.now() - APIPUB.at > 120000))) {
+    apiCheckSecretScope().then(function(){ renderApiKeys(); });
+  }
   const accs = apiAccounts();
   const canSee = !!(MODE === 'live' && TOKEN && APISEC.at && !APISEC.err);
   const rows = [];
@@ -5564,10 +5585,21 @@ function renderApiKeys(){
     rows.push('<div class="row"><span class="l">계좌</span><span>' +
       (MODE === 'live' ? '장부가 없습니다' : '장부를 먼저 연결해 주세요') + '</span></div>');
   }
-  body.innerHTML = rows.join('') +
-    (canSee ? '' : '<div class="row"><span class="l">Secrets 확인</span><span>' +
-      (MODE !== 'live' ? '토큰 연결 후 확인' :
-        (APISEC.err === 'NO_SECRET_SCOPE' ? 'Secrets 권한 없음 — 슬롯 번호로 표시' : '확인 대기')) + '</span></div>');
+  let scopeRow;
+  if(MODE !== 'live' || !TOKEN){
+    scopeRow = '<div class="row"><span class="l">GitHub Secrets</span><span>토큰 연결 후 확인</span></div>';
+  }else if(APIPUB.ok){
+    scopeRow = '<div class="row"><span class="l">GitHub Secrets</span><span><span class="set-badge on"><i></i>저장 가능 (권한 확인됨)</span></span></div>';
+  }else if(APIPUB.err === 'NO_SECRET_SCOPE'){
+    scopeRow = '<div class="row"><span class="l">GitHub Secrets</span><span><span class="set-badge off"><i></i>권한 없음 — 토큰에 Secrets: Read and write 추가 필요</span></span></div>';
+  }else if(APIPUB.err){
+    scopeRow = '<div class="row"><span class="l">GitHub Secrets</span><span>' + esc(apiErrText({message: APIPUB.err})) + '</span></div>';
+  }else{
+    scopeRow = '<div class="row"><span class="l">GitHub Secrets</span><span>확인 중…</span></div>';
+  }
+  body.innerHTML = rows.join('') + scopeRow +
+    (canSee ? '' : '<div class="row"><span class="l">등록 상태</span><span>' +
+      (APISEC.err === 'NO_SECRET_SCOPE' ? '목록을 읽을 권한이 없어 슬롯 번호로 표시합니다' : '확인 대기') + '</span></div>');
 
   /* 계좌 선택 목록 */
   const prev = sel.value;
@@ -5580,6 +5612,7 @@ function renderApiKeys(){
   opts.push('<option value="new|kis|">＋ 새 한투 계좌 (계좌번호 직접 입력)</option>');
   sel.innerHTML = opts.join('');
   if(prev && Array.prototype.some.call(sel.options, function(o){ return o.value === prev; })) sel.value = prev;
+  else if(sel.options.length) sel.value = sel.options[0].value;
 
   if($('setApiPill')){
     $('setApiPill').className = 'pill' + (done ? ' green' : '');
@@ -5629,7 +5662,9 @@ async function apiSaveAccountKey(broker, ident, acct, appKey, appSecret){
   }, 'api: 계좌 키 — ' + (acct || ident) + ' (슬롯 ' + slot + ')');
   if(broker === 'kis') STATE = obj; else VRSTATE = obj;
   APISEC = {at: 0, names: {}, err: ''};
+  APIPUB = {at: 0, ok: false, err: ''};
   await apiRefreshSecrets(true);
+  await apiCheckSecretScope(true);
   return {slot: slot, name: name};
 }
 
