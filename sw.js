@@ -1,6 +1,6 @@
 /* InfiniVR PWA 서비스 워커 — 사이트 루트(/)의 껍데기만 캐시한다.
    장부(v4/state.json, web/data.json)는 절대 캐시하지 않는다(항상 네트워크에서 최신). */
-const CACHE = 'infinivr-shell-v26'; /* 화면 구성이 바뀌면 올린다(v26: 실주문 잠금 키(ORDER_AUTH_KEY) 설정 카드 · 주문 전송 직전 키 확인·입력창 · 무매 order·VR reserve에만 order_key 전달) */
+const CACHE = 'infinivr-shell-v27'; /* 화면 구성이 바뀌면 올린다(v27: 계좌별 증권사 API 키 관리 카드 — GitHub Secrets로 sealed box 암호화 저장 · 새 장부 마법사에서 키 저장) */
 const SHELL = [
   './',
   './index.html',
