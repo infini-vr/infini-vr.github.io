@@ -2389,18 +2389,16 @@
     <p class="lead">내 장부는 공개 페이지가 아니라 비공개 저장소 <code>firegate-auto</code>에 있습니다.
       아래 토큰을 한 번 넣으면 이 기기에서만 장부를 읽어 무한매수·VR·리포트 탭을 채웁니다.</p>
     <ol class="steps">
-      <li><span class="n">1</span><span><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub에서 Fine-grained 토큰 만들기</a><br>
-        <b>Repository access</b> → Only select repositories → <code>firegate-auto</code><br>
-        <b>Permissions</b> → Contents: <b>Read and write</b> (스위치를 바꾸려면 쓰기 필요)<br>
-        <b>Permissions</b> → Actions: <b>Read and write</b> (수동 주문 실행·상태 확인)<br>
-        <b>Permissions</b> → Secrets: <b>Read and write</b> (계좌별 API 키 저장)</span></li>
-      <li><span class="n">2</span><span>만든 토큰(<code>github_pat_…</code>)을 아래에 붙여넣기</span></li>
+      <li><span class="n">1</span><span><a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">GitHub에서 토큰 만들기 (클래식)</a><br>
+        <b>Expiration</b> → <b>No expiration</b> (만료 없음)<br>
+        <b>Select scopes</b> → 맨 위 <b>repo</b> 체크 (저장소 읽기·쓰기·실행 전체)</span></li>
+      <li><span class="n">2</span><span>만든 토큰(<code>ghp_…</code>)을 아래에 붙여넣기</span></li>
       <li><span class="n">3</span><span>연결하기 → 무한매수·VR·리포트 탭에 내 장부가 뜹니다</span></li>
     </ol>
     <div class="field">
       <label for="tokenInput">GitHub 토큰 (이 기기 브라우저에만 저장)</label>
       <input type="password" id="tokenInput" inputmode="text" autocomplete="off" autocapitalize="off"
-        spellcheck="false" placeholder="github_pat_...">
+        spellcheck="false" placeholder="ghp_...">
       <div class="row-between">
         <span class="tiny">토큰은 GitHub API 호출에만 쓰이고 어디에도 전송·저장되지 않습니다.</span>
         <button type="button" id="showToken" style="border:0;background:none;color:#7fb4ff;cursor:pointer;font-weight:700;font-size:11.5px;padding:0 2px">보기</button>
@@ -3340,6 +3338,9 @@ $('connectBtn').onclick = async () => {
   if(!/^(github_pat_|ghp_)/.test(t)){ $('gateErr').textContent='GitHub 토큰은 github_pat_ 또는 ghp_로 시작해요. 복사가 잘 됐는지 확인해 주세요.'; $('gateErr').className='err show'; return; }
   const btn = $('connectBtn'); btn.disabled = true; btn.textContent = '확인 중…';
   TOKEN = t;
+  /* 토큰이 바뀌면 이전 토큰으로 확인해 둔 권한(Secrets 목록·저장 권한)은 즉시 버린다. */
+  APISEC = {at: 0, names: {}, err: ''};
+  APIPUB = {at: 0, ok: false, err: ''};
   try{
     const state = await ghFileJson('v4/state.json');
     if(!state) throw new Error('NOSTATE');
@@ -5249,7 +5250,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v36';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v37';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
