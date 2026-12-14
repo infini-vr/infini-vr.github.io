@@ -1,6 +1,6 @@
 /* InfiniVR PWA 서비스 워커 — 사이트 루트(/)의 껍데기만 캐시한다.
    장부(v4/state.json, web/data.json)는 절대 캐시하지 않는다(항상 네트워크에서 최신). */
-const CACHE = 'infinivr-shell-v34'; /* 화면 구성이 바뀌면 올린다(v34: 설정 → 증권사 API 키 관리 — '기본 키 사용' 배지 삭제, 계좌별 '등록됨 / 미등록'만 표시) */
+const CACHE = 'infinivr-shell-v35'; /* 화면 구성이 바뀌면 올린다(v34: '기본 키 사용' 배지 삭제, 계좌별 '등록됨 / 미등록'만 표시 · v35: 계좌 표기 중복 제거, 키움 패널 안내 문구 정정) */
 const SHELL = [
   './',
   './index.html',
