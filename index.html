@@ -5041,9 +5041,9 @@ function wizRender(){
       <h3>선택 정보</h3>
       <p class="lead">비워도 됩니다. 별명은 전환 칩에, 태그는 카드에 보여요.</p>
       <div class="field" style="margin-top:12px"><label>한투 API 키 (선택)</label>
-        <input type="text" id="wCano" inputmode="numeric" autocomplete="off" placeholder="계좌번호 (예: 44526627-01)" value="${esc(PFW.cano || '')}">
-        <input type="text" id="wAppKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Key" style="margin-top:6px">
-        <input type="password" id="wAppSecret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Secret" style="margin-top:6px">
+        <input type="text" id="wCano" inputmode="numeric" autocomplete="off" placeholder="계좌번호 (예: 44526627-01)" value="${esc(PFW.cano || '')}" style="width:100%">
+        <input type="text" id="wAppKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Key" style="margin-top:6px;width:100%">
+        <input type="password" id="wAppSecret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Secret" style="margin-top:6px;width:100%">
         <p class="note" style="margin-top:6px">비우면 나중에 설정 → 증권사 API 키 관리에서 저장할 수 있어요. 입력하면 GitHub 암호화로 저장소 Secrets에 바로 올리고 이 화면에는 남기지 않습니다.</p>
       </div>
       <div class="field"><label for="wName">별명</label>
@@ -5250,7 +5250,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v30';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v31';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
