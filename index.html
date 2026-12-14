@@ -1862,7 +1862,7 @@
             <div class="kv"><span>키움 키</span><span id="apiKeyMask">—</span></div>
             <div class="kv"><span>계좌</span><span id="apiAcctMask">—</span></div>
             <div class="kv"><span>허용 IP</span><span id="apiTokenUntil">—</span></div>
-            <p class="hint" id="apiWhoHint">실행에 쓰는 키는 저장소 Settings &gt; Secrets의 <b>KIWOOM_APP_KEY</b>·<b>KIWOOM_SECRET_KEY</b> 하나입니다. VR마다 키를 따로 두지는 않습니다.</p>
+            <p class="hint" id="apiWhoHint">키는 계좌마다 따로 저장할 수 있어요. 이 VR에 저장한 계좌 키가 없으면 저장소 Settings &gt; Secrets의 <b>KIWOOM_APP_KEY</b>로 실행합니다(지금은 7기 키).</p>
 
             <div class="btnrow">
               <button class="btn small ghost" id="btnBalance">잔고·예수금</button>
@@ -5043,7 +5043,7 @@ function wizRender(){
         <input type="text" id="wCano" inputmode="numeric" autocomplete="off" placeholder="계좌번호 (예: 44526627-01)" value="${esc(PFW.cano || '')}" style="width:100%">
         <input type="text" id="wAppKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Key" style="margin-top:6px;width:100%">
         <input type="password" id="wAppSecret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Secret" style="margin-top:6px;width:100%">
-        <p class="note" style="margin-top:6px">입력하면 GitHub 금고에 암호화 저장되고 화면에는 남지 않아요. 비워 두면 기본 키를 씁니다.</p>
+        <p class="note" style="margin-top:6px">입력하면 GitHub 금고에 암호화 저장되고 화면에는 남지 않아요. 비워 두면 지금 저장소에 있는 키를 그대로 씁니다.</p>
       </div>
       <div class="field"><label for="wName">별명</label>
         <input type="text" id="wName" maxlength="20" placeholder="${esc(symTxt || 'SOXL')}" value="${esc(PFW.name)}"></div>
@@ -5249,7 +5249,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v33';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v34';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -5500,6 +5500,15 @@ function apiFreeSlot(broker){
   return 0;
 }
 function apiSlotName(broker, slot){ return API_PREFIX[broker] + slot; }
+/* 저장소 Secrets의 통합 키(KIS_APP_KEY·KIWOOM_APP_KEY)는 특정 계좌의 키다.
+   한투는 SOXL 장부(soxl30), 키움은 7기(vr7)가 그 키를 쓴다.
+   전용 키도 통합 키도 없는 계좌(예: 6기)는 '미등록'으로 보여 준다. */
+const SHARED_KEY_ACCT = {kis: ['soxl30'], kiwoom: ['vr7']};
+function apiUsesSharedKey(broker, ident, acct){
+  const list = SHARED_KEY_ACCT[broker] || [];
+  const keys = [apiNorm(ident), apiNorm(acct)];
+  return list.some(function(k){ return keys.indexOf(k) >= 0; });
+}
 function apiSlotLabel(slot){
   if(!slot) return '—';
   const t = String(slot);
@@ -5579,12 +5588,13 @@ function renderApiKeys(){
   accs.forEach(function(a){
     const slot = apiSlotOf(a.broker, a.ident, a.acct);
     const name = slot ? apiSlotName(a.broker, slot) : '';
-    const up = (canSee && name && APISEC.names[name]) ? APISEC.names[name] : '';
-    const ok = !!(canSee && name && (name in APISEC.names));
+    const sharedName = apiUsesSharedKey(a.broker, a.ident, a.acct) ? (API_SINGLE_KO[a.broker] || '') : '';
+    const up = (canSee && name && APISEC.names[name]) ? APISEC.names[name]
+             : ((canSee && sharedName && APISEC.names[sharedName]) ? APISEC.names[sharedName] : '');
+    const ok = !!(canSee && ((name && (name in APISEC.names)) || (sharedName && (sharedName in APISEC.names))));
     if(ok) done++;
     let badge;
-    if(!slot) badge = '<span class="set-badge off"><i></i>기본 키 사용</span>';
-    else if(ok) badge = '<span class="set-badge on"><i></i>등록됨 ' + esc(apiWhenKst(up)) + '</span>';
+    if(ok) badge = '<span class="set-badge on"><i></i>등록됨' + (up ? ' ' + esc(apiWhenKst(up)) : '') + '</span>';
     else if(canSee) badge = '<span class="set-badge off"><i></i>미등록</span>';
     else badge = '<span class="set-badge"><i></i>확인 필요</span>';
     rows.push('<div class="row"><span class="l">' + esc(a.label) +
