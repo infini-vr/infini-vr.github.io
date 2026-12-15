@@ -2308,11 +2308,13 @@
           <div class="set-body" id="setApiBody"></div>
           <label class="f" style="display:block;margin-top:10px">계좌<select id="apiAcct"></select></label>
           <label class="f" id="apiNewWrap" style="display:none;margin-top:8px">새 계좌번호 또는 장부 id<input id="apiNewAcct" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 6011-2233"></label>
-          <label class="f" style="display:block;margin-top:8px">App Key<input id="apiAppKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Key"></label>
-          <label class="f" style="display:block;margin-top:8px">App Secret<input id="apiAppSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Secret"></label>
-          <div class="set-btn-row">
-            <button class="btn primary" id="apiSave" type="button">저장</button>
-            <button class="btn line" id="apiReset" type="button">지우기</button>
+          <div id="apiKeyFields" style="display:none">
+            <label class="f" style="display:block;margin-top:8px">App Key<input id="apiAppKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Key"></label>
+            <label class="f" style="display:block;margin-top:8px">App Secret<input id="apiAppSecret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Secret"></label>
+            <div class="set-btn-row">
+              <button class="btn primary" id="apiSave" type="button">저장</button>
+              <button class="btn line" id="apiReset" type="button">지우기</button>
+            </div>
           </div>
         </div>
 
@@ -5256,7 +5258,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v38';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v39';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -5599,6 +5601,7 @@ function renderApiKeys(){
     const up = (canSee && name && APISEC.names[name]) ? APISEC.names[name]
              : ((canSee && sharedName && APISEC.names[sharedName]) ? APISEC.names[sharedName] : '');
     const ok = !!(canSee && ((name && (name in APISEC.names)) || (sharedName && (sharedName in APISEC.names))));
+    a.reg = ok;                     /* 선택 목록의 (변경)/(등록) 표시에 쓴다 */
     if(ok) done++;
     let badge;
     if(ok) badge = '<span class="set-badge on"><i></i>등록됨' + (up ? ' ' + esc(apiWhenKst(up)) : '') + '</span>';
@@ -5628,21 +5631,21 @@ function renderApiKeys(){
   }
   body.innerHTML = rows.join('') + scopeRow;
 
-  /* 계좌 선택 목록 */
+  /* 계좌 선택 목록 — 기본은 '선택 안 함', 등록된 계좌는 (변경), 미등록은 (등록).
+     고른 계좌가 없으면 App Key·Secret 입력 칸을 열지 않는다(어느 계좌의 키인지 헷갈리지 않게). */
   const prev = sel.value;
-  const opts = [];
+  const opts = ['<option value="">선택 안 함 (계좌를 선택해 주세요)</option>'];
   accs.forEach(function(a){
+    const mark = a.reg ? ' (변경)' : (canSee ? ' (등록)' : '');
     opts.push('<option value="' + esc(a.broker + '|' + a.ident + '|' + a.acct) + '">' +
-      esc(API_BROKER_KO[a.broker] + ' · ' + a.label + (a.showAcct ? ' (' + apiMask(a.acct) + ')' : '')) + '</option>');
+      esc(API_BROKER_KO[a.broker] + ' · ' + a.label + (a.showAcct ? ' (' + apiMask(a.acct) + ')' : '') + mark) +
+      '</option>');
   });
-  opts.push('<option value="new|kiwoom|">＋ 새 키움 계좌 (계좌번호 직접 입력)</option>');
-  opts.push('<option value="new|kis|">＋ 새 한투 계좌 (계좌번호 직접 입력)</option>');
+  opts.push('<option value="new|kiwoom|">＋ 키움 계좌 추가</option>');
+  opts.push('<option value="new|kis|">＋ 한투 계좌 추가</option>');
   sel.innerHTML = opts.join('');
-  /* 기본 선택은 등록된 첫 계좌 — '새 계좌'는 사용자가 고를 때만 */
-  const firstAcct = accs.length ? (accs[0].broker + '|' + accs[0].ident + '|' + accs[0].acct) : '';
   if(prev && Array.prototype.some.call(sel.options, function(o){ return o.value === prev; })) sel.value = prev;
-  else if(firstAcct) sel.value = firstAcct;
-  else sel.value = '';      /* 장부가 아직 안 왔을 때는 비워 둔다 — 데이터가 오면 첫 계좌가 기본 */
+  else sel.value = '';            /* 기본 선택 없음 — 계좌를 고르기 전에는 입력 칸을 숨긴다 */
 
   if($('setApiPill')){
     $('setApiPill').className = 'pill' + (done ? ' green' : '');
@@ -5650,6 +5653,7 @@ function renderApiKeys(){
   }
   const isNew = String(sel.value || '').indexOf('new|') === 0;
   if($('apiNewWrap')) $('apiNewWrap').style.display = isNew ? '' : 'none';
+  if($('apiKeyFields')) $('apiKeyFields').style.display = String(sel.value || '') ? '' : 'none';
 }
 
 /* 키 하나를 GitHub Secrets 에 암호화해 올리고, 계좌→슬롯 매핑을 state.json 에 남긴다. */
@@ -10779,7 +10783,13 @@ if($('orderKeyClear')) $('orderKeyClear').onclick = ()=>{
 };
 
 /* 증권사 API 키 관리 — 계좌 고르기 · 암호화 저장 */
-if($('apiAcct')) $('apiAcct').onchange = ()=>{ renderApiKeys(); };
+if($('apiAcct')) $('apiAcct').onchange = ()=>{
+  /* 계좌를 바꾸면 입력해 둔 키를 비운다 — 다른 계좌에 저장되는 실수를 막는다 */
+  if($('apiAppKey')) $('apiAppKey').value = '';
+  if($('apiAppSecret')) $('apiAppSecret').value = '';
+  if($('apiNewAcct')) $('apiNewAcct').value = '';
+  renderApiKeys();
+};
 if($('apiReset')) $('apiReset').onclick = ()=>{
   if($('apiAppKey')) $('apiAppKey').value = '';
   if($('apiAppSecret')) $('apiAppSecret').value = '';
@@ -10787,6 +10797,7 @@ if($('apiReset')) $('apiReset').onclick = ()=>{
   toast('입력한 키를 지웠어요.');
 };
 if($('apiSave')) $('apiSave').onclick = async ()=>{
+  if(!String(($('apiAcct') && $('apiAcct').value) || '')){ toast('계좌를 선택해 주세요.'); return; }
   const parts = String(($('apiAcct') && $('apiAcct').value) || '').split('|');
   let broker = parts[0] || '', ident = parts[1] || '', acct = parts[2] || '';
   if(broker === 'new'){
