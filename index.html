@@ -2343,7 +2343,6 @@
           <div class="set-body" id="setNtfyBody"></div>
           <label class="f" style="display:block;margin-top:10px">토픽<input id="ntfyTopic" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="비공개 토픽"></label>
           <label class="chk"><input type="checkbox" id="ntfyOn"> 알림 보내기</label>
-          <label class="chk"><input type="checkbox" id="ntfyRp"> 잔고가 충분해도 잔고 점검을 항상 보내기 (외화RP 매도 여부 확인)</label>
           <div class="set-btn-row">
             <button class="btn primary" id="ntfySave" type="button">저장</button>
             <button class="btn line" id="ntfyShow" type="button">토픽 보기</button>
@@ -5258,7 +5257,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v39';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v40';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -10149,12 +10148,11 @@ function renderNtfySettings(){
   body.innerHTML =
     `<div class="row"><span class="l">토픽</span><span>${esc(NTFY_SHOWN ? n.topic : ntfyMask(n.topic))}</span></div>
      <div class="row"><span class="l">알림</span><span>${n.enabled ? '보냄' : '보내지 않음'}</span></div>
-     <div class="row"><span class="l">잔고 점검</span><span>${n.rp ? '항상 보냄 (RP 매도 여부 확인)' : '모자랄 때만 보냄'}</span></div>
+     <div class="row"><span class="l">잔고 점검</span><span>모자랄 때만 보냄 (RP 매도 필요 시)</span></div>
      <div class="row"><span class="l">받는 곳</span><span>ntfy.sh 앱 · 같은 토픽 구독</span></div>`;
   if($('ntfyTopic')) $('ntfyTopic').value = n.topic;
   if($('ntfyTopic')) $('ntfyTopic').type = NTFY_SHOWN ? 'text' : 'password';
   if($('ntfyOn')) $('ntfyOn').checked = !!n.enabled;
-  if($('ntfyRp')) $('ntfyRp').checked = !!n.rp;
   const live = (MODE === 'live' && !!TOKEN);
   ['ntfySave','ntfyTest'].forEach(function(id){ if($(id)) $(id).disabled = !live; });
 }
@@ -10171,7 +10169,7 @@ async function saveNtfySettings(){
   if(!/^[A-Za-z0-9_-]{6,64}$/.test(topic)){
     toast('토픽은 영문·숫자·-·_ 로 6~64자입니다. (예: infinivr-xxxx)'); return;
   }
-  const cfg = {enabled: !!($('ntfyOn') || {}).checked, topic: topic, rp: !!($('ntfyRp') || {}).checked};
+  const cfg = {enabled: !!($('ntfyOn') || {}).checked, topic: topic, rp: ntfyNow().rp};
   if(bioOn() && !(await bioGuard())) return;
   try{
     STATE = await ghWriteJson('v4/state.json', (st)=>applyNtfy(st, cfg), 'v4: 알림(ntfy) 설정 — InfiniVR PWA');
