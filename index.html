@@ -198,6 +198,11 @@
   .kpi b{font-size:13.5px;font-variant-numeric:tabular-nums;word-break:break-all}
   .revbox{border:1px solid #f2d4d4;background:#fffafa;border-radius:14px;padding:12px 14px;margin:14px 0 0}
   .revbox .rt{font-size:12px;font-weight:800;color:#b83232;margin-bottom:6px}
+  /* 리버스 모드 설명(.revbox) 바로 아래 — '리버스 모드일 때의 정보' 섹션(리버스일 때만) */
+  .gainsec{margin:12px 0 0}
+  .gainsec .gtitle{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#b83232;
+    letter-spacing:-.01em;margin:0 0 8px}
+  .gainsec .gtitle:before{content:"";width:3px;height:12px;border-radius:2px;background:#e05656}
 
   /* ───────── VR ───────── */
   .vr-card{margin-bottom:16px}
@@ -273,6 +278,23 @@
   .grid4 .b{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
   .grid4 .b span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
   .grid4 .b b{font-size:15px;font-variant-numeric:tabular-nums;word-break:break-all}
+  /* 환율 손익 분석 — 달러 손익 + 환차손익 = 원화 최종 손익(2026-12-17 사용자 확정) */
+  .fxbox{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:#fff;text-align:left}
+  .fxbox .fxt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;
+    font-size:12.5px;font-weight:900;color:#3b414c;letter-spacing:-.01em}
+  .fxbox .fxt span{font-size:11px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .fxrow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .fxrow .fx{background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:8px 10px;flex:1 1 96px;min-width:0}
+  .fxrow .fx span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px;font-weight:700;white-space:nowrap}
+  .fxrow .fx b{font-size:13px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;word-break:break-all}
+  .fxrow .fx.dn b{color:#c22f2f}
+  .fxrow .fx.up b{color:#0f7a48}
+  .fxrow .op{display:flex;align-items:center;flex:none;font-size:13px;font-weight:900;color:#9aa0ab}
+  .fxbox .fxn{margin:9px 0 0;font-size:11px;color:var(--muted);line-height:1.6}
+  .cycfx{margin-top:6px;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.55}
+  .cycfx b{color:#3b414c;font-weight:800}
+  .cycfx .dn{color:#c22f2f}
+  .cycfx .up{color:#0f7a48}
   h2.h{font-size:15px;margin:24px 0 10px;letter-spacing:-.02em}
   h3.h{font-size:14px;margin:22px 0 8px;color:#2b2f38}
   .rank{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -628,6 +650,18 @@
   .warnline{margin:0 0 12px;border:1px solid #f0d6a8;background:#fffaf1;color:#7a5400;border-radius:12px;
     padding:9px 11px;font-size:11.5px;line-height:1.6}
   .warnline b{color:#5a3e00}
+  /* 주문·운영 안내 — 기본으로 접어 두고 누르면 펼친다(2026-12-17 사용자 확정) */
+  details.warnfold{margin:0 0 12px}
+  details.warnfold summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:5px;
+    font-size:11.5px;font-weight:700;color:#7a5400;background:#fffaf1;border:1px solid #f0d6a8;
+    border-radius:999px;padding:5px 10px;line-height:1.2;-webkit-tap-highlight-color:transparent}
+  details.warnfold summary::-webkit-details-marker{display:none}
+  details.warnfold summary:hover{background:#fff5e3}
+  details.warnfold summary:active{opacity:.65}
+  details.warnfold summary .ar{font-size:9.5px;opacity:.8}
+  details.warnfold[open] summary{margin-bottom:8px}
+  details.warnfold[open] summary .ar{transform:rotate(90deg)}
+  details.warnfold .warnline{margin:0}
   /* 짧은 라벨 — 긴 설명은 옆 '!' 버튼으로 옮긴다 */
   .warnline .wtag{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;
     background:rgba(122,84,0,.09);color:#6b4a00;font-weight:800;white-space:nowrap}
@@ -1654,9 +1688,6 @@
         <p class="hint" id="quickNote"></p>
       </div>
 
-      <!-- ═══ 리버스모드 실질 평단 인하 · 보유수량 증가 (첫 매도 뒤부터) ═══ -->
-      <div class="gainwrap" id="v4gain" hidden></div>
-
       <div class="cols">
         <div id="v4card"></div>
         <div>
@@ -1675,7 +1706,10 @@
               <button type="button" data-side="buy" class="on" role="tab" aria-selected="true">매수표</button>
               <button type="button" data-side="sell" role="tab" aria-selected="false">매도표</button>
             </div>
-            <div class="warnline" id="v4WarnLine"></div>
+            <details class="warnfold" id="v4WarnFold">
+              <summary id="v4WarnSum"><span id="v4WarnLead">ℹ️ 주문·운영 안내</span> <span class="ar">▶</span></summary>
+              <div class="warnline" id="v4WarnLine"></div>
+            </details>
             <div id="v4OrdBanner"></div>
             <div class="v4sheet" id="v4plan"></div>
             <div class="ord-foot" id="v4OrdFoot"></div>
@@ -2164,6 +2198,7 @@
               <div class="b"><span>🏆 베스트 종목</span><b id="rpBest">—</b></div>
             </div>
           </div>
+          <div class="fxbox" id="rpFx" hidden></div>
           <button class="btn line" id="rpCelebrateBtn" type="button" style="margin-top:12px">🥂 축하 인증 보기</button>
         </div>
         <div>
@@ -2185,7 +2220,8 @@
           <div class="card small muted" style="line-height:1.75">
             완료 사이클은 보유 수량이 0이 된 정산에서 자동으로 한 건 추가됩니다.
             매입·매도 금액은 그 사이클 동안의 체결 금액 합계이고, 수익률은 수익÷매입,
-            시드 대비 수익률은 수익÷시드입니다. 원화는 장부의 참고 환율(report.usdkrw)로 환산합니다.
+            시드 대비 수익률은 수익÷시드입니다. 원화 최종 손익은 사이클 시작일·종료일의
+            원/달러 환율로 계산합니다(달러 손익 환산 + 환차손익).
           </div>
         </div>
       </div>
@@ -3191,6 +3227,45 @@ async function loadLive(opts){
   }
 }
 
+/* ── 원/달러 환율(state.fx) — 서버가 스냅숏에 못 실었을 때 화면이 직접 계산한다 ──
+   state.json의 fx.rates 는 {날짜: 환율} 이고, 그날 봉이 없으면(주말·휴장) 직전 날짜 값을 쓴다. */
+function fxRates(state){
+  const raw = (state && state.fx && state.fx.rates) || {};
+  const out = {};
+  Object.keys(raw).forEach(k=>{
+    let d = String(k || '').slice(0, 10);
+    if(/^\d{8}$/.test(d)) d = d.slice(0,4) + '-' + d.slice(4,6) + '-' + d.slice(6,8);
+    const v = Number(raw[k]);
+    if(d && v > 0) out[d] = v;
+  });
+  return out;
+}
+function fxRateOn(rates, day){
+  const ks = Object.keys(rates || {}).sort();
+  if(!ks.length) return null;
+  const d = String(day || '').slice(0, 10);
+  if(rates[d]) return rates[d];
+  const prev = ks.filter(k=>k <= d);
+  return prev.length ? rates[prev[prev.length-1]] : rates[ks[0]];
+}
+function fxRateNow(){
+  const snap = (DATA && DATA.fx && Number(DATA.fx.rate_now)) || 0;
+  if(snap) return snap;
+  const ks = Object.keys(fxRates(STATE)).sort();
+  return ks.length ? fxRates(STATE)[ks[ks.length-1]] : 0;
+}
+/* 완료 사이클의 환율 영향 — 달러 손익 환산 + 환차손익 = 원화 최종 손익(사이클 시작·종료일 환율). */
+function cycleFxFallback(c){
+  const rates = fxRates(STATE);
+  if(!c || !Object.keys(rates).length) return null;
+  const r1 = fxRateOn(rates, c.start), r2 = fxRateOn(rates, c.end || c.start) || r1;
+  if(!r1 || !r2) return null;
+  const p = Number(c.profit || 0);
+  return {rate_start: Math.round(r1*100)/100, rate_end: Math.round(r2*100)/100,
+          profit_usd: p, profit_krw: Math.round(p*r2),
+          profit_krw_at_start: Math.round(p*r1), fx_diff_krw: Math.round(p*(r2-r1))};
+}
+
 /* data.json이 아직 없을 때 state.json만으로 그리는 최소 화면 */
 function buildFallback(state, vr){
   const pf = (state && state.portfolio) || {};
@@ -3210,7 +3285,7 @@ function buildFallback(state, vr){
   const plan = savedPlanFor(pf);
   return {
     generated_at: null,
-    usdkrw: ((state.report||{}).usdkrw) || 0,
+    usdkrw: fxRateNow() || ((state.report||{}).usdkrw) || 0,
     v4: {
       portfolio: pf,
       dash: {mode:mode, used: Math.max(0, cap - R), invest: H*A, progress: S? (T/S)*100:0,
@@ -3236,7 +3311,7 @@ function mergeState(){
   DATA.v4 = DATA.v4 || {};
   DATA.v4.last_order = (STATE.orders||{}).last_order_date || null;
   DATA.v4.last_settle = (STATE.settle||{}).last_settle_date || null;
-  if((STATE.report||{}).usdkrw) DATA.usdkrw = STATE.report.usdkrw;
+  if((STATE.report||{}).usdkrw || fxRateNow()) DATA.usdkrw = fxRateNow() || STATE.report.usdkrw;
   DATA.report = DATA.report || {};
   const cyc = (STATE.report||{}).completed_cycles;
   if(Array.isArray(cyc) && cyc.length) DATA.report.cycles = cyc;
@@ -4171,6 +4246,7 @@ function v4ordToggle(key){
 function v4PaintWarn(v, plan){
   const warnBox = $('v4WarnLine');
   if(!warnBox) return;
+  const fold = $('v4WarnFold'), lead = $('v4WarnLead');
   const w = [];
   const curPfMode = pfMode((v && v.portfolio) || {});
   if(curPfMode === 'off') w.push('<b>주문 모드 수동</b> — 자동 실행·확인 알림을 보내지 않습니다. 주문은 무한매수 탭에서 직접 넣습니다.');
@@ -4181,6 +4257,15 @@ function v4PaintWarn(v, plan){
   if(dup.warn) w.push('<b>중복 주문 방지</b> — ' + esc(dup.text));
   w.push('<b>장 운영시간</b> — 미국 정기장 겨울 23:30~06:00 · 서머타임 22:30~05:00(KST). LOC·지정가 주문은 개장 전에 내야 그날 체결되고, 늦으면 다음 정규장으로 넘어갑니다.');
   warnBox.innerHTML = w.join('<br>');
+  /* 기본은 접힌 토글 — 지금 걸려 있는 것이 있으면(중복 주문 방지) 펼쳐서 보여 준다.
+     저절로 펜 것만 저절로 다시 접고, 사용자가 직접 펼친 것은 그대로 둔다. */
+  if(fold){
+    fold.hidden = false;
+    if(dup.warn){
+      if(!fold.open){ fold.open = true; fold.dataset.auto = '1'; }
+    }else if(fold.dataset && fold.dataset.auto){ fold.open = false; delete fold.dataset.auto; }
+    if(lead) lead.textContent = dup.warn ? '⚠️ 주문·운영 안내 · 확인 필요' : 'ℹ️ 주문·운영 안내';
+  }
 }
 function renderV4Sheet(v){
   const box = $('v4plan'), foot = $('v4OrdFoot'), ban = $('v4OrdBanner'), cnt = $('v4OrdCnt');
@@ -4198,8 +4283,8 @@ function renderV4Sheet(v){
   }
   const who = $('v4OrdWho');
   if(who){
-    who.innerHTML = '<b>' + esc(metaN.symbol || '—') + '</b><span class="tg">' + esc(metaN.tag) + '</span>'
-      + '<span class="r">아래 주문은 이 장부로 나갑니다' + (pfNow.exchange ? ' · ' + esc(pfNow.exchange) : '') + '</span>';
+    /* 2026-12-17: '아래 주문은 이 장부로 나갑니다 · 아멕스' 줄은 지웠다 — 카드 테두리 색·종목 배지로 충분하다. */
+    who.innerHTML = '<b>' + esc(metaN.symbol || '—') + '</b><span class="tg">' + esc(metaN.tag) + '</span>';
   }
   const osym = $('v4OrdSym');
   if(osym) osym.innerHTML = esc(metaN.symbol || '') + ' · ' + esc(metaN.tag);
@@ -4369,16 +4454,19 @@ function v4GainNow(){
   const log = v4LogForActive((STATE && STATE.trade_log) || v.trade_log) || v.trade_log;
   return v4GainFromLog(pf, log);                              /* 옛 스냅숏 폴백 */
 }
-function renderV4Gain(){
+function renderV4Gain(kind){
   const box = $('v4gain');
   if(!box) return;
-  const g = v4GainNow();
+  /* 2026-12-17 사용자 확정 — 리버스 모드일 때만, 빨간 설명 박스(.revbox) 바로 아래 '리버스 모드일 때의 정보' 섹션으로. */
+  const g = (kind === 'reverse') ? v4GainNow() : null;
   if(!g){ box.hidden = true; box.innerHTML = ''; return; }
   const down = Number(g.avg_pct) <= 0;          /* 실질 평단이 내려갔으면 초록 */
   const hUp = Number(g.h_pct) >= 0;             /* 수량이 늘었으면 보라 */
   const hAdd = Number(g.h_add || 0);
+  const kf = g.krw || null;
   box.hidden = false;
   box.innerHTML = `
+    <div class="gtitle">리버스 모드일 때의 정보</div>
     <div class="gain2">
       <div class="gcard">
         <div class="gt"><b>평단가 인하 (실질 평단)</b>
@@ -4395,7 +4483,9 @@ function renderV4Gain(){
         <div class="gsub">매수 ${num(g.buys, 0)}회 · 매도 ${num(g.sells, 0)}회</div>
       </div>
     </div>
-    <div class="gnote"><em>💡</em><span>주가가 <b>${usd(g.real_avg)}</b>까지 오르면 누적 손실 포함 원금이 회복돼요</span></div>`;
+    <div class="gnote"><em>💡</em><span>주가가 달러 기준 <b>${usd(g.real_avg)}</b>까지 오르면 누적 손실 포함 원금이 회복돼요${
+      kf ? `<br>현재 환율(${num(Math.round(kf.rate_now), 0)}원) 기준으로는 약 <b>${usd(kf.recover_price)}</b>에서 원화 원금이 회복돼요 · 원화 순투입 <b>${krw(kf.net_krw)}</b>` : ''}${
+      kf ? `<br><span class="gsub" style="display:block;margin-top:3px">원화는 체결일마다 그날 환율(체결 가중 평균 ${num(Math.round(kf.rate_avg || kf.rate_now), 0)}원)로 계산했어요</span>` : ''}</span></div>`;
 }
 
 function renderV4(){
@@ -4434,7 +4524,8 @@ function renderV4(){
     revBox = `<div class="revbox"><div class="rt">리버스 모드</div>
       <div class="small" style="line-height:1.65;color:#7a4444">최근 5일 평균가를 별지점으로 삼아 보유의 <b>1/${num((pf.S||0)/2,0)}</b>씩 매도하고,
       잔금의 1/4로 리버스 매수합니다. 폭락 대비 사다리는 기본으로 넣지 않지만,
-      오른쪽 <b>매수표</b>에서 직전 종가 아래 목표를 골라 함께 낼 수 있어요(기본 미선택).</div></div>`;
+      오른쪽 <b>매수표</b>에서 직전 종가 아래 목표를 골라 함께 낼 수 있어요(기본 미선택).</div></div>`
+      + `<div class="gainsec" id="v4gain" hidden></div>`;
   }
 
   $('v4card').innerHTML = `
@@ -4486,7 +4577,7 @@ function renderV4(){
       <p class="hint">${esc(kindKo)} · 기준가 ${usd((plan&&plan.close_ref)||book.P)} · 시드 ${usd(pf.capital,0)} · 목표 ±${(Number(pf.tau||0)*100).toFixed(0)}% · ${num(pf.S,0)}분할</p>
     </div>`;
 
-  renderV4Gain();
+  renderV4Gain(kind);
   renderV4Sheet(v);
 
   renderV4Trades();
@@ -5385,7 +5476,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v45';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v46';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -9612,7 +9703,8 @@ function cycleNorm(c){
   n.tag = String(c.tag || '').replace(/^#/, '');
   return n;
 }
-function allCycles(){ return (((DATA && DATA.report && DATA.report.cycles) || []).map(cycleNorm).filter(Boolean)); }
+function allCycles(){ return (((DATA && DATA.report && DATA.report.cycles) || []).map(cycleNorm).filter(Boolean)
+  .map(c=>{ if(c && !c.fx){ const f = cycleFxFallback(c); if(f) c.fx = f; } return c; })); }
 function cycleFilter(){
   const now = new Date();
   const y = now.getFullYear();
@@ -9628,11 +9720,35 @@ function cycleFilter(){
   });
 }
 function agg(cycles){
-  let profit=0,buy=0,sell=0; const per={};
+  let profit=0,buy=0,sell=0,krwEnd=0,krwStart=0,fxDiff=0,fxN=0; const per={};
   cycles.forEach(c=>{profit+=+c.profit||0;buy+=+c.buy_amount||0;sell+=+c.sell_amount||0;
-    per[c.symbol]=(per[c.symbol]||0)+(+c.profit||0);});
+    per[c.symbol]=(per[c.symbol]||0)+(+c.profit||0);
+    if(c.fx){ krwEnd+=+c.fx.profit_krw||0; krwStart+=+c.fx.profit_krw_at_start||0;
+      fxDiff+=+c.fx.fx_diff_krw||0; fxN++; }});
   const best=Object.keys(per).sort((a,b)=>per[b]-per[a])[0]||'—';
-  return {profit,buy,sell,per,best,rate:buy?profit/buy*100:0};
+  return {profit,buy,sell,per,best,rate:buy?profit/buy*100:0,krwEnd,krwStart,fxDiff,fxN};
+}
+/* 환율 손익 분석 상자 — 달러 손익 + 환차손익 = 원화 최종 손익.
+   2026-12-17 사용자 요청: 사이클을 20% 목표로 마쳤는데 환율 때문에 원화로는 얼마가 됐는지 보이게. */
+function fxBoxHTML(a, cycles){
+  if(!a.fxN) return '';
+  const rates = cycles.filter(c=>c.fx);
+  const r1 = Math.min.apply(null, rates.map(c=>+c.fx.rate_start)),
+        r2 = Math.max.apply(null, rates.map(c=>+c.fx.rate_end));
+  const sign = v => (v>0?'+':'') + krw(v);
+  const cls = v => (v<0?'dn':(v>0?'up':''));
+  return `<div class="fxt"><span style="color:#3b414c;font-size:12.5px">🌐 환율 손익 분석</span>
+      <span>사이클 환율 ${num(Math.round(r1),0)} → ${num(Math.round(r2),0)}원</span></div>
+    <div class="fxrow">
+      <div class="fx"><span>달러 손익 환산</span><b class="${cls(a.krwStart)}">${sign(a.krwStart)}</b></div>
+      <div class="op">+</div>
+      <div class="fx ${cls(a.fxDiff)}"><span>환차손익</span><b>${sign(a.fxDiff)}</b></div>
+      <div class="op">=</div>
+      <div class="fx ${cls(a.krwEnd)}"><span>원화 최종 손익</span><b>${sign(a.krwEnd)}</b></div>
+    </div>
+    <p class="fxn">달러 손익을 사이클 시작일 환율로 환산한 값에 환차손익(수익금 × 환율 변화)을 더하면 원화 최종 손익이에요.
+    지금 환율은 ${DATA.fx && DATA.fx.rate_now ? num(Math.round(DATA.fx.rate_now),0)+'원' : '—'}이고,
+    ${rates.length>1?'사이클별 환율은 각 시작·종료일 기준입니다.':'완료 사이클 '+rates.length+'건의 시작일·종료일 환율로 계산했습니다.'}</p>`;
 }
 function renderReport(){
   if(!DATA) return;
@@ -9646,6 +9762,13 @@ function renderReport(){
   $('rpSell').textContent = money(a.sell);
   $('rpCycles').textContent = cycles.length+'회';
   $('rpBest').textContent = a.best;
+  /* 환율 손익 분석 상자 — 환율 데이터가 있는 사이클이 있을 때만 보여 준다. */
+  const fxBox = $('rpFx');
+  if(fxBox){
+    const html = fxBoxHTML(a, cycles);
+    fxBox.hidden = !html;
+    fxBox.innerHTML = html;
+  }
 
   const rank = (title, c, fmt, sub)=>{
     if(!c) return `<div class="b"><div class="t">${title}</div><div class="s">—</div><div class="v">—</div></div>`;
@@ -9685,6 +9808,8 @@ function renderReport(){
         <span class="amt">${money(c.profit)} / ${(+c.return_pct>=0?'+':'')+Number(c.return_pct).toFixed(1)}%</span>
       </div>
       <div class="l1" style="justify-content:flex-end;margin-top:6px"><span>시드 대비 수익률 ${Number(c.seed_pct).toFixed(1)}%</span></div>
+      ${c.fx ? `<div class="cycfx">원화 최종 손익 <b>${krw(c.fx.profit_krw)}</b>
+        (달러 손익 환산 ${krw(c.fx.profit_krw_at_start)} <span class="${c.fx.fx_diff_krw<0?'dn':'up'}">환차 ${(c.fx.fx_diff_krw>=0?'+':'')+krw(c.fx.fx_diff_krw)}</span> · 환율 ${num(Math.round(c.fx.rate_start),0)}→${num(Math.round(c.fx.rate_end),0)}원)</div>` : ''}
     </div>`).join('') || '<div class="empty">완료된 사이클이 없습니다.</div>';
   $('cycles').querySelectorAll('[data-cyc]').forEach(el=>{
     el.onclick = ()=>openCelebrate(el.dataset.cyc);
@@ -9738,6 +9863,7 @@ function latestCycle(){
 function celebrateHTML(c){
   const r = rate();
   const krwVal = r ? c.profit * r : 0;
+  const fxi = c.fx || null;
   return `
     <div class="hero">
       <span class="tag">🥂 수익 인증</span>
@@ -9749,7 +9875,7 @@ function celebrateHTML(c){
       <div class="rate">수익률 ${pct(c.return_pct)}</div>
       <div class="period">${dot(c.start)} ~ ${dot(c.end)} · ${num(c.days,0)}일</div>
       <div class="stats">
-        <div><span>원화 환산</span><b>${r ? krw(krwVal) : '환율 없음'}</b></div>
+        <div><span>${fxi ? '원화 최종 손익' : '원화 환산'}</span><b>${fxi ? krw(fxi.profit_krw) : (r ? krw(krwVal) : '환율 없음')}</b></div>
         <div><span>시드 대비</span><b>${pct(c.seed_pct)}</b></div>
         <div><span>매입 금액</span><b>${usd(c.buy_amount)}</b></div>
         <div><span>매도 금액</span><b>${usd(c.sell_amount)}</b></div>
@@ -9758,7 +9884,7 @@ function celebrateHTML(c){
         <button class="btn line" id="celClose" type="button">닫기</button>
         <button class="btn dark" id="celReport" type="button">리포트 전체 보기</button>
       </div>
-      <p class="note">보유 수량이 0이 된 정산에서 자동으로 기록된 사이클이에요.</p>
+      <p class="note">${fxi ? `환율 ${num(Math.round(fxi.rate_start),0)}→${num(Math.round(fxi.rate_end),0)}원 — 달러 손익 환산 ${krw(fxi.profit_krw_at_start)} + 환차손익 ${(fxi.fx_diff_krw>=0?'+':'')+krw(fxi.fx_diff_krw)} = 원화 최종 손익 ${krw(fxi.profit_krw)}.<br>` : ''}보유 수량이 0이 된 정산에서 자동으로 기록된 사이클이에요.</p>
     </div>`;
 }
 
