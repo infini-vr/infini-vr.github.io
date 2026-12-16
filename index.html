@@ -11151,7 +11151,8 @@ function histRestore(st){
   if(TITLES[st.tab] && st.tab !== CUR_TAB) showTab(st.tab);
   /* 3) 무한매수 목록 ↔ 상세 */
   const v4want = (st.v4View === 'detail') ? 'detail' : 'overview';
-  if(v4want !== V4_VIEW){
+  /* 장부 1개 자동 진입 상세는 그 탭을 아직 열지 않은 배경 상태 — 다른 탭을 되돌릴 때 건드리지 않는다 */
+  if(v4want !== V4_VIEW && !V4_AUTO_ON){
     if(v4want === 'detail' && st.v4PfId){
       const hit = pfList().find(function(p){ return p && String(p.id) === String(st.v4PfId); });
       if(hit) v4OpenPf(st.v4PfId);           /* 앞으로가기: 그 장부 상세를 다시 연다 */
@@ -11166,7 +11167,7 @@ function histRestore(st){
     if(!(vru_VIEW === 'detail' && vru_P && String(vru_P.id) === String(st.vrId)) && st.vrId && vru_PROFS[st.vrId]){
       vru_openProfile(st.vrId);              /* 앞으로가기: 그 VR 상세를 다시 연다 */
     }
-  }else if(vru_VIEW === 'detail' || vru_P){
+  }else if(!VRU_AUTO_ON && (vru_VIEW === 'detail' || vru_P)){
     vru_persist(); vru_P = null; vru_showView('list'); vru_renderList();
   }
   /* 복원이 끝난 화면을 기준으로 팝업 상태를 맞춘다(뮤테이션 감시가 헛 back()을 부르지 않게) */
