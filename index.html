@@ -443,7 +443,8 @@
   .gcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 11px;
     box-shadow:var(--shadow);min-width:0}
   .gcard .gt{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-height:31px}
-  .gcard .gt b{font-size:12px;font-weight:800;color:#4a505c;line-height:1.3;letter-spacing:-.01em}
+  .gcard .gt b{font-size:12px;font-weight:800;color:#4a505c;line-height:1.3;letter-spacing:-.01em;word-break:keep-all}
+  .gcard .gt b .gtsub{display:block;font-size:11px;font-weight:700;color:#6b7280;margin-top:1px}
   .gbadge{flex:none;font-size:11px;font-weight:900;letter-spacing:-.02em;padding:2px 6px;border-radius:7px;
     white-space:nowrap;font-variant-numeric:tabular-nums}
   .gbadge.down{color:#0f7a48;background:var(--green-soft)}
@@ -451,7 +452,8 @@
   .gbadge.q{color:#5b46c9;background:#efecfd}
   .gcard .gbig{font-size:23px;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin:7px 0 5px;
     font-variant-numeric:tabular-nums;white-space:nowrap}
-  .gcard .gsub{font-size:11px;color:var(--muted);line-height:1.55;font-weight:700}
+  .gcard .gsub{font-size:11px;color:var(--muted);line-height:1.55;font-weight:700;word-break:keep-all}
+  .gcard .gsub span{white-space:nowrap}
   .gcard .gsub b{color:#3b414c;font-weight:800;font-variant-numeric:tabular-nums}
   .gcard .gsub .down{color:#0f7a48}
   .gcard .gsub .up{color:#c22f2f}
@@ -464,12 +466,13 @@
   @media (max-width:400px){
     .revcard{padding:11px 10px}
     .revcard .gain2{gap:8px}
-    .gcard{padding:11px 10px 10px;border-radius:14px}
-    .gcard .gt{min-height:29px}
+    .gcard{padding:10px 8px 9px;border-radius:14px}
+    .gcard .gt{min-height:29px;gap:4px}
     .gcard .gbig{font-size:20px;margin:6px 0 4px}
-    .gcard .gt b{font-size:11px}
-    .gbadge{font-size:10.5px;padding:2px 5px}
-    .gcard .gsub{font-size:10.5px}
+    .gcard .gt b{font-size:10.5px}
+    .gcard .gt b .gtsub{font-size:10px}
+    .gbadge{font-size:9.5px;padding:2px 4px}
+    .gcard .gsub{font-size:10px}
   }
 
   /* ───────── 장부(포트폴리오) 색 구별 — 색은 pfTone()이 정하고 --tc·--tbg·--tl로 넘긴다.
@@ -4498,7 +4501,7 @@ function renderV4Gain(kind){
   box.innerHTML = `
     <div class="gain2">
       <div class="gcard">
-        <div class="gt"><b>평단가 인하 (실질 평단)</b>
+        <div class="gt"><b>평단가 인하 <span class="gtsub">(실질 평단)</span></b>
           <span class="gbadge ${down?'down':'up'}">${pct(g.avg_pct)}</span></div>
         <div class="gbig">${usd(g.real_avg)}</div>
         <div class="gsub">최초 평단: <b>${usd(g.base_avg)}</b> <span class="${down?'down':'up'}">(${usd(g.avg_diff)})</span></div>
