@@ -404,7 +404,7 @@
   .gain2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:2px 0 0}
   .gcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 11px;
     box-shadow:var(--shadow);min-width:0}
-  .gcard .gt{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+  .gcard .gt{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;min-height:31px}
   .gcard .gt b{font-size:12px;font-weight:800;color:#4a505c;line-height:1.3;letter-spacing:-.01em}
   .gbadge{flex:none;font-size:11px;font-weight:900;letter-spacing:-.02em;padding:2px 6px;border-radius:7px;
     white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -425,6 +425,7 @@
   .gainwrap{margin:0 0 14px}
   @media (max-width:400px){
     .gcard{padding:11px 10px 10px;border-radius:14px}
+    .gcard .gt{min-height:29px}
     .gcard .gbig{font-size:20px;margin:6px 0 4px}
     .gcard .gt b{font-size:11px}
     .gbadge{font-size:10.5px;padding:2px 5px}
