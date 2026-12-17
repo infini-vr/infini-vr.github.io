@@ -4871,8 +4871,9 @@ function v4TradeRows(){
 /* 리버스 매매의 '원금회복 목표평단' — 지금 장부(시드 cap · 잔여 시드 R · 보유 H)에서
    최신 체결부터 거꾸로 R을 되돌려 각 체결 직전·직후의 (cap − R) ÷ H 를 구한다.
    매수는 현금이 나가 R이 줄어 목표평단이 내려가고, 매도는 들어와 올라간다(수수료 포함).
-   일반 모드 체결과 리버스 시작 이전 구간에는 붙이지 않는다(kind==='reverse' 또는 role reverse_*).
-   장부 H가 체결의 h_after와 어긋나면(중간에 장부를 손댄 경우) 그 자리에서 멈춘다 — 틀린 숫자를 보여 주지 않는다. */
+   일반 모드 체결에는 붙이지 않는다(kind==='reverse' 또는 role reverse_*) — 리버스 뒤에 일반 체결이
+   이어져도 R은 계속 거슬러 올라가며 계산하고, 표시는 리버스 체결에만 한다.
+   장부 H가 체결의 h_after와 어긋나면(회차가 바뀌었거나 장부를 손댄 경우) 그 자리에서 멈춘다 — 틀린 숫자를 보여 주지 않는다. */
 function v4MarkRevTargets(rows){
   if(!rows || !rows.length) return;
   const pf = (DATA && DATA.v4 && DATA.v4.portfolio) || {};
@@ -4883,7 +4884,7 @@ function v4MarkRevTargets(rows){
   if(!(cap > 0) || !isFinite(R) || R < 0 || !(H > 0)) return;
   for(let i = 0; i < rows.length; i++){
     const t = rows[i];
-    if(!(t.kind === 'reverse' || /^reverse_/.test(String(t.role || '')))) break;
+    const rev = (t.kind === 'reverse' || /^reverse_/.test(String(t.role || '')));
     const q = Number(t.qty || 0), p = Number(t.price || 0);
     if(!(q > 0) || !(p > 0)) break;
     const fee = (t.fee == null || t.fee === '') ? q * p * feeRate : Number(t.fee);
@@ -4894,12 +4895,12 @@ function v4MarkRevTargets(rows){
     const cash = buy ? (q * p + fee) : (q * p - fee);      /* 이 체결로 나간/들어온 현금 */
     const Rb = buy ? (R + cash) : (R - cash);
     const Hb = hb !== null ? hb : (buy ? H - q : H + q);
-    if(Rb >= 0 && Hb > 0){
+    if(rev && Rb >= 0 && Hb > 0){
       t.rev_tgt_before = (cap - Rb) / Hb;
       t.rev_tgt_after = (cap - R) / H;
     }
     R = Rb; H = Hb;
-    if(!(R >= 0)) break;
+    if(!(R >= 0) || !(H > 0)) break;      /* 회차가 끝났거나(R<0·H=0) 더 거슬러 갈 수 없다 */
   }
 }
 
@@ -5627,7 +5628,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v51';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v52';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
