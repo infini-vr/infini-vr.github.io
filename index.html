@@ -392,7 +392,7 @@
     transition:opacity .12s;box-shadow:0 8px 20px rgba(0,0,0,.24);z-index:3;left:0;top:0}
   .chtip.on{opacity:1}
   .chtip .dt{font-weight:800;margin-bottom:2px}
-  .chtip .c{color:#ffc46b} .chtip .a{color:#8fb6ff} .chtip .tg{color:#6ee7b7} .chtip .st{color:#c4b5fd}
+  .chtip .c{color:#ffc46b} .chtip .a{color:#8fb6ff} .chtip .tg{color:#6ee7b7} .chtip .st{color:#c4b5fd} .chtip .rt{color:#d8b4fe}
   .ch-empty{padding:20px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);
     border-radius:14px;line-height:1.6}
   .ch-hint{font-size:11px;color:var(--muted);line-height:1.6;margin:8px 0 0}
@@ -400,6 +400,8 @@
   .ch-pills .p{background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
   .ch-pills .p span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px;white-space:nowrap}
   .ch-pills .p b{font-size:13.5px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .ch-pills .p.wide{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .ch-pills .p.wide span{margin-bottom:0}
 
   /* ───────── 포트폴리오 전환 칩 · 만들기(+) 버튼 ───────── */
   .pfs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
@@ -4849,7 +4851,7 @@ function v4TradeRows(){
   const logObj = pickLog(STATE && STATE.trade_log) || pickLog(DATA && DATA.v4 && DATA.v4.trade_log);
   const log = logObj ? (logObj.trades || []) : [];
   const rows = log.map(t=>({date:t.d, session:t.s||t.d, side:t.side, qty:t.qty, price:t.price,
-    avg_before:t.avg_before, avg_after:t.avg_after, h_before:t.h_before, h_after:t.h_after}));
+    avg_before:t.avg_before, avg_after:t.avg_after, h_before:t.h_before, h_after:t.h_after, backfill:true}));
   const lastD = rows.length ? String(rows[rows.length-1].session || rows[rows.length-1].date) : '';
   // 백필 기록이 다른 장부의 것이면, pf 표시가 없는 옛 정산 기록도 그 장부의 것이라 건너뛴다.
   const logAny = (STATE && STATE.trade_log) || (DATA && DATA.v4 && DATA.v4.trade_log) || null;
@@ -4872,7 +4874,9 @@ function v4TradeRows(){
    최신 체결부터 거꾸로 R을 되돌려 각 체결 직전·직후의 (cap − R) ÷ H 를 구한다.
    매수는 현금이 나가 R이 줄어 목표평단이 내려가고, 매도는 들어와 올라간다(수수료 포함).
    일반 모드 체결에는 붙이지 않는다(kind==='reverse' 또는 role reverse_*) — 리버스 뒤에 일반 체결이
-   이어져도 R은 계속 거슬러 올라가며 계산하고, 표시는 리버스 체결에만 한다.
+   이어져도 R은 계속 거슬러 올라가며 계산하고, 표시는 리버스 구간 체결에만 한다.
+   과거 백필(trade_log) 체결에는 kind·role이 없다 — 장부 평단보다 낮은 가격에 판 첫 매도(리버스 시작)부터
+   지금까지를 리버스 구간으로 본다(그 전 일반 모드 체결에는 붙이지 않는다).
    장부 H가 체결의 h_after와 어긋나면(회차가 바뀌었거나 장부를 손댄 경우) 그 자리에서 멈춘다 — 틀린 숫자를 보여 주지 않는다. */
 function v4MarkRevTargets(rows){
   if(!rows || !rows.length) return;
@@ -4882,9 +4886,21 @@ function v4MarkRevTargets(rows){
   const feeRate = Number(pf.fee || 0);
   let R = Number(bk.R), H = Number(bk.H);
   if(!(cap > 0) || !isFinite(R) || R < 0 || !(H > 0)) return;
+  /* 리버스 구간의 첫 체결 위치 — rows[0]이 가장 최신이라 가장 오래된 쪽부터 찾는다.
+     정산 기록은 kind==='reverse'·role reverse_*, 백필 기록은 장부 평단보다 낮은 가격에 판 첫 매도가 시작점이다. */
+  let revStart = -1;
+  for(let i = rows.length - 1; i >= 0; i--){
+    const t = rows[i];
+    if(t.kind === 'reverse' || /^reverse_/.test(String(t.role || ''))){ revStart = i; break; }
+    if(t.backfill){
+      const ab = Number(t.avg_before), p = Number(t.price);
+      if(t.side === 'sell' && ab > 0 && p > 0 && p < ab){ revStart = i; break; }
+    }
+  }
   for(let i = 0; i < rows.length; i++){
     const t = rows[i];
-    const rev = (t.kind === 'reverse' || /^reverse_/.test(String(t.role || '')));
+    const rev = (t.kind === 'reverse' || /^reverse_/.test(String(t.role || '')))
+      || (t.backfill && revStart >= 0 && i <= revStart);
     const q = Number(t.qty || 0), p = Number(t.price || 0);
     if(!(q > 0) || !(p > 0)) break;
     const fee = (t.fee == null || t.fee === '') ? q * p * feeRate : Number(t.fee);
@@ -4902,6 +4918,35 @@ function v4MarkRevTargets(rows){
     R = Rb; H = Hb;
     if(!(R >= 0) || !(H > 0)) break;      /* 회차가 끝났거나(R<0·H=0) 더 거슬러 갈 수 없다 */
   }
+}
+
+/* 그래프용 — 거래 내역의 '원금회복 목표평단'(체결 직후 값)을 정규장 날짜(session)에 맞춘 시계열.
+   리버스 시작 체결의 세션 날짜 전은 null, 체결이 없는 날은 직전 값을 그대로 이어 준다. */
+function v4RevTargetSeries(ser){
+  const out = (ser || []).map(()=>null);
+  if(!ser || !ser.length) return out;
+  const by = {};
+  let start = '';
+  v4TradeRows().slice().reverse().forEach(t=>{      /* 오래된 체결 → 최신 체결 */
+    const b = Number(t.rev_tgt_before), a = Number(t.rev_tgt_after);
+    if(!(b > 0) || !(a > 0)) return;
+    const d = String(t.session || t.date || '').slice(0, 10);
+    if(!d) return;
+    if(!start || d < start) start = d;
+    by[d] = a;                                      /* 같은 세션에 여러 체결이면 마지막(가장 새) 체결 직후 값 */
+  });
+  if(!start) return out;
+  let firstVal = null;
+  Object.keys(by).sort().forEach(k=>{ if(firstVal == null) firstVal = by[k]; });
+  let cur = null;
+  ser.forEach((p, i)=>{
+    const d = String(p.d || '').slice(0, 10);
+    if(d < start) return;
+    if(Object.prototype.hasOwnProperty.call(by, d)) cur = by[d];
+    else if(cur == null) cur = firstVal;
+    out[i] = cur;
+  });
+  return out;
 }
 
 function renderV4Trades(){
@@ -5040,12 +5085,18 @@ function renderV4Chart(opt){
   const tgtVals = tau > 0 ? ser.filter(p=>p.a!=null).map(p=>p.a * (1 + tau)) : [];
   const tgtOn = tgtVals.length > 0;
   const tgtPct = Math.round(tau * 100);
+  /* 원금회복 목표평단 — 리버스 시작~오늘, 체결 없는 날은 직전 값 유지(체결일 값은 그날 체결 직후 값) */
+  const rt = v4RevTargetSeries(ser);
+  const rtVals = rt.filter(v=>v != null && isFinite(v));
+  const rtOn = rtVals.length > 0;
+  let rtNow = null; rt.forEach(v=>{ if(v != null) rtNow = v; });
 
   let lo = Math.min.apply(null, closes.concat(avgs));
   let hi = Math.max.apply(null, closes.concat(avgs));
   if(revLine){ lo = Math.min(lo, revLine); hi = Math.max(hi, revLine); }
-  /* 목표선·별지점이 위아래로 잘리지 않게 Y축 범위에 넣는다 */
+  /* 목표선·별지점·원금회복 목표평단이 위아래로 잘리지 않게 Y축 범위에 넣는다 */
   if(tgtOn){ lo = Math.min.apply(null, [lo].concat(tgtVals)); hi = Math.max.apply(null, [hi].concat(tgtVals)); }
+  if(rtOn){ lo = Math.min.apply(null, [lo].concat(rtVals)); hi = Math.max.apply(null, [hi].concat(rtVals)); }
   if(starOn){ lo = Math.min(lo, star.price); hi = Math.max(hi, star.price); }
   const padV = (hi - lo) * 0.08 || Math.max(1, hi * 0.05);
   lo = Math.max(0, lo - padV); hi = hi + padV;
@@ -5096,6 +5147,14 @@ function renderV4Chart(opt){
       d += (started ? 'L' : 'M') + ix(i).toFixed(1) + ' ' + iy(p.a * (1 + tau)).toFixed(1) + ' '; started = true; });
     if(d) tgtSvg = `<path d="${d.trim()}" fill="none" stroke="#10b981" stroke-width="1.8" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
+  /* 원금회복 목표평단 선 — 보라(#9333ea) 실선. 리버스 시작 세션부터 오늘까지 끊김 없이 잇는다. */
+  let revTgtSvg = '';
+  if(rtOn){
+    let d = '';
+    rt.forEach((val, i)=>{ if(val == null) return;
+      d += (d ? 'L' : 'M') + ix(i).toFixed(1) + ' ' + iy(val).toFixed(1) + ' '; });
+    if(d) revTgtSvg = `<path d="${d.trim()}" fill="none" stroke="#9333ea" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
 
   /* 마커 — 마지막 종가 오른쪽 칸(다음 거래일)에 보라색 ★와 별지점 가격을 찍는다(눈금선과 섞이지 않게 선은 긋지 않는다).
      일반 모드·리버스 모드 모두 같은 모양이고, 가격은 최근 종가선과 겹치지 않도록 ★ 오른쪽 여백에 나란히 둔다. */
@@ -5117,6 +5176,7 @@ function renderV4Chart(opt){
       <span><i style="background:#f59e0b"></i>${sym} 종가</span>
       <span><i style="background:#2563eb"></i>내 평단</span>
       ${tgtOn ? `<span><i class="tgt"></i>목표 (+${tgtPct}%)</span>` : ''}
+      ${rtOn ? `<span><i style="background:#9333ea"></i>원금회복 목표평단 ${usd(rtNow)}</span>` : ''}
       ${revLine ? `<span><i class="dash"></i>리버스 복귀선 ${usd(revLine)}</span>` : ''}
       ${starOn ? `<span><i class="star">★</i>${star.label} ${usd(star.price)}</span>` : ''}
     </div>`;
@@ -5125,6 +5185,7 @@ function renderV4Chart(opt){
       <div class="p"><span>최근 종가</span><b>${usd(lastClose)}</b></div>
       <div class="p"><span>평단 대비</span><b style="color:${gap<0?'#2f74dd':'var(--red)'}">${gap>0?'+':''}${gap.toFixed(1)}%</b></div>
       ${tgtNow ? `<div class="p"><span>목표가 (+${tgtPct}%)</span><b style="color:#0f9166">${usd(tgtNow)}</b></div>` : ''}
+      ${rtOn ? `<div class="p wide"><span>원금회복 목표평단</span><b style="color:#7e22ce">${usd(rtNow)}</b></div>` : ''}
     </div>`;
 
   box.innerHTML = legend + `<div class="chwrap"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img"
@@ -5133,7 +5194,7 @@ function renderV4Chart(opt){
         <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.13"/>
         <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
       </linearGradient></defs>
-      ${grid}${area}${revSvg}${tgtSvg}${starSvg}${line('c','#e8890b',2.2)}${line('a','#2563eb',2.4)}
+      ${grid}${area}${revSvg}${tgtSvg}${revTgtSvg}${starSvg}${line('c','#e8890b',2.2)}${line('a','#2563eb',2.4)}
       <line id="chCross${sfx}" x1="0" y1="${P.t}" x2="0" y2="${H-P.b}" stroke="#c3c8d4" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
       <circle id="chDotC${sfx}" r="3.4" fill="#f59e0b" stroke="#fff" stroke-width="1.5" opacity="0"/>
       <circle id="chDotA${sfx}" r="3.4" fill="#2563eb" stroke="#fff" stroke-width="1.5" opacity="0"/>
@@ -5173,10 +5234,12 @@ function renderV4Chart(opt){
       dotC.setAttribute('cx', xx); dotC.setAttribute('cy', iy(p.c)); dotC.setAttribute('opacity','1');
       if(p.a != null){ dotA.setAttribute('cx', xx); dotA.setAttribute('cy', iy(p.a)); dotA.setAttribute('opacity','1'); }
       else dotA.setAttribute('opacity','0');
+      const rtv = rt[Math.min(i, n-1)];
       tip.innerHTML = `<div class="dt">${dot(p.d)}${p.h!=null?' · '+num(p.h,0)+'주':''}</div>`
         + `<div class="c">종가 ${usd(p.c)}</div>`
         + (p.a != null ? `<div class="a">평단 ${usd(p.a)}</div>` : '')
         + (p.a != null && tau > 0 ? `<div class="tg">목표 ${usd(p.a * (1 + tau))}</div>` : '')
+        + (rtv != null ? `<div class="rt">원금회복 목표평단 ${usd(rtv)}</div>` : '')
         + (revLine != null ? `<div class="rv" style="color:#6b7280">복귀선 ${usd(revLine)}</div>` : '');
     }
     tip.classList.add('on');
@@ -5628,7 +5691,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v52';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v53';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
