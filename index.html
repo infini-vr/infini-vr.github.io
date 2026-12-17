@@ -354,6 +354,12 @@
   .trade .q{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
   .trade .t2{font-size:12px;margin-top:4px;color:#5a606c;font-variant-numeric:tabular-nums;line-height:1.5}
   .trade .t2 b{color:var(--ink);font-weight:700}
+  /* 리버스 매매의 원금회복 목표평단 — 평단 줄 아래 한 줄, 좁은 화면에서 값이 통째로 다음 줄로 */
+  .trade .t3{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 6px;font-size:11.5px;margin-top:3px;
+    color:#6a707d;font-variant-numeric:tabular-nums;line-height:1.45}
+  .trade .t3 .lb{flex:none;font-weight:700;color:#6a707d}
+  .trade .t3 .v{white-space:nowrap}
+  .trade .t3 .v b{color:var(--ink);font-weight:700}
   .trade .up{color:var(--red);font-weight:800}
   .trade .down{color:var(--blue);font-weight:800}
   .trade .flat{color:var(--muted);font-weight:700}
@@ -4800,13 +4806,24 @@ function avgRow(t){
   return `평단 <b>${from}</b> → <b>${to}</b>${delta}`;
 }
 
+/* 원금회복 목표평단 줄 — 리버스 매수·매도에만, 수량이 0이 된 체결(최초·전량 매도)에는 붙이지 않는다 */
+function tgtRow(t){
+  const b = Number(t && t.rev_tgt_before), a = Number(t && t.rev_tgt_after);
+  if(!(b > 0) || !(a > 0)) return '';
+  const d = a - b;
+  const delta = Math.abs(d) >= 0.005
+    ? ` <span class="${d>0?'up':'down'}">(${d>0?'+':'-'}$${Math.abs(d).toFixed(2)})</span>` : '';
+  return `<div class="t3"><span class="lb">원금회복 목표평단</span>`
+    + `<span class="v"><b>${usd(b)}</b> → <b>${usd(a)}</b>${delta}</span></div>`;
+}
+
 function tradeRow(t, dateText){
   const buy = t.side === 'buy';
   return `<div class="trade">
     <div class="t1"><span class="d">${esc(dateText||'—')}</span>
       <span class="sd ${buy?'buy':'sell'}">${buy?'매수':'매도'}</span>
       <span class="q">${num(t.qty,0)}주 @ ${usd(t.price)}</span></div>
-    <div class="t2">${avgRow(t)}</div>
+    <div class="t2">${avgRow(t)}</div>${tgtRow(t)}
   </div>`;
 }
 
@@ -4819,7 +4836,7 @@ function v4SettleEntries(){
   hist.forEach(e=>{
     const ts = Array.isArray(e && e.trades) ? e.trades : [];
     if(!ts.length) return;
-    out.push({date:e.date, pf:e.pf, trades:ts});
+    out.push({date:e.date, pf:e.pf, kind:e.kind, trades:ts});
   });
   out.sort((x,y)=>String(y.date||'').localeCompare(String(x.date||'')));
   return out;
@@ -4844,10 +4861,46 @@ function v4TradeRows(){
     const sess = normYmd(e.date);
     if(lastD && sess <= lastD) return;
     const kstDate = e.kst_date ? normYmd(e.kst_date) : kstNextDay(sess);
-    e.trades.slice().reverse().forEach(t=>rows.push(Object.assign({date:kstDate, session:sess}, t)));
+    e.trades.slice().reverse().forEach(t=>rows.push(Object.assign({date:kstDate, session:sess, kind:e.kind}, t)));
   });
   rows.sort((a,b)=>normYmd(b.date).localeCompare(normYmd(a.date)));
+  v4MarkRevTargets(rows);
   return rows;
+}
+
+/* 리버스 매매의 '원금회복 목표평단' — 지금 장부(시드 cap · 잔여 시드 R · 보유 H)에서
+   최신 체결부터 거꾸로 R을 되돌려 각 체결 직전·직후의 (cap − R) ÷ H 를 구한다.
+   매수는 현금이 나가 R이 줄어 목표평단이 내려가고, 매도는 들어와 올라간다(수수료 포함).
+   일반 모드 체결과 리버스 시작 이전 구간에는 붙이지 않는다(kind==='reverse' 또는 role reverse_*).
+   장부 H가 체결의 h_after와 어긋나면(중간에 장부를 손댄 경우) 그 자리에서 멈춘다 — 틀린 숫자를 보여 주지 않는다. */
+function v4MarkRevTargets(rows){
+  if(!rows || !rows.length) return;
+  const pf = (DATA && DATA.v4 && DATA.v4.portfolio) || {};
+  const bk = pf.book || {};
+  const cap = Number(bk.cap_total || bk.cap || pf.capital || 0);
+  const feeRate = Number(pf.fee || 0);
+  let R = Number(bk.R), H = Number(bk.H);
+  if(!(cap > 0) || !isFinite(R) || R < 0 || !(H > 0)) return;
+  for(let i = 0; i < rows.length; i++){
+    const t = rows[i];
+    if(!(t.kind === 'reverse' || /^reverse_/.test(String(t.role || '')))) break;
+    const q = Number(t.qty || 0), p = Number(t.price || 0);
+    if(!(q > 0) || !(p > 0)) break;
+    const fee = (t.fee == null || t.fee === '') ? q * p * feeRate : Number(t.fee);
+    const buy = t.side === 'buy';
+    const hb = (t.h_before == null || t.h_before === '') ? null : Number(t.h_before);
+    const ha = (t.h_after == null || t.h_after === '') ? null : Number(t.h_after);
+    if(ha !== null && ha !== H) break;                    /* 장부와 이어지지 않으면 중단 */
+    const cash = buy ? (q * p + fee) : (q * p - fee);      /* 이 체결로 나간/들어온 현금 */
+    const Rb = buy ? (R + cash) : (R - cash);
+    const Hb = hb !== null ? hb : (buy ? H - q : H + q);
+    if(Rb >= 0 && Hb > 0){
+      t.rev_tgt_before = (cap - Rb) / Hb;
+      t.rev_tgt_after = (cap - R) / H;
+    }
+    R = Rb; H = Hb;
+    if(!(R >= 0)) break;
+  }
 }
 
 function renderV4Trades(){
@@ -5574,7 +5627,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v50';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v51';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
