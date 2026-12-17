@@ -260,6 +260,13 @@
   .sched-l b{display:block;font-size:12.5px}
   .sched-l .small{display:block;font-size:11px;color:#7b818d;margin-top:2px;line-height:1.45}
   .sched-t{border:1px solid #d9dde6;border-radius:10px;padding:8px 8px;font-size:12.5px;font-weight:700;background:#fff;flex:none;color:var(--ink);width:132px;text-align:center}
+  .sched-t.bad{border-color:#e05656;background:#fff6f6;color:#b83232}
+  .sched-msg{display:none;flex:1 0 100%;font-size:11px;line-height:1.5;color:#b83232;margin:-1px 0 2px}
+  .sched-msg.on{display:block}
+  .sched-msg.warn{color:#8a6d1f}
+  .sched-win{font-size:11.5px;line-height:1.6;color:#2f74dd;background:#f4f8ff;border:1px solid #dfe9fb;
+    border-radius:10px;padding:7px 9px;margin:8px 0 0}
+  .sched-win b{font-variant-numeric:tabular-nums}
 
   /* ───────── 리포트 ───────── */
   .controls{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
@@ -4478,10 +4485,53 @@ function v4GainNow(){
   const v = (DATA && DATA.v4) || {};
   const pf = v.portfolio || {};
   const e = pf.id ? dataPfEntry(pf.id) : null;
-  if(e && e.gain && e.gain.ready) return e.gain;              /* 스냅숏이 계산해 둔 값 */
-  if(v.gain && v.gain.ready) return v.gain;
   const log = v4LogForActive((STATE && STATE.trade_log) || v.trade_log) || v.trade_log;
-  return v4GainFromLog(pf, log);                              /* 옛 스냅숏 폴백 */
+  let g = (e && e.gain && e.gain.ready) ? e.gain
+        : (v.gain && v.gain.ready) ? v.gain
+        : v4GainFromLog(pf, log);                              /* 옛 스냅숏 폴백 */
+  if(g && !g.effect) g.effect = v4EffectFromLog(pf, log, (g.krw && g.krw.rate_now) || rate());  /* 옛 스냅숏: 매매 손익을 화면에서 계산 */
+  return g;
+}
+/* 리버스 매매 손익 — 첫 리버스 매도 직전에 그대로 들고 있었다면(보유 h주 + 그때 잔금)과
+   지금 실제(보유 H주 + 잔금 R)를 현재가로 평가한 차이. python v4/portfolio.trade_effect와 같은 식이다
+   (스냅숏에 effect가 없을 때만 이 폴백을 쓴다). */
+function v4EffectFromLog(pf, log, rateNow){
+  const bk = (pf && pf.book) || {};
+  const H = Number(bk.H || 0), R = Number(bk.R || 0);
+  const cap = Number(bk.cap_total || bk.cap || (pf && pf.capital) || 0);
+  const px = Number(bk.P || 0);
+  if(!(px > 0) || !(cap > 0) || !log || !Array.isArray(log.trades)) return null;
+  if(log.pid && pf && pf.id && log.pid !== pf.id) return null;
+  const trades = log.trades.filter(t=>t && (t.side === 'buy' || t.side === 'sell'));
+  const sells = trades.filter(t=>t.side === 'sell');
+  if(!sells.length) return null;
+  const first = sells[0];
+  let netB = 0;
+  for(const t of trades){
+    if(t === first) break;
+    netB += Number(t.qty || 0) * Number(t.price || 0) * (t.side === 'buy' ? 1 : -1);
+  }
+  const hb = Number(first.h_before || 0);
+  const baseAvg = hb > 0 ? netB / hb : Number(first.avg_before || 0);
+  if(!(hb > 0) || !(baseAvg > 0)) return null;
+  const cashB = cap - netB;                       /* 첫 매도 직전 남아 있던 현금 */
+  const holdV = hb * px + cashB;
+  const nowV = H * px + R;
+  const diff = nowV - holdV;
+  const after = trades.slice(trades.indexOf(first));
+  const s2 = after.filter(t=>t.side === 'sell'), b2 = after.filter(t=>t.side === 'buy');
+  const qtyOf = arr=>arr.reduce((a,t)=>a + Number(t.qty || 0), 0);
+  const amtOf = arr=>arr.reduce((a,t)=>a + Number(t.qty || 0) * Number(t.price || 0), 0);
+  const sq = qtyOf(s2), sa = amtOf(s2), bq = qtyOf(b2), ba = amtOf(b2);
+  const out = {ready:true, since:first.d || first.s, price:px,
+    hold_value:holdV, now_value:nowV, diff:diff,
+    pct: holdV > 0 ? diff / holdV * 100 : null,
+    h_before:hb, h_now:H, h_add:H - hb,
+    cash_before:cashB, cash_now:R, cash_used:cashB - R,
+    sell_cnt:s2.length, sell_qty:sq, sell_avg: sq ? sa / sq : null,
+    buy_cnt:b2.length, buy_qty:bq, buy_avg: bq ? ba / bq : null};
+  if(rateNow > 0){ out.krw_diff = diff * rateNow; out.rate = rateNow; }
+  return out;
 }
 function renderV4Gain(kind){
   const box = $('v4gain');
@@ -4494,6 +4544,20 @@ function renderV4Gain(kind){
   const hUp = Number(g.h_pct) >= 0;             /* 수량이 늘었으면 보라 */
   const hAdd = Number(g.h_add || 0);
   const kf = g.krw || null;
+  const ef = g.effect || null;
+  const efUp = ef ? Number(ef.diff) >= 0 : true;          /* 이득 초록 · 손해 빨강 */
+  const efColor = efUp ? '#0f7a48' : '#c22f2f';
+  const efHtml = (ef && Number(ef.hold_value) > 0) ? `
+      <div class="gcard" style="grid-column:1/-1">
+        <div class="gt"><b>리버스 매매 손익 <span class="gtsub">(첫 리버스 매도 이후 사고팔기)</span></b>
+          <span class="gbadge ${efUp?'q':'up'}" style="${efUp?'color:#0f7a48;background:var(--green-soft)':''}">${ef.pct==null?'—':pct(ef.pct)}</span></div>
+        <div class="gbig" style="color:${efColor}">${efUp?'+':''}${usd(ef.diff)}</div>
+        <div class="gsub">그대로 들고 있었다면 <b>${usd(ef.hold_value)}</b> → 지금 실제 <b>${usd(ef.now_value)}</b>
+          <span style="color:${efColor}">(${efUp?'+':''}${usd(ef.diff)})</span></div>
+        <div class="gsub">매도 <b>${num(ef.sell_cnt,0)}회 ${num(ef.sell_qty,0)}주</b>${ef.sell_avg==null?'':` 평균 <b>${usd(ef.sell_avg)}</b>`} · 매수 <b>${num(ef.buy_cnt,0)}회 ${num(ef.buy_qty,0)}주</b>${ef.buy_avg==null?'':` 평균 <b>${usd(ef.buy_avg)}</b>`}</div>
+        <div class="gsub">보유 ${ef.h_add >= 0 ? '+' : ''}${num(ef.h_add,0)}주 · 잔금 ${ef.cash_used >= 0 ? '−' : '+'}${usd(Math.abs(ef.cash_used))}${ef.krw_diff==null?'':` · 원화 <span style="color:${efColor}">${ef.krw_diff>=0?'+':''}${krw(ef.krw_diff)}</span>`}</div>
+        <div class="gsub">${esc(String(ef.since||'').slice(0,10))} 첫 매도 이후 · 현재가 ${usd(ef.price)} 기준</div>
+      </div>` : '';
   box.hidden = false;
   box.innerHTML = `
     <div class="gain2">
@@ -4510,7 +4574,7 @@ function renderV4Gain(kind){
         <div class="gbig">${num(g.H, 0)}주</div>
         <div class="gsub">최초 수량: <b>${num(g.base_h, 0)}주</b> <span class="${hUp?'q':'up'}">(${hAdd >= 0 ? '+' : ''}${num(hAdd, 0)}주)</span></div>
         <div class="gsub">매수 ${num(g.buys, 0)}회 · 매도 ${num(g.sells, 0)}회</div>
-      </div>
+      </div>${efHtml}
     </div>
     <div class="gnote"><em>💡</em><span>주가가 달러 기준 <b>${usd(g.real_avg)}</b>까지 오르면 누적 손실 포함 원금이 회복돼요${
       kf ? `<br>현재 환율(${num(Math.round(kf.rate_now), 0)}원) 기준으로는 약 <b>${usd(kf.recover_price)}</b>에서 원화 원금이 회복돼요 · 원화 순투입 <b>${krw(kf.net_krw)}</b>` : ''}${
@@ -5510,7 +5574,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v49';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v50';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -10981,18 +11045,72 @@ function openVrCycModal(pid, want){
    2026-12-16 사용자 확정: 외화RP 알림 시각 개념을 없애고, '자동주문 1차·2차' 시각을 그대로 설정한다.
    옛 state(rp_alert_1·2만 있던 것)는 그 값을 자동주문 시각으로 읽고, 저장할 때는 호환을 위해
    rp_alert_1·2에도 같은 값을 함께 기록한다(옛 스케줄러·옛 화면이 읽어도 어긋나지 않게). */
-const SCHED_DEFAULT = {auto_order_1:'17:00', auto_order_2:'21:00', morning_settle:'07:00'};
+/* 기본값 시각은 schedDefaults()가 지금 계절의 주문 시작 시각으로 만든다(겨울 18:00 · 써머타임 17:00). */
 const SCHED_FIELDS = [
   ['auto_order_1','자동주문 1차','설정 시각에 잔고가 충분하면 바로 자동주문하고 결과를 알립니다. 잔고가 부족하면 알림 후 5분 뒤 1회 다시 시도합니다.'],
   ['auto_order_2','자동주문 2차','1차에 못 나갔으면 5분 간격 최대 2회 다시 시도하고, 이미 주문이 들어갔다면 안심 알림을 보냅니다.'],
   ['morning_settle','아침 체결 정산','전날 체결을 반영']
 ];
+/* 자동주문 1·2차는 미국 주식 주문이 가능한 시간대만 고를 수 있다(아래 주문 시간대 참조).
+   아침 체결 정산(morning_settle)은 오전 정산 시각이라 제한하지 않는다. */
+const SCHED_ORDER_KEYS = ['auto_order_1','auto_order_2'];
+
+/* ── 미국 주식 주문 가능 시간 (2026-12-18 사용자 확정) ──
+   한국투자증권 해외주식 일반·LOC 주문은 프리마켓 시작부터 정규장 마감까지만 나갈 수 있고,
+   그 시각은 뉴욕 시간대(America/New_York) 기준이라 미국 써머타임이면 한국시간으로 한 시간 당겨진다.
+     · 미국 겨울시간(EST): 18:00 ~ 다음날 05:59 KST
+     · 미국 써머타임(EDT): 17:00 ~ 다음날 04:59 KST
+   기기 시간대 설정과 상관없이 브라우저의 America/New_York 오프셋으로 판별한다. */
+const US_ORDER_WIN = {
+  std: {from:'18:00', to:'05:59', name:'미국 겨울시간', note:'18:00~05:59'},
+  dst: {from:'17:00', to:'04:59', name:'미국 써머타임', note:'17:00~04:59'}
+};
+function schedMin(v){
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(v||''));
+  return m ? (Number(m[1])*60 + Number(m[2])) : null;
+}
+/* 그 시점 뉴욕의 UTC 오프셋(시간) — −4면 써머타임(EDT), −5면 겨울시간(EST). */
+function nyOffsetHours(at){
+  const d = at ? new Date(at) : new Date();
+  let parts;
+  try{
+    parts = new Intl.DateTimeFormat('en-US', {timeZone:'America/New_York', hour12:false,
+      year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}).formatToParts(d);
+  }catch(e){ return -5; }
+  const get = (t)=>{ const p = parts.filter(x=>x.type===t)[0]; return p ? Number(p.value) : 0; };
+  const asUtc = Date.UTC(get('year'), get('month')-1, get('day'), get('hour')%24, get('minute'));
+  return Math.round((asUtc - d.getTime()) / 3600000);
+}
+function usOrderWindow(at){
+  const w = (nyOffsetHours(at) >= -4) ? US_ORDER_WIN.dst : US_ORDER_WIN.std;   /* −4=EDT, −5=EST */
+  return {from:w.from, to:w.to, summer:(w === US_ORDER_WIN.dst), name:w.name, note:w.note};
+}
+/* 자정을 넘는 창(18:00~05:59)도 처리한다. */
+function inUsOrderWin(v, w){
+  const t = schedMin(v), f = schedMin(w.from), to = schedMin(w.to);
+  if(t == null || f == null || to == null) return false;
+  return (f <= to) ? (t >= f && t <= to) : (t >= f || t <= to);
+}
+function schedOrderOk(v){ return inUsOrderWin(v, usOrderWindow()); }
+/* 지금은 되지만 반대 계절에는 주문 시간이 아닌 시각(05:00~05:59·7:00~17:59)을 알려 준다. */
+function schedSeasonWarn(v){
+  const w = usOrderWindow(), other = w.summer ? US_ORDER_WIN.std : US_ORDER_WIN.dst;
+  if(inUsOrderWin(v, w) && !inUsOrderWin(v, other))
+    return '미국 ' + (w.summer ? '겨울시간' : '써머타임') + '(' + other.note + ' KST)에는 이 시각이 주문 시간이 아니에요.';
+  return '';
+}
+/* 기본값도 지금 계절의 주문 시작 시각을 쓴다 — 겨울에 17:00을 채우면 저장할 수 없는 값이 된다. */
+function schedDefaults(){
+  const w = usOrderWindow();
+  return {auto_order_1:w.from, auto_order_2:'21:00', morning_settle:'07:00'};
+}
 function schedValid(v){ return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||'')); }
 function scheduleNow(){
   const src = (STATE && STATE.schedule) || ((DATA && DATA.v4 && DATA.v4.schedule) || {});
+  const def = schedDefaults();
   const out = {};
-  Object.keys(SCHED_DEFAULT).forEach(k=>{
-    out[k] = schedValid(src[k]) ? String(src[k]) : SCHED_DEFAULT[k];
+  Object.keys(def).forEach(k=>{
+    out[k] = schedValid(src[k]) ? String(src[k]) : def[k];
   });
   /* 옛 키 호환 — auto_order_1·2가 없던 state는 rp_alert_1·2 값을 그대로 쓴다. */
   if(!schedValid(src.auto_order_1) && schedValid(src.rp_alert_1)) out.auto_order_1 = String(src.rp_alert_1);
@@ -11006,9 +11124,10 @@ function v4Times(){
 }
 /* state.json의 schedule만 바꾼다 — 다른 값은 건드리지 않는다. */
 function applySchedule(st, times){
+  const def = schedDefaults();
   const clean = {};
-  Object.keys(SCHED_DEFAULT).forEach(k=>{
-    clean[k] = schedValid((times||{})[k]) ? String(times[k]) : SCHED_DEFAULT[k];
+  Object.keys(def).forEach(k=>{
+    clean[k] = schedValid((times||{})[k]) ? String(times[k]) : def[k];
   });
   clean.rp_alert_1 = clean.auto_order_1;   /* 옛 키 호환 — 같은 값을 함께 기록 */
   clean.rp_alert_2 = clean.auto_order_2;
@@ -11017,27 +11136,73 @@ function applySchedule(st, times){
   st.schedule_changed_by = 'infinivr-pwa';
   return st;
 }
+/* 입력한 시각 하나 점검 — 주문 창밖이면 붉게 표시하고 안내를 붙인다(저장은 막힌다). */
+function schedFieldCheck(k){
+  const el = $('sched_' + k);
+  if(!el) return true;
+  const v = el.value, w = usOrderWindow();
+  const isOrder = SCHED_ORDER_KEYS.indexOf(k) >= 0;
+  const ok = schedValid(v) && (!isOrder || inUsOrderWin(v, w));
+  el.classList.toggle('bad', !!v && !ok);
+  const msg = $('schedmsg_' + k);
+  if(msg){
+    let t = '';
+    if(v && !ok) t = '미국 주식 주문은 한국시간 ' + w.note + ' 사이에만 나갈 수 있어요 — 이 시각으로는 저장되지 않아요.';
+    else if(ok) t = schedSeasonWarn(v);
+    msg.textContent = t;
+    msg.className = 'sched-msg' + (t ? (ok ? ' warn' : ' on') : '');
+  }
+  schedSyncSave();
+  return ok;
+}
+function schedAnyBad(){
+  const w = usOrderWindow();
+  return SCHED_ORDER_KEYS.some(function(k){
+    const el = $('sched_' + k);
+    return el && !(schedValid(el.value) && inUsOrderWin(el.value, w));
+  });
+}
+function schedSyncSave(){
+  const live = (MODE === 'live' && !!TOKEN);
+  if($('setSchedSave')) $('setSchedSave').disabled = !live || schedAnyBad();
+}
 function renderSchedule(){
   const body = $('setSchedBody');
   if(!body) return;
   const s = scheduleNow();
   const live = (MODE === 'live' && !!TOKEN);
+  const w = usOrderWindow();
   body.innerHTML = SCHED_FIELDS.map(([k,label,note])=>`<div class="sched-row">
-      <span class="sched-l"><b>${label}</b><span class="small">${note}</span></span>
+      <span class="sched-l"><b>${label}</b><span class="small">${note}${SCHED_ORDER_KEYS.indexOf(k)>=0 ? ` <span style="color:#2f74dd;font-weight:700">(${w.note} KST만)</span>` : ''}</span></span>
       <input type="time" class="sched-t" id="sched_${k}" value="${s[k]}" step="60" aria-label="${label}" ${live?'':'disabled'}>
+      <div class="sched-msg" id="schedmsg_${k}"></div>
     </div>`).join('')
+    + `<p class="sched-win">미국 주식 주문(프리마켓 시작~정규장 마감)은 지금 <b>${w.note}</b>(한국시간) 사이에만 나갈 수 있어요 — <b>${w.name}</b> 기준이라 3월·11월에 한 시간씩 바뀝니다. 자동주문 1차·2차는 이 시간대 밖으로는 고르거나 저장할 수 없고, 아침 체결 정산은 제한이 없어요.</p>`
     + `<p class="hint" style="font-size:12px;margin:10px 0 0">한국 시간(KST) 기준이에요. ${(STATE && STATE.schedule_changed_at) ? '마지막 저장 ' + esc(stamp(STATE.schedule_changed_at)) : '아직 저장한 적이 없어 기본값을 써요.'}</p>`;
+  SCHED_ORDER_KEYS.forEach(function(k){
+    const el = $('sched_' + k);
+    if(!el) return;
+    el.addEventListener('change', function(){ schedFieldCheck(k); });
+    el.addEventListener('input', function(){ schedFieldCheck(k); });
+  });
+  SCHED_ORDER_KEYS.forEach(function(k){ schedFieldCheck(k); });
   const pill = $('setSchedPill');
   if(pill){
     pill.className = 'pill' + ((STATE && STATE.schedule) ? ' green' : '');
     pill.textContent = (STATE && STATE.schedule) ? '저장됨' : '기본값';
   }
-  if($('setSchedSave')) $('setSchedSave').disabled = !live;
+  schedSyncSave();
   if($('setSchedReset')) $('setSchedReset').disabled = !live;
 }
 async function saveSchedule(times){
   if(MODE === 'sample'){ toast('미리보기 모드에서는 저장할 수 없어요.'); return; }
   if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
+  /* 미국 주식 주문이 나갈 수 없는 시각은 저장 단계에서도 막는다(화면 점검을 건너뛰어도). */
+  if(SCHED_ORDER_KEYS.some(k=>!(schedValid((times||{})[k]) && schedOrderOk(times[k])))){
+    SCHED_ORDER_KEYS.forEach(schedFieldCheck);
+    toast('미국 주식 주문은 한국시간 ' + usOrderWindow().note + ' 사이에만 나갈 수 있어요.');
+    return;
+  }
   if(bioOn() && !(await bioGuard())) return;
   try{
     const st = await ghWriteJson('v4/state.json', (s)=>applySchedule(s, times), 'v4: 알림·주문 시간 변경 (InfiniVR PWA)');
@@ -11080,10 +11245,20 @@ $('setSchedSave').onclick = ()=>{
   SCHED_FIELDS.forEach(([k])=>{ const el = $('sched_' + k); times[k] = el ? el.value : ''; });
   const bad = Object.keys(times).filter(k=>!schedValid(times[k]));
   if(bad.length){ toast('시각을 HH:MM 형식으로 넣어 주세요.'); return; }
+  const w = usOrderWindow();
+  const outWin = SCHED_ORDER_KEYS.filter(k=>!inUsOrderWin(times[k], w));
+  if(outWin.length){
+    outWin.forEach(schedFieldCheck);
+    const labels = outWin.map(k=>{ const f = SCHED_FIELDS.filter(x=>x[0]===k)[0]; return f ? f[1] : k; });
+    toast('미국 주식 주문은 한국시간 ' + w.note + ' 사이에만 나갈 수 있어요 — ' + labels.join('·') + ' 시각을 그 안으로 골라 주세요.');
+    return;
+  }
   saveSchedule(times);
 };
 $('setSchedReset').onclick = ()=>{
-  SCHED_FIELDS.forEach(([k])=>{ const el = $('sched_' + k); if(el) el.value = SCHED_DEFAULT[k]; });
+  const def = schedDefaults();
+  SCHED_FIELDS.forEach(([k])=>{ const el = $('sched_' + k); if(el) el.value = def[k]; });
+  SCHED_ORDER_KEYS.forEach(schedFieldCheck);
   toast('기본값을 채웠어요. 저장을 눌러 적용하세요.');
 };
 document.querySelectorAll('#setSeg button').forEach(b=>{ b.onclick = ()=>setSettingsPane(b.dataset.s); });
