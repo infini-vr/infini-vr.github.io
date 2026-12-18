@@ -4714,11 +4714,11 @@ function renderV4Gain(kind){
         <div class="gsub">매수 ${num(g.buys, 0)}회 · 매도 ${num(g.sells, 0)}회</div>
       </div>${efHtml}
     </div>
-    <div class="gnote"><span style="flex:1;min-width:0"><ul class="blist emo">
+    <div class="gnote"><div style="flex:1;min-width:0"><ul class="blist emo">
       <li><i>💵</i><span>주가가 달러 기준 <b>${usd(g.real_avg)}</b>까지 오르면 누적 손실 포함 원금이 회복돼요.</span></li>${
       kf ? `<li><i>₩</i><span>현재 환율(${num(Math.round(kf.rate_now), 0)}원) 기준으로는 약 <b>${usd(kf.recover_price)}</b>에서 원화 원금이 회복돼요.</span></li>` : ''}${
       kf ? `<li><i>📌</i><span>원화 순투입 <b>${krw(kf.net_krw)}</b> — 원화는 체결일마다 그날 환율(체결 가중 평균 ${num(Math.round(kf.rate_avg || kf.rate_now), 0)}원)로 계산했어요.</span></li>` : ''}
-    </ul></span></div>`;
+    </ul></div></div>`;
 }
 
 function renderV4(){
