@@ -1417,6 +1417,7 @@
   #tab-vr .wbox{background:color-mix(in srgb, var(--ink) 5%, transparent); border-radius:12px; padding:12px 14px; margin-top:16px}
   #tab-vr .wbox b{display:block; font-size:13.5px}
   #tab-vr .wbox p{margin:4px 0 0; font-size:12.5px; color:var(--muted); line-height:1.5}
+  #tab-vr .wbox .blist{margin-top:4px; font-size:12.5px; color:var(--muted); line-height:1.5}
   #tab-vr .chiprow{display:flex; flex-wrap:wrap; gap:8px; margin:2px 0 14px}
   #tab-vr .chip2{font-family:var(--mono); font-size:14px; padding:10px 15px; border-radius:10px;
     border:1px solid var(--rule); background:var(--paper2); color:var(--ink); cursor:pointer;}
@@ -1831,7 +1832,10 @@
     <div class="listmeta"><span id="listMeta">VR 0개</span><span id="listMeta2"></span></div>
     <div class="vrcards" id="vrCards"></div>
     <button class="addvr" id="btnAddVr">＋ 새 VR 추가 (처음부터 / 중간부터 이어하기)</button>
-    <p class="notice">카드를 누르면 이번 사이클 요약과 예약 주문표가 열립니다. 계좌가 다르면 VR을 따로 만들어 두세요.</p>
+    <div class="notice"><ul class="blist">
+      <li><i>▪</i><span>카드를 누르면 이번 사이클 요약과 예약 주문표가 열립니다.</span></li>
+      <li><i>▸</i><span>계좌가 다르면 VR을 따로 만들어 두세요.</span></li>
+    </ul></div>
   </section>
 
   <!-- ================= 상세 ================= -->
@@ -2182,7 +2186,10 @@
       <label class="ff"><span>보유 수량 (주)</span>
         <input id="w_H" inputmode="numeric" placeholder="예: 40"></label>
       <div class="wbox"><b>아직 보유가 없다면</b>
-        <p>단가와 수량을 0으로 두고 Pool 금액만 넣으면 됩니다. Pool이 곧 시작 자산이 됩니다.</p></div>
+        <ul class="blist">
+          <li><i>▪</i><span>단가와 수량을 0으로 두고 Pool 금액만 넣으면 됩니다.</span></li>
+          <li><i>▸</i><span>Pool이 곧 시작 자산이 됩니다.</span></li>
+        </ul></div>
     </section>
 
     <!-- Step 4 -->
@@ -2198,7 +2205,11 @@
       </div>
       <div class="livehint" id="w_bandTxt">최소 밴드: 85% · 최대 밴드: 115%</div>
       <div class="wbox"><b>밴드 폭이란?</b>
-        <p>V값 대비 상하 밴드 폭을 설정합니다. 밴드를 벗어나면 리밸런싱이 실행됩니다. 값이 클수록 거래 빈도가 줄어듭니다.</p></div>
+        <ul class="blist">
+          <li><i>▪</i><span>V값 대비 상하 밴드 폭을 설정합니다.</span></li>
+          <li><i>▸</i><span>밴드를 벗어나면 리밸런싱이 실행됩니다.</span></li>
+          <li><i>◦</i><span>값이 클수록 거래 빈도가 줄어듭니다.</span></li>
+        </ul></div>
     </section>
 
     <!-- Step 5 -->
@@ -2213,7 +2224,10 @@
       </div>
       <label class="ff"><span>직접 입력</span><input id="w_gInput" inputmode="numeric" placeholder="10"></label>
       <div class="wbox"><b>G값이란?</b>
-        <p>리밸런싱 시 V값의 변화량을 결정합니다. 값이 클수록 V값이 천천히 변동합니다.</p></div>
+        <ul class="blist">
+          <li><i>▪</i><span>리밸런싱 시 V값의 변화량을 결정합니다.</span></li>
+          <li><i>▸</i><span>값이 클수록 V값이 천천히 변동합니다.</span></li>
+        </ul></div>
     </section>
 
     <!-- Step 6 -->
@@ -2230,7 +2244,10 @@
       <label class="ff"><span>Pool 사용 한도 (%)</span>
         <input id="w_limit" inputmode="numeric" placeholder="100"></label>
       <div class="wbox"><b>Pool 사용 한도</b>
-        <p>이번 사이클에 Pool에서 최대 얼마까지 매수에 쓸지 정합니다. 100%면 Pool 전액, 50%면 절반까지 예약 주문표에 반영됩니다.</p></div>
+        <ul class="blist">
+          <li><i>▪</i><span>이번 사이클에 Pool에서 최대 얼마까지 매수에 쓸지 정합니다.</span></li>
+          <li><i>▸</i><span>100%면 Pool 전액, 50%면 절반까지 예약 주문표에 반영됩니다.</span></li>
+        </ul></div>
     </section>
 
     <!-- Step 7 -->
@@ -2246,7 +2263,10 @@
         </select></label>
       <div class="livehint" id="w_cycleHint">이번 사이클: 2026.12.07 ~ 2026.12.18</div>
       <div class="wbox"><b>운용 주기</b>
-        <p>VR은 2주 단위로 리밸런싱을 진행합니다. 시작일로부터 매 2주마다 리밸런싱 시점이 도래합니다.</p></div>
+        <ul class="blist">
+          <li><i>▪</i><span>VR은 2주 단위로 리밸런싱을 진행합니다.</span></li>
+          <li><i>▸</i><span>시작일로부터 매 2주마다 리밸런싱 시점이 도래합니다.</span></li>
+        </ul></div>
     </section>
 
     <!-- Step 8 -->
@@ -4738,9 +4758,11 @@ function renderV4(){
       <div class="rt">리버스 모드일 때의 정보</div>
       <details class="revfold">
         <summary><span>ℹ️ 리버스 모드 설명</span> <span class="ar">▸</span></summary>
-        <div class="revdesc">최근 5일 평균가를 별지점으로 삼아 보유의 <b>1/${num((pf.S||0)/2,0)}</b>씩 매도하고,
-        잔금의 1/4로 리버스 매수합니다. 폭락 대비 사다리는 기본으로 넣지 않지만,
-        오른쪽 <b>매수표</b>에서 직전 종가 아래 목표를 골라 함께 낼 수 있어요(기본 미선택).</div>
+        <div class="revdesc"><ul class="blist">
+          <li><i>▪</i><span>최근 5일 평균가를 별지점으로 삼아 보유의 <b>1/${num((pf.S||0)/2,0)}</b>씩 매도하고, 잔금의 1/4로 리버스 매수합니다.</span></li>
+          <li><i>▸</i><span>폭락 대비 사다리는 기본으로 넣지 않습니다.</span></li>
+          <li><i>◦</i><span>오른쪽 <b>매수표</b>에서 직전 종가 아래 목표를 골라 함께 낼 수 있어요(기본 미선택).</span></li>
+        </ul></div>
       </details>
       <div class="gainsec" id="v4gain" hidden></div>
     </div>`;
@@ -5354,7 +5376,7 @@ function renderV4KrwChart(box, opt, ser){
     + (opt.hint === false ? '' : '<div class="ch-hint">' + bul([
       ['▪', '계산 기준 — <b>(보유 수량 × 그날 종가 + 장 마감 후 남은 잔금 R) × 그날 환율</b>이에요.'],
       ['▸', '가로축은 미국 정규장 날짜(ET)이고, 점을 누르면 그날 평가액·환율·손익이 나옵니다.'],
-      ['◦', '<b>시작 원금</b>은 전체 시드' + (data.seedUsd > 0 ? '(<b>' + usd(data.seedUsd, 0) + '</b>)' : '') + '× 시작일 환율이고, <b>순투입</b>은 계좌에 남은 현금(R)을 빼고 실제 주식 매매에 들어간 금액만 체결일 환율로 더한 값이라 차이가 나요.']
+      ['◦', '<b>시작 원금</b> = 전체 시드' + (data.seedUsd > 0 ? '(<b>' + usd(data.seedUsd, 0) + '</b>)' : '') + ' × 시작일 환율, <b>순투입</b> = 계좌에 남은 현금(R)을 빼고 실제 주식 매매에 들어간 금액만 체결일 환율로 더한 값 — 그래서 둘이 달라요.']
     ]) + '</div>');
 
   bindV4ChartTabs(box, opt);
@@ -6209,7 +6231,10 @@ function askOrderKey(){
         한 번만 저장해 두면 확인 뒤 자동으로 실려 나가요.</p>
       <div class="kv"><span>지금 상태</span><b style="color:#a92c2c">저장된 키 없음 — 실주문이 거부됩니다</b></div>
       <label class="f" style="display:block;margin-top:8px">잠금 키<input id="okKeyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="실주문 잠금 키 입력"></label>
-      <p class="tiny muted" style="margin:8px 0 0;font-size:11.5px">값은 이 기기(브라우저)에만 저장되고, 실주문 요청에만 실립니다. 조회·정산·알림에는 쓰이지 않아요.</p>
+      <div class="tiny muted" style="margin:8px 0 0;font-size:11.5px"><ul class="blist">
+        <li><i>▪</i><span>값은 이 기기(브라우저)에만 저장되고, 실주문 요청에만 실립니다.</span></li>
+        <li><i>▸</i><span>조회·정산·알림에는 쓰이지 않아요.</span></li>
+      </ul></div>
       <div class="btns">
         <button class="btn line" id="okKeyCancel">나중에</button>
         <button class="btn primary" id="okKeySave">저장하고 계속</button>
@@ -6633,7 +6658,10 @@ function openBioModal(){
       <button class="btn line" id="bioCancel">닫기</button>
       <button class="btn ${on ? 'danger' : 'primary'}" id="bioToggle">${on ? '잠금 끄기' : '등록하고 켜기'}</button>
     </div>
-    <p class="tiny muted" style="margin:12px 0 0;font-size:11px;line-height:1.6">지문·얼굴 등록은 Chrome이 띄우는 기기 인증 화면에서 이뤄집니다. 끌 때도 한 번 확인해요.</p>`;
+    <div class="tiny muted" style="margin:12px 0 0;font-size:11px;line-height:1.6"><ul class="blist">
+      <li><i>▪</i><span>지문·얼굴 등록은 Chrome이 띄우는 기기 인증 화면에서 이뤄집니다.</span></li>
+      <li><i>▸</i><span>끌 때도 한 번 확인해요.</span></li>
+    </ul></div>`;
   $('modal').hidden = false;
   $('bioCancel').onclick = closeModal;
   $('bioToggle').onclick = () => { on ? disableBio() : enableBio(); };
@@ -10233,9 +10261,10 @@ function vru_openConfirm(idxList, source, orderKind){
       <input type="checkbox" id="chkConfirmOrder" style="margin-top:3px;width:16px;height:16px;flex:0 0 auto">
       <span>위 내용(<b>${sideLabel} · 기간 잔량 예약 · ${trdeLabel}(00)${gapRows.length ? ' · 괴리 LOC(30)' : ''}</b>)을 확인했으며 <b>실전 계좌</b>로 주문을 보냅니다.</span>
     </label>
-    <div class="warn" style="border-color:var(--rule);color:var(--muted);background:transparent">
-      예약주문은 증거금·잔고·가격제한폭을 미리 체크하지 않습니다. 실제 주문 시점에 거부될 수 있고,
-      정규장 개시 후 접수하면 익일 정규장으로 넘어갑니다.</div>
+    <div class="warn" style="border-color:var(--rule);color:var(--muted);background:transparent"><ul class="blist">
+      <li><i>▪</i><span>예약주문은 증거금·잔고·가격제한폭을 미리 체크하지 않아 실제 주문 시점에 거부될 수 있습니다.</span></li>
+      <li><i>▸</i><span>정규장 개시 후 접수하면 익일 정규장으로 넘어갑니다.</span></li>
+    </ul></div>
     ${bioOn() ? '<p class="hint" style="margin:6px 0 0">🔒 지문·얼굴 확인 후 실행돼요.</p>' : ''}
     <div class="btnrow" style="justify-content:flex-end">
       <button class="btn ghost" id="vrmCancel">취소</button>
@@ -10401,9 +10430,10 @@ function fxBoxHTML(a, cycles){
       <div class="op">=</div>
       <div class="fx ${cls(a.krwEnd)}"><span>원화 최종 손익</span><b>${sign(a.krwEnd)}</b></div>
     </div>
-    <p class="fxn">달러 손익을 사이클 시작일 환율로 환산한 값에 환차손익(수익금 × 환율 변화)을 더하면 원화 최종 손익이에요.
-    지금 환율은 ${DATA.fx && DATA.fx.rate_now ? num(Math.round(DATA.fx.rate_now),0)+'원' : '—'}이고,
-    ${rates.length>1?'사이클별 환율은 각 시작·종료일 기준입니다.':'완료 사이클 '+rates.length+'건의 시작일·종료일 환율로 계산했습니다.'}</p>`;
+    <div class="fxn"><ul class="blist">
+      <li><i>▪</i><span>달러 손익을 사이클 시작일 환율로 환산한 값에 환차손익(수익금 × 환율 변화)을 더하면 원화 최종 손익이에요.</span></li>
+      <li><i>▸</i><span>지금 환율은 ${DATA.fx && DATA.fx.rate_now ? num(Math.round(DATA.fx.rate_now),0)+'원' : '—'}이고, ${rates.length>1?'사이클별 환율은 각 시작·종료일 기준입니다.':'완료 사이클 '+rates.length+'건의 시작일·종료일 환율로 계산했습니다.'}</span></li>
+    </ul></div>`;
 }
 function renderReport(){
   if(!DATA) return;
@@ -11708,7 +11738,11 @@ function renderSchedule(){
       <input type="time" class="sched-t" id="sched_${k}" value="${s[k]}" step="60" aria-label="${label}" ${live?'':'disabled'}>
       <div class="sched-msg" id="schedmsg_${k}"></div>
     </div>`).join('')
-    + `<p class="sched-win">미국 주식 주문(프리마켓 시작~정규장 마감)은 지금 <b>${w.note}</b>(한국시간) 사이에만 나갈 수 있어요 — <b>${w.name}</b> 기준이라 3월·11월에 한 시간씩 바뀝니다. 자동주문 1차·2차는 이 시간대 밖으로는 고르거나 저장할 수 없고, 아침 체결 정산은 제한이 없어요.</p>`
+    + `<div class="sched-win"><ul class="blist">
+      <li><i>▪</i><span>미국 주식 주문(프리마켓 시작~정규장 마감)은 지금 <b>${w.note}</b>(한국시간) 사이에만 나갈 수 있어요 — <b>${w.name}</b> 기준이라 3월·11월에 한 시간씩 바뀝니다.</span></li>
+      <li><i>▸</i><span>자동주문 1차·2차는 이 시간대 밖으로는 고르거나 저장할 수 없습니다.</span></li>
+      <li><i>◦</i><span>아침 체결 정산은 시간 제한이 없어요.</span></li>
+    </ul></div>`
     + `<div class="hint" style="font-size:12px;margin:10px 0 0"><ul class="blist">
       <li><i>▪</i><span>한국 시간(KST) 기준이에요.</span></li>
       <li><i>▸</i><span>${(STATE && STATE.schedule_changed_at) ? '마지막 저장 ' + esc(stamp(STATE.schedule_changed_at)) : '아직 저장한 적이 없어 기본값을 써요.'}</span></li>
