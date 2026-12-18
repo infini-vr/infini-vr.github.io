@@ -399,6 +399,14 @@
   .ch-empty{padding:20px;text-align:center;color:var(--muted);font-size:12.5px;border:1px dashed var(--line);
     border-radius:14px;line-height:1.6}
   .ch-hint{font-size:11px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+  /* 여러 설명을 항목별 불릿으로 나눈 목록 — 그래프 하단·안내 박스 공용(항목마다 기호가 다르다) */
+  .blist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;
+    font:inherit;color:inherit;line-height:inherit}
+  .blist>li{display:flex;align-items:flex-start;gap:6px;min-width:0}
+  .blist>li>i{flex:none;width:12px;text-align:center;font-style:normal;font-weight:400;opacity:.8;line-height:inherit}
+  .blist>li>span{flex:1 1 auto;min-width:0;overflow-wrap:break-word;word-break:keep-all}
+  .blist.emo>li>i{width:15px;opacity:1;font-size:11.5px}
+  .blist.hint{margin:10px 0 0}
   .ch-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px}
   .ch-pills .p{background:#fafbfd;border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
   .ch-pills .p span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px;white-space:nowrap}
@@ -1656,6 +1664,9 @@
     box-shadow:0 18px 48px rgba(15,20,32,.28)}
   .termpop .card2 b{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em}
   .termpop .card2 p{margin:8px 0 12px;font-size:13px;line-height:1.6;color:#31353d;white-space:pre-line}
+  .termpop .card2 .tpbody{margin:8px 0 12px;font-size:13px;line-height:1.6;color:#31353d}
+  .termpop .card2 .tpbody .blist{gap:6px}
+  .termpop .card2 .tpbody b{display:inline;font-size:inherit;font-weight:800;letter-spacing:0}
   .termpop .card2 button{width:100%;border:1px solid var(--line);background:#f7f8fb;border-radius:11px;
     padding:9px;font:inherit;font-size:13px;font-weight:700;color:#31353d;cursor:pointer}
 
@@ -1685,8 +1696,10 @@
       <button data-tab="report"><span class="ico">✧</span> 리포트</button>
       <button data-tab="settings"><span class="ico">⚙</span> 설정</button>
     </nav>
-    <div class="note">한국투자증권 무한매수 V4 자동 주문·정산과 키움 VR 예약주문을 한 화면에서.<br><br>
-      내 기록은 공개 페이지에 두지 않고 이 기기에서만 불러오며, 연결을 해제하면 바로 지워집니다.</div>
+    <div class="note"><ul class="blist">
+      <li><i>▪</i><span>한국투자증권 무한매수 V4 자동 주문·정산과 키움 VR 예약주문을 한 화면에서.</span></li>
+      <li><i>▸</i><span>내 기록은 공개 페이지에 두지 않고 이 기기에서만 불러오며, 연결을 해제하면 바로 지워집니다.</span></li>
+    </ul></div>
     <div class="foot">데이터 기준<br><b id="updatedSide">—</b></div>
   </aside>
 
@@ -1719,7 +1732,10 @@
         <div class="v4meta"><span id="v4ListMeta">장부 —</span><span id="v4ListMeta2"></span></div>
         <div class="v4cards" id="v4Cards"></div>
         <button class="addpf" id="v4AddBtn" type="button">＋ 새 장부 추가</button>
-        <p class="v4notice">카드를 누르면 그 장부의 대시보드·오늘 주문표·거래 내역이 열립니다. 등록된 장부는 각자 주문 모드대로 함께 돌아갑니다.</p>
+        <div class="v4notice"><ul class="blist">
+          <li><i>▪</i><span>카드를 누르면 그 장부의 대시보드·오늘 주문표·거래 내역이 열립니다.</span></li>
+          <li><i>▸</i><span>등록된 장부는 각자 주문 모드대로 함께 돌아갑니다.</span></li>
+        </ul></div>
       </div>
 
       <!-- ═══ 상세: 고른 장부의 화면 ═══ -->
@@ -1878,9 +1894,11 @@
             <button class="btn small ghost" id="btnCsv">CSV 내보내기</button>
           </div>
           <details class="more"><summary>재계산 규칙 보기</summary>
-          <p class="hint">사이클을 먼저 갱신한 뒤에 체결을 늦게 넣어도 [사이클 재계산]이 기준값(base)부터
-            체결을 다시 적용해 V·Pool·밴드·예약 주문표를 맞춥니다. 체결을 추가·수정·삭제하면 자동으로도 재계산됩니다.
-            [장부 직접 적용]을 하면 그 시점이 새 기준이 되어 이후 체결만 반영됩니다.</p>
+          <ul class="hint blist">
+            <li><i>▪</i><span><b>[사이클 재계산]</b> — 사이클을 먼저 갱신한 뒤에 체결을 늦게 넣어도 기준값(base)부터 체결을 다시 적용해 V·Pool·밴드·예약 주문표를 맞춥니다.</span></li>
+            <li><i>▸</i><span>체결을 추가·수정·삭제하면 자동으로도 재계산됩니다.</span></li>
+            <li><i>◦</i><span><b>[장부 직접 적용]</b>을 하면 그 시점이 새 기준이 되어 이후 체결만 반영됩니다.</span></li>
+          </ul>
           </details>
         </section>
       </div>
@@ -1890,7 +1908,10 @@
         <details class="panel" id="pnlCalc">
           <summary>장부 · 사이클 갱신</summary>
           <div class="panel-body">
-            <p class="qhelp"><b>이 패널</b> V는 이번 사이클의 기준 금액, 밴드는 그 위·아래 매수·매도 기준 가격입니다. 아래 칸에서 장부를 직접 고쳐 <b>[장부 직접 적용]</b>, 종가를 넣고 <b>[사이클 갱신]</b>을 누르면 다음 사이클로 넘어갑니다.</p>
+            <div class="qhelp"><ul class="blist">
+              <li><i>▪</i><span><b>V</b>는 이번 사이클의 기준 금액, <b>밴드</b>는 그 위·아래 매수·매도 기준 가격입니다.</span></li>
+              <li><i>▸</i><span>아래 칸에서 장부를 직접 고쳐 <b>[장부 직접 적용]</b>, 종가를 넣고 <b>[사이클 갱신]</b>을 누르면 다음 사이클로 넘어갑니다.</span></li>
+            </ul></div>
             <div id="bookGrid"></div>
             <div class="grid2" style="margin-top:14px">
               <label class="f">V값 ($)<input id="b_V" inputmode="decimal" placeholder="2475.98"></label>
@@ -1905,7 +1926,7 @@
               <button class="btn small ghost" id="btnApplyManual">장부 직접 적용</button>
               <button class="btn small" id="btnNewCycle">사이클 갱신</button>
             </div>
-            <details class="more"><summary>사이클 갱신식 보기</summary><p class="hint" id="cycleHint"></p></details>
+            <details class="more"><summary>사이클 갱신식 보기</summary><div class="hint" id="cycleHint"></div></details>
           </div>
         </details>
 
@@ -1913,7 +1934,10 @@
         <details class="panel" id="pnlLadder" open>
           <summary>사다리 · 예약 조건</summary>
           <div class="panel-body">
-            <p class="qhelp"><b>이 패널</b> 주문표에 쓰는 종목·거래소, 예약 기간, 수량 표기 단위, 주문 방식입니다. <b>[조건 저장]</b>은 조건만 저장하고 주문은 보내지 않습니다.</p>
+            <div class="qhelp"><ul class="blist">
+              <li><i>▪</i><span>주문표에 쓰는 종목·거래소, 예약 기간, 수량 표기 단위, 주문 방식입니다.</span></li>
+              <li><i>▸</i><span><b>[조건 저장]</b>은 조건만 저장하고 주문은 보내지 않습니다.</span></li>
+            </ul></div>
             <div class="grid3">
               <label class="f">종목<input id="l_symbol" style="text-transform:uppercase" autocomplete="off"></label>
               <label class="f">거래소<select id="l_stex">
@@ -1939,14 +1963,19 @@
               <button class="btn small ghost" id="btnSaveLadder">조건 저장</button>
               <button class="btn small ghost" id="btnCycleDates">이번 사이클 기간 보기</button>
             </div>
-            <p class="hint" style="margin-top:10px">예약 기간은 저장소 워크플로(<b>vr-manual.yml</b>)가 이 VR의 <b>이번 사이클 시작 ~ 종료</b>로 보냅니다. 화면의 시작·종료 칸은 그 값을 보여 주기만 합니다.</p>
+            <ul class="hint blist" style="margin-top:10px">
+              <li><i>▪</i><span>예약 기간은 저장소 워크플로(<b>vr-manual.yml</b>)가 이 VR의 <b>이번 사이클 시작 ~ 종료</b>로 보냅니다.</span></li>
+              <li><i>▸</i><span>화면의 시작·종료 칸은 그 값을 보여 주기만 합니다.</span></li>
+            </ul>
             <details class="more"><summary>사다리(주문표) 계산식 보기</summary>
-            <p class="hint">
-              <b>매수표</b> — 보유 수량을 표기 단위씩 늘려가며 가격 = <code>최소 밴드 ÷ 직전 보유수량</code>
+            <ul class="hint blist">
+              <li><i>▪</i><span><b>매수표</b> — 보유 수량을 표기 단위씩 늘려가며 가격 = <code>최소 밴드 ÷ 직전 보유수량</code>
               (예: 2,104.58 ÷ 40 = 52.61), 금액 = 가격 × 표기 단위. 남은 Pool(사용 한도 내)이 다음 금액보다
-              작아지면 거기서 멈춥니다. <b>매도표</b> — 보유를 표기 단위씩 줄이며 가격 = <code>최대 밴드 ÷ 직전 보유수량</code>,
-              Pool 잔액은 누적 매도 대금을 더해 표시합니다. 표에는 수수료를 넣지 않습니다(체결 시 별도).
-            </p>
+              작아지면 거기서 멈춥니다.</span></li>
+              <li><i>▸</i><span><b>매도표</b> — 보유를 표기 단위씩 줄이며 가격 = <code>최대 밴드 ÷ 직전 보유수량</code>,
+              Pool 잔액은 누적 매도 대금을 더해 표시합니다.</span></li>
+              <li><i>◦</i><span>표에는 수수료를 넣지 않습니다(체결 시 별도).</span></li>
+            </ul>
             </details>
           </div>
         </details>
@@ -1955,7 +1984,11 @@
         <details class="panel" id="pnlFill">
           <summary>체결 입력 · 장부 반영</summary>
           <div class="panel-body">
-            <p class="qhelp"><b>이 패널</b> 이미 체결된 매수·매도를 장부에 기록하는 곳입니다. 기록하면 장부와 주문표가 다시 계산됩니다. 주문을 보내는 버튼이 아닙니다.</p>
+            <div class="qhelp"><ul class="blist">
+              <li><i>▪</i><span>이미 체결된 매수·매도를 장부에 기록하는 곳입니다.</span></li>
+              <li><i>▸</i><span>기록하면 장부와 주문표가 다시 계산됩니다.</span></li>
+              <li><i>◦</i><span>주문을 보내는 버튼이 아닙니다.</span></li>
+            </ul></div>
             <div class="grid3">
               <label class="f">구분<select id="f_side">
                 <option value="buy">매수 체결</option>
@@ -1972,10 +2005,10 @@
               <button class="btn small" id="btnFill">체결 반영</button>
             </div>
             <details class="more"><summary>체결 반영 계산식 보기</summary>
-            <p class="hint">
-              매수 <code>총액 = A×H + 금액</code>, <code>A = 총액 ÷ (H+n)</code>, <code>fb += fee</code>, <code>pool −= 금액+fee</code>;
-              매도 <code>fb ×= max(H−n,0) ÷ H</code>, <code>H −= n</code>, <code>pool += 대금</code>, <code>H ≤ 0</code>이면 H·A·fb = 0.
-            </p>
+            <ul class="hint blist">
+              <li><i>▪</i><span><b>매수</b> — <code>총액 = A×H + 금액</code>, <code>A = 총액 ÷ (H+n)</code>, <code>fb += fee</code>, <code>pool −= 금액+fee</code></span></li>
+              <li><i>▸</i><span><b>매도</b> — <code>fb ×= max(H−n,0) ÷ H</code>, <code>H −= n</code>, <code>pool += 대금</code>, <code>H ≤ 0</code>이면 H·A·fb = 0.</span></li>
+            </ul>
             </details>
           </div>
         </details>
@@ -1984,13 +2017,20 @@
         <details class="panel" id="pnlApi">
           <summary>키움증권 연결 · 실행</summary>
           <div class="panel-body">
-            <p class="qhelp"><b>이 패널</b> 이 VR의 잔고·예약 내역을 확인하고 예약주문을 보내는 곳입니다. InfiniVR는 정적 페이지라 키를 브라우저에 두지 않고, 비공개 저장소의 <b>Actions(vr-manual.yml)</b>가 실주문을 냅니다.</p>
+            <div class="qhelp"><ul class="blist">
+              <li><i>▪</i><span>이 VR의 잔고·예약 내역을 확인하고 예약주문을 보내는 곳입니다.</span></li>
+              <li><i>▸</i><span>InfiniVR는 정적 페이지라 키를 브라우저에 두지 않습니다.</span></li>
+              <li><i>◦</i><span>실주문은 비공개 저장소의 <b>Actions(vr-manual.yml)</b>가 냅니다.</span></li>
+            </ul></div>
             <div class="kv"><span>이 VR</span><span id="apiWho">—</span></div>
             <div class="kv"><span>실행 경로</span><span id="apiState">GitHub Actions</span></div>
             <div class="kv"><span>키움 키</span><span id="apiKeyMask">—</span></div>
             <div class="kv"><span>계좌</span><span id="apiAcctMask">—</span></div>
             <div class="kv"><span>허용 IP</span><span id="apiTokenUntil">—</span></div>
-            <p class="hint" id="apiWhoHint">키는 계좌마다 따로 저장할 수 있어요. 이 VR에 저장한 계좌 키가 없으면 저장소 Settings &gt; Secrets의 <b>KIWOOM_APP_KEY</b>로 실행합니다(지금은 7기 키).</p>
+            <div class="hint" id="apiWhoHint"><ul class="blist">
+              <li><i>▪</i><span>키는 계좌마다 따로 저장할 수 있어요.</span></li>
+              <li><i>▸</i><span>이 VR에 저장한 계좌 키가 없으면 저장소 Settings &gt; Secrets의 <b>KIWOOM_APP_KEY</b>로 실행합니다(지금은 7기 키).</span></li>
+            </ul></div>
 
             <div class="btnrow">
               <button class="btn small ghost" id="btnBalance">잔고·예수금</button>
@@ -2007,7 +2047,10 @@
             </div>
             <div class="runline" id="vrRunLine" hidden></div>
             <div id="apiOut" class="result"></div>
-            <p class="hint">잔고·예약 내역은 실행 로그에 남습니다. 실행이 <b>8050(허용되지 않은 IP)</b>으로 실패하면 키움 포털 &gt; 계좌 APP KEY 관리의 허용 IP에 그 실행의 IP를 등록해야 합니다.</p>
+            <ul class="hint blist">
+              <li><i>▪</i><span>잔고·예약 내역은 실행 로그에 남습니다.</span></li>
+              <li><i>▸</i><span>실행이 <b>8050(허용되지 않은 IP)</b>으로 실패하면 키움 포털 &gt; 계좌 APP KEY 관리의 허용 IP에 그 실행의 IP를 등록해야 합니다.</span></li>
+            </ul>
           </div>
         </details>
 
@@ -2015,7 +2058,10 @@
         <details class="panel" id="pnlLog">
           <summary>사이클 이력 · 활동 일지</summary>
           <div class="panel-body">
-            <p class="qhelp"><b>이 패널</b> 사이클 갱신 기록과 일별 장부 기록입니다. 거래 내역은 주문표 바로 아래에 있습니다.</p>
+            <div class="qhelp"><ul class="blist">
+              <li><i>▪</i><span>사이클 갱신 기록과 일별 장부 기록입니다.</span></li>
+              <li><i>▸</i><span>거래 내역은 주문표 바로 아래에 있습니다.</span></li>
+            </ul></div>
 
             <div class="subhead">사이클 이력</div>
             <div id="snapList" class="snaps"></div>
@@ -2039,7 +2085,10 @@
         <details class="panel" id="pnlRuns">
           <summary>실행 로그 · 최근 실행</summary>
           <div class="panel-body">
-            <p class="qhelp"><b>이 패널</b> 키움 실행(잔고 점검·예약주문·예약 내역)이 저장소 <b>vr/state.json</b>의 <b>last_runs</b>에 남긴 한글 기록입니다. GitHub에 들어가지 않아도 무슨 일이 있었는지 여기서 볼 수 있어요.</p>
+            <div class="qhelp"><ul class="blist">
+              <li><i>▪</i><span>키움 실행(잔고 점검·예약주문·예약 내역)이 저장소 <b>vr/state.json</b>의 <b>last_runs</b>에 남긴 한글 기록입니다.</span></li>
+              <li><i>▸</i><span>GitHub에 들어가지 않아도 무슨 일이 있었는지 여기서 볼 수 있어요.</span></li>
+            </ul></div>
             <div id="vrRunLast" class="runlast"></div>
             <details class="runhist" id="vrRunHist">
               <summary id="vrRunHistSum">이전 이력 보기</summary>
@@ -2050,7 +2099,7 @@
 
         <details class="panel" id="pnlRules">
           <summary>규칙 요약</summary>
-          <div class="panel-body"><p class="hint" id="rulesText"></p></div>
+          <div class="panel-body"><div class="hint" id="rulesText"></div></div>
         </details>
       </div>
     </div>
@@ -2274,10 +2323,12 @@
         <div>
           <h3 class="h">결산 기준</h3>
           <div class="card small muted" style="line-height:1.75">
-            완료 사이클은 보유 수량이 0이 된 정산에서 자동으로 한 건 추가됩니다.
-            매입·매도 금액은 그 사이클 동안의 체결 금액 합계이고, 수익률은 수익÷매입,
-            시드 대비 수익률은 수익÷시드입니다. 원화 최종 손익은 사이클 시작일·종료일의
-            원/달러 환율로 계산합니다(달러 손익 환산 + 환차손익).
+            <ul class="blist">
+              <li><i>▪</i><span>완료 사이클은 보유 수량이 0이 된 정산에서 자동으로 한 건 추가됩니다.</span></li>
+              <li><i>▸</i><span>매입·매도 금액은 그 사이클 동안의 체결 금액 합계입니다.</span></li>
+              <li><i>◦</i><span>수익률은 수익÷매입, 시드 대비 수익률은 수익÷시드입니다.</span></li>
+              <li><i>‣</i><span>원화 최종 손익은 사이클 시작일·종료일의 원/달러 환율로 계산합니다(달러 손익 환산 + 환차손익).</span></li>
+            </ul>
           </div>
         </div>
       </div>
@@ -2305,7 +2356,11 @@
           <p class="set-desc">종목별로 주문을 어떻게 낼지 정합니다.
             <button class="qm" type="button" data-help="setModes" aria-label="주문 모드 설명 보기">!</button></p>
           <div class="set-body" id="setAutoBody"></div>
-          <p class="set-tip"><b>수동</b> 자동 실행 없음 · <b>반자동</b> 2차 시각에 확인 알림 → 확인창에서 주문 · <b>자동</b> 1차·2차 시각에 확인 없이 바로 주문</p>
+          <ul class="set-tip blist">
+            <li><i>▪</i><span><b>수동</b> — 자동 실행 없음. 주문은 직접 넣습니다.</span></li>
+            <li><i>▸</i><span><b>반자동</b> — 2차 시각에 확인 알림이 오고, 확인창에서 주문해야 나갑니다.</span></li>
+            <li><i>◦</i><span><b>자동</b> — 1차·2차 시각에 확인 없이 바로 주문합니다.</span></li>
+          </ul>
         </div>
 
         <!-- 포트폴리오 관리(지우기) -->
@@ -2315,7 +2370,10 @@
             <span class="pill" id="setPfPill">—</span>
           </div>
           <div class="set-body" id="setPfBody"></div>
-          <p class="pf-tip">최소 1개의 포트폴리오는 유지해야 해요. 지우기는 되돌릴 수 없어요.</p>
+          <ul class="pf-tip blist">
+            <li><i>▪</i><span>최소 1개의 포트폴리오는 유지해야 해요.</span></li>
+            <li><i>▸</i><span>지우기는 되돌릴 수 없어요.</span></li>
+          </ul>
         </div>
 
         <!-- 자동주문 · 정산 시간 -->
@@ -2330,7 +2388,12 @@
             <button class="btn primary" id="setSchedSave" type="button">시간 저장</button>
             <button class="btn line" id="setSchedReset" type="button">기본값</button>
           </div>
-          <p class="set-tip">설정한 1차·2차 시각에 바로 주문을 냅니다. 잔고가 부족하면 <b>5분 간격</b>으로 1차는 1회, 2차는 2회 더 시도하고, 2차에 이미 주문이 끝나 있으면 안심 알림만 보냅니다. 반자동 종목의 주문은 확인창에서 <b>[이대로 한투 주문 실행]</b>을 눌러야 나가고, 아침 정산은 전날 체결을 반영합니다.</p>
+          <ul class="set-tip blist">
+            <li><i>▪</i><span>설정한 1차·2차 시각에 바로 주문을 냅니다.</span></li>
+            <li><i>▸</i><span>잔고가 부족하면 <b>5분 간격</b>으로 1차는 1회, 2차는 2회 더 시도하고, 2차에 이미 주문이 끝나 있으면 안심 알림만 보냅니다.</span></li>
+            <li><i>◦</i><span>반자동 종목의 주문은 확인창에서 <b>[이대로 한투 주문 실행]</b>을 눌러야 나갑니다.</span></li>
+            <li><i>‣</i><span>아침 정산은 전날 체결을 반영합니다.</span></li>
+          </ul>
         </div>
         </div>
       </div>
@@ -2344,7 +2407,11 @@
               <h3>공통 설정 (모든 VR)</h3>
               <span class="pill" id="setVrCfgPill">—</span>
             </div>
-            <p class="set-desc">모든 VR에 함께 적용되는 값입니다. 수수료율과, 사이클 갱신 때 적립금을 Pool에 넣을지 정합니다. VR 탭에서 이 카드로 옮겼어요.</p>
+            <div class="set-desc"><ul class="blist">
+              <li><i>▪</i><span>모든 VR에 함께 적용되는 값입니다.</span></li>
+              <li><i>▸</i><span>수수료율과, 사이클 갱신 때 적립금을 Pool에 넣을지 정합니다.</span></li>
+              <li><i>◦</i><span>VR 탭에서 이 카드로 옮겼어요.</span></li>
+            </ul></div>
             <div class="grid2">
               <label class="f">수수료율(%)<input id="c_fee" inputmode="decimal"></label>
               <label class="f">기본 사이클 길이(일)<input id="c_cycleDays" inputmode="numeric"></label>
@@ -2374,7 +2441,10 @@
               <span class="pill" id="setVrPfPill">—</span>
             </div>
             <div class="set-body" id="setVrPfBody"></div>
-            <p class="pf-tip">최소 1개의 VR은 유지해야 해요. 지우기는 되돌릴 수 없어요.</p>
+            <ul class="pf-tip blist">
+              <li><i>▪</i><span>최소 1개의 VR은 유지해야 해요.</span></li>
+              <li><i>▸</i><span>지우기는 되돌릴 수 없어요.</span></li>
+            </ul>
           </div>
 
           <div class="card set-card">
@@ -2388,7 +2458,10 @@
               <button class="btn primary" id="setVrSchedSave" type="button">시간 저장</button>
               <button class="btn line" id="setVrSchedReset" type="button">기본값</button>
             </div>
-            <p class="set-tip">한국 시간(KST) 기준입니다. 요일을 바꾸면 그 요일에만 알림·자동 실행이 돕니다.</p>
+            <ul class="set-tip blist">
+              <li><i>▪</i><span>한국 시간(KST) 기준입니다.</span></li>
+              <li><i>▸</i><span>요일을 바꾸면 그 요일에만 알림·자동 실행이 돕니다.</span></li>
+            </ul>
           </div>
 
         </div>
@@ -2404,7 +2477,10 @@
             <h3>보안 · 생체 인증 잠금</h3>
             <span class="pill" id="setBioPill">—</span>
           </div>
-          <p class="set-desc">켜 두면 앱을 열 때 지문·얼굴 확인을 거쳐야 앱과 주문 화면이 열립니다. 확인은 이 기기 안에서만 이뤄져요.</p>
+          <div class="set-desc"><ul class="blist">
+            <li><i>▪</i><span>켜 두면 앱을 열 때 지문·얼굴 확인을 거쳐야 앱과 주문 화면이 열립니다.</span></li>
+            <li><i>▸</i><span>확인은 이 기기 안에서만 이뤄져요.</span></li>
+          </ul></div>
           <div class="set-body" id="setBioBody"></div>
           <button class="btn primary set-btn" id="setBioBtn" type="button">지문·얼굴 등록하고 켜기</button>
           <button class="btn line set-btn" id="setLockNow" type="button" hidden>지금 잠그기</button>
@@ -2416,7 +2492,10 @@
             <h3>실주문 잠금 키</h3>
             <span class="pill" id="setKeyPill">—</span>
           </div>
-          <p class="set-desc">지문·얼굴 확인을 통과한 실주문 요청에만 함께 전송되는 잠금 키입니다. 값이 없으면 실주문은 거부되고 조회·정산·알림은 그대로 돼요.</p>
+          <div class="set-desc"><ul class="blist">
+            <li><i>▪</i><span>지문·얼굴 확인을 통과한 실주문 요청에만 함께 전송되는 잠금 키입니다.</span></li>
+            <li><i>▸</i><span>값이 없으면 실주문은 거부되고 조회·정산·알림은 그대로 돼요.</span></li>
+          </ul></div>
           <div class="set-body" id="setKeyBody"></div>
           <label class="f" style="display:block;margin-top:10px">잠금 키<input id="orderKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="실주문 잠금 키 입력"></label>
           <div class="set-btn-row">
@@ -2457,7 +2536,10 @@
             <button class="btn line" id="setTokenBtn" type="button">토큰으로 연결</button>
             <button class="btn danger" id="setDisconnectBtn" type="button">연결 해제</button>
           </div>
-          <p class="set-tip">토큰은 이 브라우저에만 저장되고, 데이터 연결에만 쓰이며 연결을 해제하면 바로 지워집니다.</p>
+          <ul class="set-tip blist">
+            <li><i>▪</i><span>토큰은 이 브라우저에만 저장되고, 데이터 연결에만 쓰입니다.</span></li>
+            <li><i>▸</i><span>연결을 해제하면 바로 지워집니다.</span></li>
+          </ul>
         </div>
 
         <!-- 알림 푸시(ntfy) -->
@@ -2475,7 +2557,10 @@
             <button class="btn line" id="ntfyShow" type="button">토픽 보기</button>
             <button class="btn line" id="ntfyTest" type="button">테스트 푸시 보내기</button>
           </div>
-          <p class="set-tip">토픽을 아는 사람은 알림을 읽을 수 있어요. 이 기기에 ntfy 앱을 설치하고 같은 토픽을 구독하면 휴대폰 알림으로 받습니다.</p>
+          <ul class="set-tip blist">
+            <li><i>▪</i><span>토픽을 아는 사람은 알림을 읽을 수 있어요.</span></li>
+            <li><i>▸</i><span>이 기기에 ntfy 앱을 설치하고 같은 토픽을 구독하면 휴대폰 알림으로 받습니다.</span></li>
+          </ul>
         </div>
 
         <!-- 앱 관리 -->
@@ -2564,7 +2649,7 @@
 <div class="termpop" id="termPop" hidden role="dialog" aria-modal="true" aria-labelledby="tpName">
   <div class="card2">
     <b id="tpName">용어</b>
-    <p id="tpDesc"></p>
+    <div id="tpDesc" class="tpbody"></div>
     <button type="button" id="tpClose">닫기</button>
   </div>
 </div>
@@ -3019,6 +3104,13 @@ const ui = {currency:'USD', period:'year', tag:'전체'};
 const $ = (id) => document.getElementById(id);
 const rate = () => Number((DATA && DATA.usdkrw) || 0);
 
+/* 여러 설명을 한 문단에 묶지 않고 항목별 불릿으로 나눠 보여 준다 — 기호는 항목마다 다르게 넘긴다. */
+function bul(items){
+  return '<ul class="blist">' + items.map(function(it){
+    return '<li><i>' + (it[0] || '▪') + '</i><span>' + it[1] + '</span></li>';
+  }).join('') + '</ul>';
+}
+
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function group(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');}
 function num(v,d=2){const n=Number(v||0);const neg=n<0;const s=Math.abs(n).toFixed(d);
@@ -3110,7 +3202,9 @@ function openHelp(key){
   const body = (typeof t.d === 'function') ? t.d() : t.d;   /* 설정 시각을 따라가는 설명은 함수로 */
   if(!body) return;
   $('tpName').textContent = t.n;
-  $('tpDesc').textContent = body;
+  /* 한 팝업에 여러 항목이 붙어 있는 설명은 항목마다 다른 불릿으로 줄을 나눈다. */
+  const lines = String(body).split('\n').map(function(s){ return s.trim(); }).filter(Boolean);
+  $('tpDesc').innerHTML = bul(lines.map(function(s, i){ return [['▪', '▸', '◦', '‣'][i % 4], s]; }));
   $('termPop').hidden = false;
 }
 function closeTerm(){ $('termPop').hidden = true; }
@@ -3592,7 +3686,7 @@ function renderMeta(){
   const notes = [];
   if(MODE==='sample') notes.push('🧪 <b>미리보기(샘플 데이터)</b>입니다. 실제 장부가 아닙니다. <b>설정</b> 탭에서 연결하세요.');
   else if(NO_PLAN) notes.push('계획 표(주문·사다리)는 저장소의 <b>web/index.html</b> 스냅샷에서 읽어요. 다음 정기 실행이 이 파일을 다시 만듭니다.');
-  if(notes.length) showDataNote(notes.join('<br>'), MODE!=='live' || NO_PLAN);
+  if(notes.length) showDataNote(notes.length > 1 ? bul(notes.map(function(t, i){ return [['▪', '▸'][i % 2], t]; })) : notes[0], MODE!=='live' || NO_PLAN);
   else showDataNote('', false);
 }
 
@@ -4307,7 +4401,7 @@ function v4PaintWarn(v, plan){
   else w.push('<b>주문 모드 자동</b> — 자동주문 1차·2차 시각(' + v4Times().o1 + '·' + v4Times().o2 + ')에 잔고가 충분하면 확인 없이 바로 주문하고, 부족하면 1차는 1회, 2차는 2회(5분 간격) 다시 시도합니다.');
   if(plan && (plan.kind === 'reverse')) w.push('<b>리버스 모드</b> — 폭락 대비 사다리는 기본 주문에 없습니다. 매수표의 <b>선택 추가</b> 줄을 체크해야 함께 나갑니다(기본 주문이 나간 뒤에는 그 줄만 따로 낼 수 있어요).');
   w.push('<b>장 운영시간</b> — 미국 정기장 겨울 23:30~06:00 · 서머타임 22:30~05:00(KST). LOC·지정가 주문은 개장 전에 내야 그날 체결되고, 늦으면 다음 정규장으로 넘어갑니다.');
-  warnBox.innerHTML = w.join('<br>');
+  warnBox.innerHTML = bul(w.map(function(t, i){ return [['▪', '▸', '◦', '‣'][i % 4], t]; }));
   const dup = v4dupInfo((v && v.portfolio) || {}, plan);
   /* 일반 가이드(#v4WarnFold)는 항상 기본 접힘 — 중복 주문 방지 경고로 저절로 펼치지 않는다. */
   if(fold){
@@ -4600,9 +4694,11 @@ function renderV4Gain(kind){
         <div class="gsub">매수 ${num(g.buys, 0)}회 · 매도 ${num(g.sells, 0)}회</div>
       </div>${efHtml}
     </div>
-    <div class="gnote"><em>💡</em><span>주가가 달러 기준 <b>${usd(g.real_avg)}</b>까지 오르면 누적 손실 포함 원금이 회복돼요${
-      kf ? `<br>현재 환율(${num(Math.round(kf.rate_now), 0)}원) 기준으로는 약 <b>${usd(kf.recover_price)}</b>에서 원화 원금이 회복돼요 · 원화 순투입 <b>${krw(kf.net_krw)}</b>` : ''}${
-      kf ? `<br><span class="gsub" style="display:block;margin-top:3px">원화는 체결일마다 그날 환율(체결 가중 평균 ${num(Math.round(kf.rate_avg || kf.rate_now), 0)}원)로 계산했어요</span>` : ''}</span></div>`;
+    <div class="gnote"><span style="flex:1;min-width:0"><ul class="blist emo">
+      <li><i>💵</i><span>주가가 달러 기준 <b>${usd(g.real_avg)}</b>까지 오르면 누적 손실 포함 원금이 회복돼요.</span></li>${
+      kf ? `<li><i>₩</i><span>현재 환율(${num(Math.round(kf.rate_now), 0)}원) 기준으로는 약 <b>${usd(kf.recover_price)}</b>에서 원화 원금이 회복돼요.</span></li>` : ''}${
+      kf ? `<li><i>📌</i><span>원화 순투입 <b>${krw(kf.net_krw)}</b> — 원화는 체결일마다 그날 환율(체결 가중 평균 ${num(Math.round(kf.rate_avg || kf.rate_now), 0)}원)로 계산했어요.</span></li>` : ''}
+    </ul></span></div>`;
 }
 
 function renderV4(){
@@ -5255,7 +5351,11 @@ function renderV4KrwChart(box, opt, ser){
       <rect id="chKHit${sfx}" x="${P.l-6}" y="0" width="${W-P.l-P.r+12}" height="${H}" fill="transparent" style="cursor:crosshair"/>
     </svg><div class="chtip"></div></div>`
     + (opt.pills === false ? '' : pills)
-    + (opt.hint === false ? '' : `<p class="ch-hint">(보유 수량 × 그날 종가 + 장 마감 후 남은 잔금) × 그날 환율이에요. 가로축은 미국 정규장 날짜(ET)이고, 점을 눌러보면 그날 평가액·환율·원금 대비 손익이 나옵니다.</p>`);
+    + (opt.hint === false ? '' : '<div class="ch-hint">' + bul([
+      ['▪', '계산 기준 — <b>(보유 수량 × 그날 종가 + 장 마감 후 남은 잔금 R) × 그날 환율</b>이에요.'],
+      ['▸', '가로축은 미국 정규장 날짜(ET)이고, 점을 누르면 그날 평가액·환율·손익이 나옵니다.'],
+      ['◦', '<b>시작 원금</b>은 전체 시드' + (data.seedUsd > 0 ? '(<b>' + usd(data.seedUsd, 0) + '</b>)' : '') + '× 시작일 환율이고, <b>순투입</b>은 계좌에 남은 현금(R)을 빼고 실제 주식 매매에 들어간 금액만 체결일 환율로 더한 값이라 차이가 나요.']
+    ]) + '</div>');
 
   bindV4ChartTabs(box, opt);
   const svg = box.querySelector('.chwrap svg');
@@ -5481,7 +5581,10 @@ function renderV4Chart(opt){
       <rect id="chHit${sfx}" x="${P.l-6}" y="0" width="${W-P.l-P.r+12}" height="${H}" fill="transparent" style="cursor:crosshair"/>
     </svg><div class="chtip"></div></div>`
     + (opt.pills === false ? '' : pills)
-    + (opt.hint === false ? '' : `<p class="ch-hint">가로축은 미국 정규장 날짜(ET)예요. 체결일(한국 시간)은 하루 뒤로 보일 수 있어요. 점을 눌러보면 그날 종가와 평단이 나옵니다.</p>`);
+    + (opt.hint === false ? '' : '<div class="ch-hint">' + bul([
+      ['▪', '가로축은 미국 정규장 날짜(ET)예요. 체결일(한국 시간)은 하루 뒤로 보일 수 있어요.'],
+      ['▸', '점을 눌러보면 그날 종가·평단·원금회복 목표평단이 나옵니다.']
+    ]) + '</div>');
   bindV4ChartTabs(box, opt);
 
   const svg = box.querySelector('.chwrap svg');   /* 범례에도 작은 <svg>(리버스 화살표)가 있으므로 그래프 svg만 집는다 */
@@ -5764,7 +5867,10 @@ function wizRender(){
         <input type="text" id="wCano" inputmode="numeric" autocomplete="off" placeholder="계좌번호 (예: 44526627-01)" value="${esc(PFW.cano || '')}" style="width:100%">
         <input type="text" id="wAppKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Key" style="margin-top:6px;width:100%">
         <input type="password" id="wAppSecret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="App Secret" style="margin-top:6px;width:100%">
-        <p class="note" style="margin-top:6px">입력하면 GitHub 금고에 암호화 저장되고 화면에는 남지 않아요. 비워 두면 지금 저장소에 있는 키를 그대로 씁니다.</p>
+        <div class="note" style="margin-top:6px"><ul class="blist">
+          <li><i>▪</i><span>입력하면 GitHub 금고에 암호화 저장되고 화면에는 남지 않아요.</span></li>
+          <li><i>▸</i><span>비워 두면 지금 저장소에 있는 키를 그대로 씁니다.</span></li>
+        </ul></div>
       </div>
       <div class="field"><label for="wName">별명</label>
         <input type="text" id="wName" maxlength="20" placeholder="${esc(symTxt || 'SOXL')}" value="${esc(PFW.name)}"></div>
@@ -5791,7 +5897,10 @@ function wizRender(){
       <div class="rowline"><span>1회 투자금</span><b>${split ? usd(seed / split, 2) : '—'}</b></div>
       <div class="rowline"><span>태그</span><b>${esc(tagTxt)}</b></div>
       ${PFW.mode === 'continue' ? `<div class="rowline"><span>이어받는 장부</span><b>${num(PFW.H,0)}주 · 평단 ${usd(PFW.A)} · R ${usd(PFW.R)}</b></div>` : ''}
-      <p class="note">만들면 새 장부가 화면에 열리고, 기존 장부는 목록에 그대로 남습니다. 주문표는 다음 정산·주문 실행에서 계산돼요.</p>`;
+      <div class="note"><ul class="blist">
+        <li><i>▪</i><span>만들면 새 장부가 화면에 열리고, 기존 장부는 목록에 그대로 남습니다.</span></li>
+        <li><i>▸</i><span>주문표는 다음 정산·주문 실행에서 계산돼요.</span></li>
+      </ul></div>`;
   }
 
   const btns = `
@@ -5970,7 +6079,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v54';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v55';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -6724,7 +6833,7 @@ function openManualOrder(){
     <div class="kv"><span>중복 주문 확인</span><b style="color:${dup.warn ? '#a92c2c' : 'var(--green)'}">${esc(dup.text)}</b></div>
     <div class="ord-scroll"><table class="ord-tbl"><thead><tr><th>구분</th><th>주문</th><th>방식</th><th>가격</th><th>수량</th><th>금액</th></tr></thead>
       <tbody>${lines.map(row).join('')}</tbody></table></div>
-    ${extras.length ? '<p class="hint" style="margin:6px 0 0">체크한 선택 추가 ' + extras.length + '건은 주문 직전에 저장소 <b>v4/state.json</b>에 남겨 워크플로가 ' + (extraOnly ? '이 줄만 다시 냅니다' : '함께 냅니다') + '. 보내지 못하면 다음 주문표에도 남지 않습니다.</p>' : ''}
+    ${extras.length ? '<div class="hint" style="margin:6px 0 0"><ul class="blist"><li><i>▪</i><span>체크한 선택 추가 ' + extras.length + '건은 주문 직전에 저장소 <b>v4/state.json</b>에 남겨 워크플로가 ' + (extraOnly ? '이 줄만 다시 냅니다' : '함께 냅니다') + '.</span></li><li><i>▸</i><span>보내지 못하면 다음 주문표에도 남지 않습니다.</span></li></ul></div>' : ''}
     ${v4apiPreview(pf, lines)}
     <label class="chk"><input type="checkbox" id="moChk">
       <span>위 주문 내용을 확인했고, 실제 계좌로 주문이 나가는 것에 동의합니다.</span></label>
@@ -6863,7 +6972,10 @@ function v4cfItemHtml(it, many, usDate, alreadySent){
     + '<div class="ord-scroll"><table class="ord-tbl"><thead><tr><th>구분</th><th>주문</th><th>방식</th>'
       + '<th>가격</th><th>수량</th><th>금액</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
     + v4apiBlocks(it.api)
-    + '<p class="apinote">한국투자증권 실제 주문 API로 나가는 명령입니다(키·계좌번호는 ****). LOC 주문은 ORD_DVSN 34, 지정가는 00입니다.</p>'
+    + '<div class="apinote"><ul class="blist">'
+      + '<li><i>▪</i><span>한국투자증권 실제 주문 API로 나가는 명령입니다(키·계좌번호는 ****).</span></li>'
+      + '<li><i>▸</i><span>LOC 주문은 ORD_DVSN 34, 지정가는 00입니다.</span></li>'
+      + '</ul></div>'
     + optNote
     + doneNote
     + (!alreadySent && many ? '<div class="btns" style="margin-top:10px"><button class="btn dark cf-exec" data-pf="'
@@ -7107,7 +7219,11 @@ function v4apiBlocks(cmds, limit){
    AppKey/Secret/계좌번호만 가린다. */
 function v4apiPreview(pf, lines){
   return v4apiBlocks(v4apiList(pf, lines))
-    + '<p class="apinote">한국투자증권 실제 주문 API로 나가는 요청입니다. 키·시크릿·계좌번호는 가렸습니다(****). LOC 주문은 ORD_DVSN 34, 지정가는 00입니다.</p>';
+    + '<div class="apinote"><ul class="blist">'
+      + '<li><i>▪</i><span>한국투자증권 실제 주문 API로 나가는 요청입니다.</span></li>'
+      + '<li><i>▸</i><span>키·시크릿·계좌번호는 가렸습니다(****).</span></li>'
+      + '<li><i>◦</i><span>LOC 주문은 ORD_DVSN 34, 지정가는 00입니다.</span></li>'
+      + '</ul></div>';
 }
 
 /* 매수표에서 체크한 '선택 추가(리버스)' 가격을 v4/state.json에 남긴다 — 워크플로(kis_v4.py)가 읽어 함께 낸다. */
@@ -8457,8 +8573,11 @@ function vru_renderBook(){
     const g2 = Math.max(1, Number(p.g)||10);
     const f = p.kind==='accum' ? 'V + Pool/'+vru_n0(g2)+' + 적립금 + (E − V)/(2√G)'
       : (p.kind==='draw' ? 'V + Pool/'+vru_n0(g2)+' − 인출금 + (E − V)/(2√G)' : 'V + Pool/'+vru_n0(g2)+' + (E − V)/(2√G)');
-    hint.innerHTML = '사이클 갱신식 — <code>'+f+'</code>. E = 보유 × 갱신일 종가. ' +
-      (vru_CFG.addPool? '적립·인출 금액은 Pool에도 함께 넣습니다.' : 'Pool은 적립·인출 없이 그대로 둡니다.');
+    hint.innerHTML = bul([
+      ['▪', '사이클 갱신식 — <code>' + f + '</code>'],
+      ['▸', 'E = 보유 수량 × 갱신일 종가'],
+      ['◦', vru_CFG.addPool ? '적립·인출 금액은 Pool에도 함께 넣습니다.' : 'Pool은 적립·인출 없이 그대로 둡니다.']
+    ]);
   }
 }
 
@@ -9034,7 +9153,11 @@ function vru_openBookEdit(){
   $('vrModal').innerHTML = `
     <h3>장부 수정</h3>
     <div class="sub">${vru_P.symbol} · ${esc(vru_P.name||'')}</div>
-    <p class="hint" style="margin:0 0 10px">V·Pool·보유 수량·평단을 직접 고치는 창입니다. <b>[저장]</b>을 누르면 지금 시점이 새 기준이 되어 사다리가 다시 계산됩니다. 실제 주문은 나가지 않습니다.</p>
+    <div class="hint" style="margin:0 0 10px"><ul class="blist">
+      <li><i>▪</i><span>V·Pool·보유 수량·평단을 직접 고치는 창입니다.</span></li>
+      <li><i>▸</i><span><b>[저장]</b>을 누르면 지금 시점이 새 기준이 되어 사다리가 다시 계산됩니다.</span></li>
+      <li><i>◦</i><span>실제 주문은 나가지 않습니다.</span></li>
+    </ul></div>
     <div class="grid2">
       <label class="f">V값 ($)<input id="mb_V" inputmode="decimal" value="${vru_P.V? Math.round(vru_P.V*100)/100 : ''}"></label>
       <label class="f">Pool ($, 음수 허용)<input id="mb_pool" inputmode="decimal" value="${vru_P.pool? Math.round(vru_P.pool*100)/100 : ''}"></label>
@@ -9435,7 +9558,10 @@ function vru_openTradeEdit(id){
   $('vrModal').innerHTML = `
     <h3>체결 수정</h3>
     <div class="sub">${vru_P.symbol} · 저장하면 기준 시점부터 장부와 주문표를 다시 계산합니다.</div>
-    <p class="hint" style="margin:0 0 10px">이미 기록한 체결의 날짜·구분·수량·단가를 고치는 창입니다. 키움 계좌로 주문이 나가지 않습니다.</p>
+    <div class="hint" style="margin:0 0 10px"><ul class="blist">
+      <li><i>▪</i><span>이미 기록한 체결의 날짜·구분·수량·단가를 고치는 창입니다.</span></li>
+      <li><i>▸</i><span>키움 계좌로 주문이 나가지 않습니다.</span></li>
+    </ul></div>
     <div class="grid2">
       <label class="f">체결일<input id="te_date" type="date" value="${t.date}"></label>
       <label class="f">구분<select id="te_side">
@@ -9525,22 +9651,15 @@ vrg('btnClearLog').addEventListener('click', ()=>{
 });
 
 /* ---------- 규칙 요약 ---------- */
-$('rulesText').innerHTML = `
-<b>하루의 순서</b> — ① 이번 사이클의 V·최소/최대 밴드를 확인 ② <code>E = H × 그날 종가</code>로
-<code>E &lt; 최소밴드</code>이면 매수, <code>E &gt; 최대밴드</code>이면 매도, 둘 다 아니면 없음.<br><br>
-<b>사이클 갱신</b> — <code>V′ = V + Pool/G + 적립금 + (E − V)/(2√G)</code>.
-인출식은 적립금 자리에 <code>− 인출금</code>을 넣습니다. 거치식은 0입니다.
-최소밴드 = V × (1 − Band), 최대밴드 = V × (1 + Band).<br><br>
-<b>예약 주문표</b> — 매수는 보유 수량을 표기 단위씩 늘리며 가격 = <code>최소밴드 ÷ 직전 보유수량</code>,
-금액 = 가격 × 표기 단위. 남은 Pool(사용 한도 내)이 다음 금액보다 작으면 멈춥니다.
-매도는 보유를 표기 단위씩 줄이며 가격 = <code>최대밴드 ÷ 직전 보유수량</code>, Pool 잔액에 대금을 더합니다.<br><br>
-<b>장부</b> — 매수: A = (A×H + 금액) ÷ (H+n), fb += fee, pool −= 금액+fee.
-매도: fb ×= max(H−n,0) ÷ H, pool += 대금, H ≤ 0 이면 H·A·fb = 0.<br><br>
-<b>재계산</b> — 체결을 추가·수정·삭제하면 기준값(장부를 잡은 시점)부터 체결을 순서대로 다시 적용하고,
-그 사이의 사이클 갱신을 같은 공식으로 다시 계산합니다. 그래서 사이클을 먼저 갱신했어도
-나중에 체결을 넣으면 V·Pool·밴드·주문표가 맞춰집니다.<br><br>
-사이클 종료일은 다음 사이클 시작일 직전 평일입니다(예: 12.14 시작 → 12.25 종료).
-`;
+$('rulesText').innerHTML = bul([
+  ['▪', '<b>하루의 순서</b> — ① 이번 사이클의 V·최소/최대 밴드를 확인 ② <code>E = H × 그날 종가</code>로 <code>E &lt; 최소밴드</code>이면 매수, <code>E &gt; 최대밴드</code>이면 매도, 둘 다 아니면 없음.'],
+  ['▸', '<b>사이클 갱신</b> — <code>V′ = V + Pool/G + 적립금 + (E − V)/(2√G)</code>. 인출식은 적립금 자리에 <code>− 인출금</code>을 넣습니다. 거치식은 0입니다.'],
+  ['◦', '<b>밴드</b> — 최소밴드 = V × (1 − Band), 최대밴드 = V × (1 + Band).'],
+  ['‣', '<b>예약 주문표</b> — 매수는 보유 수량을 표기 단위씩 늘리며 가격 = <code>최소밴드 ÷ 직전 보유수량</code>, 금액 = 가격 × 표기 단위. 남은 Pool(사용 한도 내)이 다음 금액보다 작으면 멈춥니다. 매도는 보유를 표기 단위씩 줄이며 가격 = <code>최대밴드 ÷ 직전 보유수량</code>, Pool 잔액에 대금을 더합니다.'],
+  ['▹', '<b>장부</b> — 매수: A = (A×H + 금액) ÷ (H+n), fb += fee, pool −= 금액+fee. 매도: fb ×= max(H−n,0) ÷ H, pool += 대금, H ≤ 0 이면 H·A·fb = 0.'],
+  ['▫', '<b>재계산</b> — 체결을 추가·수정·삭제하면 기준값(장부를 잡은 시점)부터 체결을 순서대로 다시 적용하고, 그 사이의 사이클 갱신을 같은 공식으로 다시 계산합니다. 그래서 사이클을 먼저 갱신했어도 나중에 체결을 넣으면 V·Pool·밴드·주문표가 맞춰집니다.'],
+  ['▪', '<b>사이클 종료일</b> — 다음 사이클 시작일 직전 평일입니다(예: 12.14 시작 → 12.25 종료).']
+]);
 
 
 
@@ -9924,7 +10043,8 @@ function vru_apiStateRender(){
   if($('apiAcctMask')) $('apiAcctMask').textContent = vru_P ? vru_maskAcct(vru_P.account) : '—';
   if($('apiTokenUntil')) $('apiTokenUntil').textContent = '실행마다 Actions 러너 IP';
   if($('apiWhoHint')) $('apiWhoHint').innerHTML = vru_P
-    ? ('계좌번호는 저장소 장부에 있는 값을 <b>뒤 4자리만</b> 보여 줍니다. 이 VR에 저장한 계좌 키가 없으면 저장소 Secrets의 <b>KIWOOM_APP_KEY</b>로 실행합니다(지금은 7기 키).')
+    ? bul([['▪','계좌번호는 저장소 장부에 있는 값을 <b>뒤 4자리만</b> 보여 줍니다.'],
+           ['▸','이 VR에 저장한 계좌 키가 없으면 저장소 Secrets의 <b>KIWOOM_APP_KEY</b>로 실행합니다(지금은 7기 키).']])
     : '먼저 VR을 선택해 주세요.';
   ['btnBalance','btnRsrv','btnIp','btnUnfilled','btnPlan'].forEach(id=>{
     const b = $(id); if(b) b.disabled = !live;
@@ -10038,10 +10158,12 @@ function vru_apiPreview(p, rows, side){
   });
   return '<div class="apibox">' + blocks.join('\n\n')
     + (rows.length > 12 ? '\n\n<span class="c">… ' + (rows.length - 12) + '건 더 (같은 형식)</span>' : '') + '</div>'
-    + '<p class="apinote">키움증권 실제 기간예약 주문 API로 나가는 요청입니다(api-id ust21200 매수 / ust21201 매도, rsrv_ord_tp 2 기간예약).'
-    + (hasLoc ? ' 괴리 LOC 줄은 <b>trde_tp 30(LOC) · 예약 시작=종료=사이클 첫 거래일</b>로 나갑니다.'
-              : ' 매매구분 trde_tp 00(지정가).')
-    + ' 앱키·시크릿·계좌번호는 가렸습니다(****).</p>';
+    + '<div class="apinote"><ul class="blist">'
+    + '<li><i>▪</i><span>키움증권 실제 기간예약 주문 API로 나가는 요청입니다(api-id ust21200 매수 / ust21201 매도, rsrv_ord_tp 2 기간예약).</span></li>'
+    + (hasLoc ? '<li><i>▸</i><span>괴리 LOC 줄은 <b>trde_tp 30(LOC) · 예약 시작=종료=사이클 첫 거래일</b>로 나갑니다.</span></li>'
+              : '<li><i>▸</i><span>매매구분 trde_tp 00(지정가).</span></li>')
+    + '<li><i>◦</i><span>앱키·시크릿·계좌번호는 가렸습니다(****).</span></li>'
+    + '</ul></div>';
 }
 
 function vru_openConfirm(idxList, source, orderKind){
@@ -10074,8 +10196,10 @@ function vru_openConfirm(idxList, source, orderKind){
     $('vrModal').innerHTML = `
       <h3>당일 지정가 주문 (아직 없음)</h3>
       <div class="sub">${esc(vru_P.symbol)} · ${sideLabel}</div>
-      <p class="hint" style="margin:0 0 10px">지금 저장소 워크플로(<b>vr-manual.yml</b>)는 <b>기간 잔량 예약</b>만 보냅니다.
-        당일 지정가·행 단위 주문 모드가 없어서 이 버튼으로는 주문이 나가지 않습니다.</p>
+      <div class="hint" style="margin:0 0 10px"><ul class="blist">
+        <li><i>▪</i><span>지금 저장소 워크플로(<b>vr-manual.yml</b>)는 <b>기간 잔량 예약</b>만 보냅니다.</span></li>
+        <li><i>▸</i><span>당일 지정가·행 단위 주문 모드가 없어서 이 버튼으로는 주문이 나가지 않습니다.</span></li>
+      </ul></div>
       <div class="lines">${whole.map(r=>`<div class="line"><span>${vru_n0(r.qty)}주</span><span>@ ${vru_n2(r.price)}</span><span class="t">${vru_usd(r.qty*r.price)}</span></div>`).join('')}</div>
       <div class="kv" style="margin-top:6px"><span>기간 잔량 예약으로 보낼 주문</span><span><b>${whole.length}건 · ${vru_usd(total)}</b></span></div>
       <div class="warn">기간 잔량 예약은 이 VR의 이번 사이클(${period}) 동안 유효합니다.</div>
@@ -10415,7 +10539,10 @@ function celebrateHTML(c){
         <button class="btn line" id="celClose" type="button">닫기</button>
         <button class="btn dark" id="celReport" type="button">리포트 전체 보기</button>
       </div>
-      <p class="note">${fxi ? `환율 ${num(Math.round(fxi.rate_start),0)}→${num(Math.round(fxi.rate_end),0)}원 — 달러 손익 환산 ${krw(fxi.profit_krw_at_start)} + 환차손익 ${(fxi.fx_diff_krw>=0?'+':'')+krw(fxi.fx_diff_krw)} = 원화 최종 손익 ${krw(fxi.profit_krw)}.<br>` : ''}보유 수량이 0이 된 정산에서 자동으로 기록된 사이클이에요.</p>
+      <div class="note"><ul class="blist">
+        ${fxi ? `<li><i>₩</i><span>환율 ${num(Math.round(fxi.rate_start),0)}→${num(Math.round(fxi.rate_end),0)}원 — 달러 손익 환산 ${krw(fxi.profit_krw_at_start)} + 환차손익 ${(fxi.fx_diff_krw>=0?'+':'')+krw(fxi.fx_diff_krw)} = 원화 최종 손익 ${krw(fxi.profit_krw)}.</span></li>` : ''}
+        <li><i>▪</i><span>보유 수량이 0이 된 정산에서 자동으로 기록된 사이클이에요.</span></li>
+      </ul></div>
     </div>`;
 }
 
@@ -10805,7 +10932,11 @@ function renderSettings(){
          <div class="row"><span class="l">반자동 확인 알림</span><span>자동주문 2차 <b>${v4Times().o2}</b></span></div>
          <div class="row"><span class="l">자동 모드 정기 실행</span><span>자동주문 <b>${v4Times().o1}</b>·<b>${v4Times().o2}</b> (잔고 충분 시 바로 · 부족 시 1차 1회·2차 2회 재시도)</span></div>
          <div class="row"><span class="l">아침 정산</span><span>화~토 <b>${scheduleNow().morning_settle}</b> · 전날 체결(모든 종목)</span></div>
-         <p class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0">버튼을 누르면 그 종목만 바뀝니다. <b>반자동</b>은 자동주문 2차(${v4Times().o2}) 확인 푸시 → 확인창의 [이대로 한투 주문 실행], <b>자동</b>은 1차·2차 시각(${v4Times().o1}·${v4Times().o2})에 확인 없이 바로 주문합니다(이미 주문이 끝났으면 안심 알림).</p>`
+         <div class="hint" style="font-size:12px;color:var(--muted);line-height:1.6;margin:10px 0 0"><ul class="blist">
+           <li><i>▪</i><span>버튼을 누르면 그 종목만 바뀝니다.</span></li>
+           <li><i>▸</i><span><b>반자동</b> — 자동주문 2차(${v4Times().o2}) 확인 푸시 → 확인창의 [이대로 한투 주문 실행].</span></li>
+           <li><i>◦</i><span><b>자동</b> — 1차·2차 시각(${v4Times().o1}·${v4Times().o2})에 확인 없이 바로 주문합니다(이미 주문이 끝났으면 안심 알림).</span></li>
+         </ul></div>`
     : `<div class="row"><span class="l">종목</span><span>${MODE==='live' ? '연결된 종목이 없습니다' : '먼저 연결해 주세요'}</span></div>`;
   document.querySelectorAll('#setAutoBody [data-pfmode]').forEach(b=>{
     b.onclick = ()=>{
@@ -11308,7 +11439,11 @@ function renderVrSchedule(){
       <div class="wkchips">${chips}</div>
     </div>`;
   }).join('')
-  + `<p class="hint" style="font-size:12px;margin:10px 0 0">한국 시간(KST) 기준이에요. 요일을 바꾸면 저장한 뒤부터 그 요일에만 알림·자동 실행이 돕니다. ${(VRSTATE && VRSTATE.schedule_changed_at) ? '마지막 저장 ' + esc(stamp(VRSTATE.schedule_changed_at)) : '아직 저장한 적이 없어 기본값을 써요.'}</p>`;
+  + `<div class="hint" style="font-size:12px;margin:10px 0 0"><ul class="blist">
+    <li><i>▪</i><span>한국 시간(KST) 기준이에요.</span></li>
+    <li><i>▸</i><span>요일을 바꾸면 저장한 뒤부터 그 요일에만 알림·자동 실행이 돕니다.</span></li>
+    <li><i>◦</i><span>${(VRSTATE && VRSTATE.schedule_changed_at) ? '마지막 저장 ' + esc(stamp(VRSTATE.schedule_changed_at)) : '아직 저장한 적이 없어 기본값을 써요.'}</span></li>
+  </ul></div>`;
   const pill = $('setVrSchedPill');
   if(pill){
     pill.className = 'pill' + ((VRSTATE && VRSTATE.schedule) ? ' green' : '');
@@ -11574,7 +11709,10 @@ function renderSchedule(){
       <div class="sched-msg" id="schedmsg_${k}"></div>
     </div>`).join('')
     + `<p class="sched-win">미국 주식 주문(프리마켓 시작~정규장 마감)은 지금 <b>${w.note}</b>(한국시간) 사이에만 나갈 수 있어요 — <b>${w.name}</b> 기준이라 3월·11월에 한 시간씩 바뀝니다. 자동주문 1차·2차는 이 시간대 밖으로는 고르거나 저장할 수 없고, 아침 체결 정산은 제한이 없어요.</p>`
-    + `<p class="hint" style="font-size:12px;margin:10px 0 0">한국 시간(KST) 기준이에요. ${(STATE && STATE.schedule_changed_at) ? '마지막 저장 ' + esc(stamp(STATE.schedule_changed_at)) : '아직 저장한 적이 없어 기본값을 써요.'}</p>`;
+    + `<div class="hint" style="font-size:12px;margin:10px 0 0"><ul class="blist">
+      <li><i>▪</i><span>한국 시간(KST) 기준이에요.</span></li>
+      <li><i>▸</i><span>${(STATE && STATE.schedule_changed_at) ? '마지막 저장 ' + esc(stamp(STATE.schedule_changed_at)) : '아직 저장한 적이 없어 기본값을 써요.'}</span></li>
+    </ul></div>`;
   SCHED_ORDER_KEYS.forEach(function(k){
     const el = $('sched_' + k);
     if(!el) return;
