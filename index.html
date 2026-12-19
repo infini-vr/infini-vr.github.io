@@ -1099,8 +1099,10 @@
   #tab-vr .badge.draw{background:color-mix(in srgb, var(--buy) 12%, transparent); color:var(--buy)}
   #tab-vr .vc-name{font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
   #tab-vr .vc-refresh{font-family:var(--label); font-size:11px; font-weight:800; letter-spacing:.01em;
-    padding:3px 8px; border-radius:999px; white-space:nowrap; flex:0 0 auto; line-height:1.4}
-  #tab-vr .vc-refresh.recent{background:var(--ok); color:#fff; box-shadow:0 1px 2px rgba(23,138,91,.28)}
+    padding:3px 8px; border-radius:999px; white-space:nowrap; flex:0 0 auto; line-height:1.4;
+    border:1px solid transparent}
+  #tab-vr .vc-refresh.latest{background:#178a5b; color:#fff; box-shadow:0 1px 2px rgba(23,138,91,.32)}
+  #tab-vr .vc-refresh.recent{background:#e6f7ef; color:#13734b; border-color:#9fdac0}
   #tab-vr .vc-refresh.old{background:#eef1f6; color:var(--muted); font-weight:700}
   #tab-vr .vc-date{font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-left:auto; white-space:nowrap}
   #tab-vr .vc-v{margin:14px 0 6px}
@@ -6106,7 +6108,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v56';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v57';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -8506,7 +8508,8 @@ function vru_refreshAt(p){
   });
   return best;
 }
-function vru_refreshBadge(p){
+/* 배지 종류 — 모든 VR 중 가장 최신 1개는 7일이 지나도 .latest, 그 외 최근 7일 이내는 .recent, 나머지는 .old */
+function vru_refreshBadge(p, latestMs){
   const t = vru_refreshAt(p);
   if(!t) return '';
   const k = new Date(t.getTime() + 9*3600*1000);        /* 표시는 항상 한국 시간 */
@@ -8514,9 +8517,13 @@ function vru_refreshBadge(p){
   const dd = String(k.getUTCDate()).padStart(2,'0');
   const hh = String(k.getUTCHours()).padStart(2,'0');
   const mi = String(k.getUTCMinutes()).padStart(2,'0');
-  const recent = (Date.now() - t.getTime()) <= 48*3600*1000;
-  const txt = recent ? (mm + '/' + dd + ' ' + hh + ':' + mi + ' 갱신') : (mm + '/' + dd + ' 갱신');
-  return '<span class="vc-refresh ' + (recent ? 'recent' : 'old') + '" title="마지막 사이클 갱신 '
+  const ms = t.getTime();
+  const latest = (ms === latestMs);
+  const recent = !latest && (Date.now() - ms) <= 7*24*3600*1000;
+  const cls = latest ? 'latest' : (recent ? 'recent' : 'old');
+  const txt = latest ? ('✨ 최신 ' + mm + '/' + dd + ' ' + hh + ':' + mi + ' 갱신')
+    : (recent ? (mm + '/' + dd + ' ' + hh + ':' + mi + ' 갱신') : (mm + '/' + dd + ' 갱신'));
+  return '<span class="vc-refresh ' + cls + '" title="' + (latest ? '최신 ' : '마지막 ') + '사이클 갱신 '
     + k.getUTCFullYear() + '-' + mm + '-' + dd + ' ' + hh + ':' + mi + '">' + txt + '</span>';
 }
 function vru_renderList(){
@@ -8525,13 +8532,18 @@ function vru_renderList(){
   if(!vru_IDS.length){
     box.innerHTML = '<div class="vc-empty">아직 만든 VR이 없습니다.<br>아래 버튼으로 첫 VR을 만들어 주세요.</div>';
   } else {
+    let latestMs = -Infinity;
+    vru_IDS.forEach(id=>{
+      const t = vru_refreshAt(vru_PROFS[id]);
+      if(t && t.getTime() > latestMs) latestMs = t.getTime();
+    });
     box.innerHTML = vru_IDS.map(id=>{
       const p = vru_PROFS[id];
       return `<article class="vrcard ${id===vru_PID?'sel':''}" data-id="${id}">
         <div class="vc-top">
           <span class="badge ${vru_kindBadge(p.kind)}">${vru_kindName(p.kind)}</span>
           <span class="vc-name">${esc(p.name || '이름 없는 VR')}</span>
-          ${vru_refreshBadge(p)}
+          ${vru_refreshBadge(p, latestMs)}
           <span class="vc-date">${vru_rangeTxt(p.cycStart, p.cycEnd)}</span>
         </div>
         <div class="vc-v"><span class="lbl">V 값</span><b>${vru_usd(p.V)}</b></div>
