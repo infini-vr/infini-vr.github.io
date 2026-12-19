@@ -1092,12 +1092,16 @@
     padding:14px 14px 12px; box-shadow:var(--shadow); cursor:pointer;}
   #tab-vr .vrcard:active{transform:scale(.995)}
   #tab-vr .vrcard.sel{border:2px solid var(--ink); padding:13px 13px 11px}
-  #tab-vr .vc-top{display:flex; align-items:center; gap:8px; min-width:0}
+  #tab-vr .vc-top{display:flex; align-items:center; flex-wrap:wrap; gap:6px 8px; min-width:0}
   #tab-vr .badge{font-family:var(--label); font-size:12px; letter-spacing:.04em; padding:4px 9px;
     border-radius:7px; background:var(--leaf-bg); color:var(--leaf); white-space:nowrap;}
   #tab-vr .badge.lump{background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent)}
   #tab-vr .badge.draw{background:color-mix(in srgb, var(--buy) 12%, transparent); color:var(--buy)}
   #tab-vr .vc-name{font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #tab-vr .vc-refresh{font-family:var(--label); font-size:11px; font-weight:800; letter-spacing:.01em;
+    padding:3px 8px; border-radius:999px; white-space:nowrap; flex:0 0 auto; line-height:1.4}
+  #tab-vr .vc-refresh.recent{background:var(--ok); color:#fff; box-shadow:0 1px 2px rgba(23,138,91,.28)}
+  #tab-vr .vc-refresh.old{background:#eef1f6; color:var(--muted); font-weight:700}
   #tab-vr .vc-date{font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-left:auto; white-space:nowrap}
   #tab-vr .vc-v{margin:14px 0 6px}
   #tab-vr .vc-v .lbl{display:block; font-family:var(--label); font-size:12px; letter-spacing:.1em; color:var(--muted)}
@@ -1546,6 +1550,7 @@
   #tab-vr .vrow b{font-family:inherit; font-size:34px; font-weight:800; letter-spacing:-.04em}
   #tab-vr .pamt b{font-family:inherit; font-size:30px; font-weight:800; letter-spacing:-.04em}
   #tab-vr .vc-name{font-size:15px; font-weight:800}
+  #tab-vr .vc-refresh{font-family:inherit; font-size:11.5px; letter-spacing:0; padding:3px 9px}
   #tab-vr .vc-date{font-family:inherit; font-size:11.5px; font-weight:600}
   #tab-vr .vc-stats b,#tab-vr .pamt .now b{font-family:inherit; font-weight:700}
   #tab-vr .badge{font-family:inherit; font-size:11.5px; font-weight:700; letter-spacing:0; border-radius:999px; padding:3px 9px}
@@ -6101,7 +6106,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v55';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v56';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -8484,6 +8489,36 @@ function vru_closeConfirmAction(){
 vrg('vrcfScrim').addEventListener('click', e=>{ if(e.target === $('vrcfScrim')) vru_closeConfirmAction(); });
 
 /* ---------- 화면: 목록 ---------- */
+/* 마지막 사이클 갱신 시각 — 스냅샷 마지막 항목의 at, 없으면 실행 로그의 성공한 cycle_settle */
+function vru_refreshAt(p){
+  const snaps = (p && Array.isArray(p.snapshots)) ? p.snapshots : [];
+  if(snaps.length){
+    const t = new Date(snaps[snaps.length-1] && snaps[snaps.length-1].at);
+    if(!isNaN(t.getTime())) return t;
+  }
+  const runs = (VRSTATE && Array.isArray(VRSTATE.last_runs)) ? VRSTATE.last_runs : [];
+  let best = null;
+  runs.forEach(function(r){
+    if(!r || r.mode !== 'cycle_settle' || !r.ok || String(r.pf || '') !== String((p && p.id) || '')) return;
+    const t = new Date(r.at);
+    if(isNaN(t.getTime())) return;
+    if(!best || t.getTime() > best.getTime()) best = t;
+  });
+  return best;
+}
+function vru_refreshBadge(p){
+  const t = vru_refreshAt(p);
+  if(!t) return '';
+  const k = new Date(t.getTime() + 9*3600*1000);        /* 표시는 항상 한국 시간 */
+  const mm = String(k.getUTCMonth()+1).padStart(2,'0');
+  const dd = String(k.getUTCDate()).padStart(2,'0');
+  const hh = String(k.getUTCHours()).padStart(2,'0');
+  const mi = String(k.getUTCMinutes()).padStart(2,'0');
+  const recent = (Date.now() - t.getTime()) <= 48*3600*1000;
+  const txt = recent ? (mm + '/' + dd + ' ' + hh + ':' + mi + ' 갱신') : (mm + '/' + dd + ' 갱신');
+  return '<span class="vc-refresh ' + (recent ? 'recent' : 'old') + '" title="마지막 사이클 갱신 '
+    + k.getUTCFullYear() + '-' + mm + '-' + dd + ' ' + hh + ':' + mi + '">' + txt + '</span>';
+}
 function vru_renderList(){
   vru_IDS = vru_IDS.filter(id => !!vru_PROFS[id]);
   const box = $('vrCards');
@@ -8496,6 +8531,7 @@ function vru_renderList(){
         <div class="vc-top">
           <span class="badge ${vru_kindBadge(p.kind)}">${vru_kindName(p.kind)}</span>
           <span class="vc-name">${esc(p.name || '이름 없는 VR')}</span>
+          ${vru_refreshBadge(p)}
           <span class="vc-date">${vru_rangeTxt(p.cycStart, p.cycEnd)}</span>
         </div>
         <div class="vc-v"><span class="lbl">V 값</span><b>${vru_usd(p.V)}</b></div>
