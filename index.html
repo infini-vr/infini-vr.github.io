@@ -6241,7 +6241,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v58';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v59';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -9386,7 +9386,7 @@ async function vru_saveGoalFields(pid, vals, label){
     vru_closeModal();
     vru_toast('설정을 저장했어요.');
     return true;
-  }catch(err){ vru_writeErr(err); return false; }
+  }catch(err){ vrWriteErr(err); return false; }
 }
 
 function vru_renderBook(){
@@ -10599,7 +10599,7 @@ async function vru_writeCfg(label){
     }, label || 'vr: 공통 설정 (InfiniVR PWA)');
     VRSTATE = obj; saveCache(); vru_loadCfg();
     return true;
-  }catch(err){ vru_writeErr(err); return false; }
+  }catch(err){ vrWriteErr(err); return false; }
 }
 
 /* ── 프로필 저장 ───────────────────────────────────────────────────────── */
@@ -10635,7 +10635,7 @@ async function vru_writeProfiles(list, label){
       return st;
     }, label || 'vr: 장부 저장 (InfiniVR PWA)');
     VRSTATE = obj; saveCache();
-  }catch(err){ vru_writeErr(err); }
+  }catch(err){ vrWriteErr(err); }
 }
 async function vru_deleteProfileState(id, label){
   try{
@@ -10646,7 +10646,7 @@ async function vru_deleteProfileState(id, label){
     }, label || ('vr: VR 삭제 — ' + id));
     VRSTATE = obj; saveCache();
     return true;
-  }catch(err){ vru_writeErr(err); return false; }
+  }catch(err){ vrWriteErr(err); return false; }
 }
 
 /* 저장은 조금 모아서 한 번에 — 입력 칸을 만질 때마다 커밋하지 않는다 */
