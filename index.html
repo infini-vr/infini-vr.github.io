@@ -2220,13 +2220,13 @@
               <summary>활동 일지</summary>
               <div class="panel-body">
                 <div class="log"><table id="logTable"><thead><tr>
-                  <th>날짜</th><th>동작</th><th>cyc</th><th>H</th><th>A</th><th>Pool</th><th>V</th>
+                  <th>날짜</th><th>동작</th><th>H</th><th>A</th><th>Pool</th><th>V</th>
                 </tr></thead><tbody></tbody></table></div>
                 <div class="btnrow">
                   <button class="btn small ghost" id="btnClearLog">일지 비우기</button>
                 </div>
-                <p class="hint">일별 기록은 가이드 9절의 15칸 머리글
-                  <code>date,act,new,cyc,start,V,mn,mx,csp,bought,H,A,fb,pool,orders</code> 형식으로 내보냅니다.</p>
+                <p class="hint">일별 기록은 가이드 9절의 14칸 머리글
+                  <code>date,act,new,start,V,mn,mx,csp,bought,H,A,fb,pool,orders</code> 형식으로 내보냅니다.</p>
               </div>
             </details>
           </div>
@@ -2598,7 +2598,7 @@
             <p class="set-desc">VR별로 주문을 어떻게 낼지 정합니다.
               <button class="qm" type="button" data-help="setVrModes" aria-label="VR 주문 모드 설명 보기">!</button></p>
             <div class="set-body" id="setVrAutoBody"></div>
-            <p class="set-tip" id="setVrAutoTip">예약 실행이 <b>사이클 종료일</b>에 사이클 자동 정산 값을 읽어 정산·다음 주문을 진행합니다.</p>
+            <p class="set-tip" id="setVrAutoTip">예약 실행이 <b>사이클 종료일</b>에 자동 정산하고, 설정한 시각에 미등록 예약주문·달러 부족을 확인해 푸시로 알립니다.</p>
           </div>
 
           <!-- 포트폴리오 관리(지우기) — 무매 설정의 장부 삭제 카드와 같은 모양 -->
@@ -2614,29 +2614,12 @@
             </ul>
           </div>
 
-          <!-- 운용 · 목표 설정 (투자 방식·적립금·위험도 + 목표액·기간·누적 투자원금) -->
-          <div class="card set-card" id="setVrGoalCard">
-            <div class="set-head">
-              <h3>운용 · 목표 설정</h3>
-              <span class="pill" id="setVrGoalPill">—</span>
-            </div>
-            <div class="set-desc"><ul class="blist">
-              <li><i>▪</i><span>VR마다 <b>투자 방식(적립식·거치식·인출식)</b>과 적립금, <b>위험도(G값·밴드 폭·Pool 사용 한도)</b>, <b>목표액·기간·누적 투자원금</b>을 정합니다.</span></li>
-              <li><i>▸</i><span>G값·밴드 폭·Pool 사용 한도를 바꾸면 밴드(mn·mx)와 이번 사이클 주문표를 다시 계산합니다.</span></li>
-              <li><i>◦</i><span>사이클이 갱신되면 누적 투자원금에 적립금이 자동으로 더해집니다.</span></li>
-            </ul></div>
-            <div class="set-body" id="setVrGoalBody"></div>
-            <div class="set-btn-row">
-              <button class="btn primary" id="setVrGoalSave" type="button">설정 저장</button>
-            </div>
-          </div>
-
           <div class="card set-card">
             <div class="set-head">
               <h3>⏰ VR 알림 · 주문 시간</h3>
               <span class="pill" id="setVrSchedPill">—</span>
             </div>
-            <p class="set-desc">VR 체결 확인·사이클 갱신·예약 주문 실행 <b>시각과 요일(월~일)</b>, 켜고 끄기입니다.</p>
+            <p class="set-desc">VR 체결 확인·사이클 갱신·예약주문 누락·잔고 확인 <b>시각과 요일(월~일)</b>, 켜고 끄기입니다.</p>
             <div class="set-body" id="setVrSchedBody"></div>
             <div class="set-btn-row">
               <button class="btn primary" id="setVrSchedSave" type="button">시간 저장</button>
@@ -3374,10 +3357,10 @@ const HELP = {
       '모드는 장부마다 따로 정합니다. 반자동 장부는 정기 실행이 절대 대신 주문하지 않습니다.';
     }},
   setVrModes:{n:'VR 주문 모드 — 수동 · 반자동 · 자동',
-    d:'수동 — 예약 실행이 이 VR을 건너뜁니다. 주문·정산은 앱에서 직접 합니다.\n' +
-      '반자동 — 20:00 예약 실행이 오늘 보낼 예약주문을 계산해 알림으로 보여 주기만 하고, 전송은 앱의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.\n' +
-      '자동 — 20:00 예약 실행이 확인 없이 키움으로 예약주문을 보냅니다.\n' +
-      '사이클 자동 정산 체크 — 사이클 종료일에 정산하고 다음 사이클 주문표를 만듭니다(주문 전송과는 별개).'},
+    d:'수동 — 예약주문 누락·잔고 확인 알림에서 이 VR을 건너뜁니다. 주문·정산은 앱에서 직접 합니다.\n' +
+      '반자동 — 설정한 1차(일요일)·2차(월요일 장 전) 시각에 이번 사이클 주문표와 등록된 예약주문을 비교해 미등록 주문·달러 부족만 알려 줍니다. 전송은 앱의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.\n' +
+      '자동 — 반자동과 같은 누락·잔고 확인 알림을 받습니다. 지문인증 잠금 때문에 자동으로 주문을 보내지 않으며, 전송은 앱에서 지문·얼굴 확인 후에만 나갑니다.\n' +
+      '사이클 자동 정산 체크 — 사이클 종료일에 정산하고 다음 사이클 주문표를 만듭니다(주문 전송과는 별개).'}, 
 };
 function openHelp(key){
   const t = HELP[key];
@@ -6264,7 +6247,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v61';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v62';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -9584,7 +9567,7 @@ function vru_renderBook(){
   if(!g || !vru_P) return;
   const p = vru_P;
   const rows = [
-    ['사이클', vru_n0(p.cyc)+'회 · ' + vru_rangeTxt(p.cycStart, p.cycEnd)],
+    ['기간', vru_rangeTxt(p.cycStart, p.cycEnd)],
     ['보유 H', vru_n0(p.H)+'주'],
     ['평단 A', p.H ? '$'+p.A.toFixed(4) : '$0'],
     ['매수수수료 fb', (Number(p.fb)||0).toFixed(6)],
@@ -9707,7 +9690,8 @@ function vru_renderSheetBanner(){
     /* 본문에는 짧은 라벨만 — 자세한 안내는 옆 '!' 버튼(모바일 팝업)으로 */
     const lines = [];
     if(modeN === 'off') lines.push('이 VR은 수동 모드입니다 — 사이클이 끝나도 자동 정산·예약 전송을 하지 않습니다. 지금은 아래 버튼으로 직접 보내야 합니다.');
-    else if(modeN === 'semi') lines.push('이 VR은 반자동 모드입니다 — 20:00 예약 실행이 보낼 주문만 알림으로 알려 주고, 전송은 이 화면의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.');
+    else if(modeN === 'semi') lines.push('이 VR은 반자동 모드입니다 — 예약주문 누락·잔고 확인 알림이 미등록 주문·달러 부족을 알려 주고, 전송은 이 화면의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.');
+    else if(modeN === 'auto') lines.push('이 VR은 자동 모드입니다 — 예약주문 누락·잔고 확인 알림이 미등록 주문·달러 부족을 알려 줍니다. 지문인증 잠금 때문에 자동으로 주문을 보내지 않고, 전송은 이 화면에서 확인해야 나갑니다.');
     lines.push('주문 방식 — 기간 잔량 예약(지정가 00)입니다.');
     lines.push('괴리 구간 — 직전 종가가 매수 1줄보다 낮으면 사이클 첫 거래일 하루만 LOC(30) 한 줄을 내고, 첫 매도점이 현재가 +30%를 넘으면 이번 사이클 매도를 보류합니다. 모드와 무관하게 같은 규칙입니다.');
     lines.push('미리 체크하지 않는 것 — 예약주문은 증거금·잔고·가격제한폭을 미리 확인하지 않으므로 접수 때 거부될 수 있고, 정규장 개시 후 접수하면 익일 정규장으로 넘어갑니다.');
@@ -9757,9 +9741,9 @@ function vru_renderLog(){
   const tb = $('logTable') && $('logTable').querySelector('tbody');
   if(!tb) return;
   tb.innerHTML = (vru_LOG||[]).slice(-40).reverse().map(r=>
-    `<tr><td>${r.date}</td><td>${r.act||''}</td><td>${r.cyc}</td><td>${vru_n0(r.H)}</td>
+    `<tr><td>${r.date}</td><td>${r.act||''}</td><td>${vru_n0(r.H)}</td>
       <td>${(Number(r.A)||0).toFixed(4)}</td><td>${vru_n2(r.pool)}</td><td>${vru_n2(r.V)}</td></tr>`).join('')
-    || '<tr><td colspan="7" style="text-align:center;color:var(--muted)">기록 없음</td></tr>';
+    || '<tr><td colspan="6" style="text-align:center;color:var(--muted)">기록 없음</td></tr>';
 }
 
 function vru_renderTrades(){
@@ -9791,7 +9775,7 @@ function vru_renderSnaps(){
   const list = (vru_P.snapshots || []).slice()
     .sort((a,b2)=> (String(a.day)+String(a.at||'')).localeCompare(String(b2.day)+String(b2.at||''))).reverse();
   const rows = list.slice(0,8).map(s=>`<div class="snap">
-    <b>${s.cycleNo||''}회차</b>
+    <b>사이클 갱신</b>
     <span class="when">${dot(s.day)} 갱신</span>
     <span class="when">${vru_rangeTxt(s.preFrom||s.newFrom, s.preTo||s.newTo)} → ${vru_rangeTxt(s.newFrom, s.newTo)}</span>
     <span class="val">V ${vru_usd(s.postV)} · Pool ${vru_usd(s.postPool)}</span>
@@ -10270,7 +10254,7 @@ function vru_applyCycle(price){
   vru_CFG.rsrvStart = vru_P.cycStart; vru_CFG.rsrvEnd = vru_P.cycEnd; vru_save(vru_K.cfg, vru_CFG);
   vru_pushLog('cycle', {new:1, orders:''});
   vru_persist(); vru_fillBookInputs(); vru_recalc();
-  vru_toast('사이클 ' + vru_P.cyc + '회 · 새 밴드 ' + vru_usd(vru_P.mn) + ' ~ ' + vru_usd(vru_P.mx));
+  vru_toast('사이클 갱신 · 새 밴드 ' + vru_usd(vru_P.mn) + ' ~ ' + vru_usd(vru_P.mx));
 }
 
 /* ---------- 탭/행 ---------- */
@@ -10661,9 +10645,9 @@ vrg('btnCsv').addEventListener('click', ()=>{
   });
 });
 function vru_doCsv(){
-  const head = 'date,act,new,cyc,start,V,mn,mx,csp,bought,H,A,fb,pool,orders';
+  const head = 'date,act,new,start,V,mn,mx,csp,bought,H,A,fb,pool,orders';
   const lines = (vru_LOG||[]).map(r=>[
-    r.date, r.act, r.new||0, r.cyc, r.start||'', r.V, r.mn, r.mx, r.csp, r.bought,
+    r.date, r.act, r.new||0, r.start||'', r.V, r.mn, r.mx, r.csp, r.bought,
     r.H, r.A, r.fb, r.pool, (r.orders||'').replace(/,/g,';')
   ].join(','));
   const csv = [head].concat(lines).join('\n') + '\n';
@@ -12206,7 +12190,9 @@ function setSettingsPane(p){
 const VRS_DEFAULT = {
   fill_check:{on:true,  at:'07:00', label:'VR 체결 확인 알림', note:'전날 밤 체결을 확인해 반영'},
   cycle_alert:{on:true, at:'10:00', label:'사이클 갱신 알림', note:'사이클 종료 전 갱신 안내'},
-  reserve_run:{on:true, at:'20:00', label:'예약 주문 자동 실행·확인', note:'다음 사이클 주문표를 미리 보내기'}
+  reserve_run:{on:true, at:'20:00', label:'예약주문 누락·잔고 확인 알림', note:'미등록 주문·달러 부족 시 확인 푸시',
+    first:{on:true, at:'20:00', label:'1차 알림 (일요일)', note:'1차 확인 푸시'},
+    second:{on:true, at:'22:00', label:'2차 알림 (월요일 장 전)', note:'장 전 마지막 확인'}}
 };
 const VRS_WD_DEFAULT = {fill_check:[1,2,3,4,5], cycle_alert:[5], reserve_run:[6,0]};
 const WEEK_KO = ['월','화','수','목','금','토','일'];
@@ -12224,11 +12210,26 @@ function vrSchedNow(){
   Object.keys(VRS_DEFAULT).forEach(function(k){
     const d = VRS_DEFAULT[k], v = src[k] || {};
     const wd = wdValid(v.weekdays);
+    const on = (typeof v.on === 'boolean') ? v.on : d.on;
+    const at = schedValid(v.at) ? String(v.at) : d.at;
     out[k] = {
-      on: (typeof v.on === 'boolean') ? v.on : d.on,
-      at: schedValid(v.at) ? String(v.at) : d.at,
+      on: on,
+      at: at,
       weekdays: wd.length ? wd : VRS_WD_DEFAULT[k].slice()
     };
+    if(k === 'reserve_run'){
+      const f = (v.first && typeof v.first === 'object') ? v.first : {};
+      const s2 = (v.second && typeof v.second === 'object') ? v.second : {};
+      const slotOn = (typeof v.on === 'boolean') ? v.on : true;
+      out[k].first = {
+        on: (typeof f.on === 'boolean') ? f.on : slotOn,
+        at: schedValid(f.at) ? String(f.at) : at
+      };
+      out[k].second = {
+        on: (typeof s2.on === 'boolean') ? s2.on : slotOn,
+        at: schedValid(s2.at) ? String(s2.at) : d.second.at
+      };
+    }
   });
   return out;
 }
@@ -12237,14 +12238,39 @@ function applyVrSchedule(st, times){
   const clean = {};
   Object.keys(VRS_DEFAULT).forEach(function(k){
     const t = (times || {})[k] || {};
+    const d = VRS_DEFAULT[k];
     const wd = wdValid(t.weekdays);
-    clean[k] = { on: !!t.on, at: schedValid(t.at) ? String(t.at) : VRS_DEFAULT[k].at,
+    clean[k] = { on: !!t.on, at: schedValid(t.at) ? String(t.at) : d.at,
                  weekdays: (wd.length ? wd : VRS_WD_DEFAULT[k].slice()).sort((a,b)=>a-b) };
+    if(k === 'reserve_run'){
+      const f = (t.first && typeof t.first === 'object') ? t.first : {};
+      const s2 = (t.second && typeof t.second === 'object') ? t.second : {};
+      clean[k].first = { on: (typeof f.on === 'boolean') ? f.on : clean[k].on,
+                         at: schedValid(f.at) ? String(f.at) : clean[k].at };
+      clean[k].second = { on: (typeof s2.on === 'boolean') ? s2.on : clean[k].on,
+                          at: schedValid(s2.at) ? String(s2.at) : d.second.at };
+      clean[k].at = clean[k].first.at;     /* 옛 화면·엔진은 at·weekdays를 함께 읽는다 */
+      clean[k].weekdays = [6,0];
+    }
   });
   st.schedule = Object.assign({}, (st.schedule && typeof st.schedule === 'object') ? st.schedule : {}, clean);
   st.schedule_changed_at = kstIso();
   st.schedule_changed_by = 'infinivr-pwa';
   return st;
+}
+/* 화면에 들어 있는 VR 알림 스케줄 한 항목 — 저장·스위치 즉시 반영이 같은 값을 쓰게 한다. */
+function vrSchedDomVal(k){
+  const cur = vrSchedNow()[k];
+  if(k === 'reserve_run'){
+    const f = $('vrsch_reserve_run_first'), s2 = $('vrsch_reserve_run_second');
+    const fAt = f ? String(f.value || '') : cur.first.at;
+    const sAt = s2 ? String(s2.value || '') : cur.second.at;
+    return { on: cur.on, at: fAt, weekdays: [6,0],
+      first: { on: cur.first.on, at: fAt },
+      second: { on: cur.second.on, at: sAt } };
+  }
+  const el = $('vrsch_' + k);
+  return { on: cur.on, at: el ? String(el.value || '') : cur.at, weekdays: cur.weekdays };
 }
 function vrAutoList(){
   const raw = (VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles : [];
@@ -12280,9 +12306,9 @@ function vrModeFlags(mode){          /* state.json에 함께 적는 값 — 옛 
   return {order_mode: m, auto_order_enabled: m === 'auto'};
 }
 const VR_MODE_DESC = {
-  off:'예약 실행이 이 VR을 건너뜁니다. 주문·정산은 앱에서 직접 합니다.',
-  semi:'20:00 예약 실행이 오늘 보낼 예약주문을 계산해 알림으로 알려만 주고, 전송은 앱의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.',
-  auto:'20:00 예약 실행이 확인 없이 키움으로 예약주문을 보냅니다. 잔고가 모자라면 접수 단계에서 거부될 수 있어요.'
+  off:'예약주문 누락·잔고 확인 알림에서 이 VR을 건너뜁니다. 주문·정산은 앱에서 직접 합니다.',
+  semi:'예약주문 누락·잔고 확인 알림이 미등록 주문·달러 부족을 알려 주고, 전송은 앱의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.',
+  auto:'예약주문 누락·잔고 확인 알림이 미등록 주문·달러 부족을 알려 줍니다. 지문인증 잠금으로 자동 전송은 하지 않고, 앱에서 확인해 전송합니다.'
 };
 function renderVrSettings(){
   const live = (MODE === 'live' && !!TOKEN);
@@ -12336,11 +12362,10 @@ function renderVrSettings(){
   const tip = $('setVrAutoTip');
   if(tip){
     tip.innerHTML = live
-      ? '예약 실행이 <b>사이클 종료일</b>에 사이클 자동 정산 값을 읽어 정산·다음 주문을 진행합니다. <b>자동</b>만 20:00에 예약주문을 보내고, <b>반자동</b>은 보낼 주문을 알림으로만 알려 줍니다.'
+      ? '예약 실행이 <b>사이클 종료일</b>에 자동 정산하고, 설정한 1·2차 시각에 미등록 예약주문·달러 부족을 확인해 푸시로 알립니다. 지문인증 잠금으로 자동 주문은 보내지 않으며, 전송은 앱에서 확인해야 나갑니다.'
       : '토큰으로 연결하면 VR별 주문 모드를 바꿀 수 있어요.';
   }
   renderVrPfSettings();
-  renderVrGoalSettings();
   renderVrSchedule();
 }
 
@@ -12382,75 +12407,7 @@ function renderVrPfSettings(){
   });
 }
 
-/* VR 운용 · 목표 설정 — 투자 방식·적립금·위험도(G·밴드·Pool 한도)와 목표액·기간·누적 투자원금을 VR마다 바꿔 준다 */
-function renderVrGoalSettings(){
-  const body = $('setVrGoalBody');
-  if(!body) return;
-  const raw = (VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles
-    : ((MODE === 'sample' && vru_IDS && vru_IDS.length) ? vru_IDS.map(id=>vru_PROFS[id]).filter(Boolean)
-      : ((DATA && DATA.vr && Array.isArray(DATA.vr.profiles)) ? DATA.vr.profiles : []));
-  const list = raw.filter(p=>p && p.id);
-  const live = (MODE === 'live' && !!TOKEN);
-  const pill = $('setVrGoalPill');
-  if(pill){
-    pill.className = 'pill' + (list.length ? ' blue' : '');
-    pill.textContent = list.length ? list.length + '개' : '—';
-  }
-  body.innerHTML = list.length ? list.map(p=>{
-    const k = 'g_' + String(p.id).replace(/[^A-Za-z0-9_]/g, '_');
-    return `<div class="vrgoal-row" data-gpid="${esc(p.id)}">
-      <div class="vrgoal-h"><b>${esc(p.name || p.id)}</b><span class="sym">${esc(p.symbol || '')}</span></div>
-      ${vru_goalFormHtml(p, k, live ? '' : 'disabled')}
-    </div>`;
-  }).join('') : `<div class="row"><span class="l">VR</span><span>${MODE === 'live' ? '연결된 VR이 없습니다' : '먼저 연결해 주세요'}</span></div>`;
-  body.querySelectorAll('.vrgoal-row').forEach(row=>{
-    const k = 'g_' + String(row.dataset.gpid || '').replace(/[^A-Za-z0-9_]/g, '_');
-    vru_bindGoalForm(k, live);
-  });
-  if($('setVrGoalSave')) $('setVrGoalSave').disabled = !live;
-}
-async function saveVrGoalSettings(){
-  if(MODE === 'sample'){ toast('미리보기 모드에서는 저장할 수 없어요.'); return; }
-  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
-  const body = $('setVrGoalBody'); if(!body) return;
-  const out = {};
-  let bad = false;
-  body.querySelectorAll('.vrgoal-row').forEach(row=>{
-    const pid = row.dataset.gpid;
-    const k = 'g_' + String(pid).replace(/[^A-Za-z0-9_]/g, '_');
-    const c = vru_goalValsFromEls(k);
-    if(c.err){ bad = true; toast(c.err); return; }
-    out[pid] = c;
-  });
-  if(bad || !Object.keys(out).length) return;
-  const curList = (VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles : [];
-  const items = Object.keys(out).map(function(pid){
-    const cur = curList.find(x=>x && String(x.id) === String(pid)) || vru_PROFS[pid] || {};
-    return {pid:pid, name:cur.name || pid, symbol:cur.symbol || '', before:cur, vals:out[pid]};
-  });
-  const ok = await vru_goalConfirmAsk(items);
-  if(!ok) return;                 /* 취소: 저장하지 않고 설정 화면의 입력값을 그대로 둔다 */
-  try{
-    const obj = await ghWriteJson('vr/state.json', (st)=>{
-      (st.profiles || []).forEach(raw=>{
-        if(raw && out[raw.id]){
-          const np = Object.assign({}, raw);
-          vru_applyGoalVals(np, out[raw.id]);
-          Object.assign(raw, np);
-        }
-      });
-      st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
-      return st;
-    }, 'vr: 운용·목표 설정 (InfiniVR PWA)');
-    VRSTATE = obj; saveCache();
-    vru_loadCfg(); vru_refreshFromState();
-    if(vru_PID && vru_PROFS[vru_PID]){ vru_P = vru_PROFS[vru_PID]; vru_fillBookInputs(); }
-    renderVrSettings();
-    if(vru_P) vru_recalc();
-    toast('운용·목표 설정을 저장했어요.');
-  }catch(err){ vrWriteErr(err); }
-}
-
+/* 운용 · 목표 설정은 VR 장부 상세 [요약·분석] 맨 아래의 인라인 카드(vru_renderGoalSet) 하나만 둔다. */
 /* VR 삭제 — 확인 모달을 거쳐 vr/state.json의 profiles[]에서 그 VR만 뺀다.
    지금 보고 있던 VR이면 남은 첫 VR로 바꾸고 화면을 다시 그린다. */
 function vrPfDeleteAsk(id){
@@ -12533,7 +12490,7 @@ function renderVrSchedule(){
   if(!body) return;
   const s = vrSchedNow();
   const live = (MODE === 'live' && !!TOKEN);
-  body.innerHTML = Object.keys(VRS_DEFAULT).map(function(k){
+  const simpleRow = function(k){
     const d = VRS_DEFAULT[k], cur = s[k];
     const chips = WEEK_KO.map(function(name, i){
       const on = cur.weekdays.indexOf(i) >= 0;
@@ -12548,6 +12505,30 @@ function renderVrSchedule(){
       <input type="time" class="sched-t" id="vrsch_${k}" value="${cur.at}" step="60" aria-label="${esc(d.label)} 실행 시각" ${live?'':'disabled'}>
       <div class="wkchips">${chips}</div>
     </div>`;
+  };
+  const reserveRow = function(){
+    const d = VRS_DEFAULT.reserve_run, cur = s.reserve_run;
+    const slotRows = ['first','second'].map(function(sk){
+      const sd = d[sk], q = cur[sk];
+      const day = sk === 'first' ? '일요일' : '월요일 장 전';
+      return `<div class="sched-row wk" style="padding-left:14px">
+        <span class="sched-l"><b>${esc(sd.label)}</b><span class="small" data-vrnote="reserve_run:${sk}">${esc(day)} ${esc(q.at)} · ${esc(sd.note)}</span></span>
+        <button type="button" class="ao-sw ${q.on?'on':'off'}" data-vrslot="reserve_run:${sk}" role="switch"
+          aria-checked="${q.on?'true':'false'}" aria-label="${esc(d.label)} ${sk==='first'?'1차':'2차'}" ${live?'':'disabled'}>
+          <i></i><b>${q.on?'ON':'OFF'}</b></button>
+        <input type="time" class="sched-t" id="vrsch_reserve_run_${sk}" value="${q.at}" step="60"
+          aria-label="${esc(d.label)} ${sk==='first'?'1차':'2차'} 시각" ${live?'':'disabled'}>
+      </div>`;
+    }).join('');
+    return `<div class="sched-row wk">
+      <span class="sched-l"><b>${esc(d.label)}</b><span class="small">${esc(d.note)} · 전체 ${cur.on?'ON':'OFF'}</span></span>
+      <button type="button" class="ao-sw ${cur.on?'on':'off'}" data-vrsch="reserve_run" role="switch"
+        aria-checked="${cur.on?'true':'false'}" aria-label="${esc(d.label)} 전체" ${live?'':'disabled'}>
+        <i></i><b>${cur.on?'ON':'OFF'}</b></button>
+    </div>${slotRows}`;
+  };
+  body.innerHTML = Object.keys(VRS_DEFAULT).map(function(k){
+    return k === 'reserve_run' ? reserveRow() : simpleRow(k);
   }).join('')
   + `<div class="hint" style="font-size:12px;margin:10px 0 0"><ul class="blist">
     <li><i>▪</i><span>한국 시간(KST) 기준이에요.</span></li>
@@ -12564,10 +12545,21 @@ function renderVrSchedule(){
   body.querySelectorAll('[data-vrsch]').forEach(function(b){
     b.onclick = function(){
       const k = b.dataset.vrsch;
-      const cur = vrSchedNow()[k];
       if(!(MODE === 'live' && TOKEN)){ toast(MODE==='sample' ? '미리보기 모드에서는 바꿀 수 없어요.' : '토큰으로 연결해 주세요.'); return; }
-      const el = $('vrsch_' + k);
-      saveVrScheduleFromDom({ [k]: { on: !cur.on, at: el ? el.value : cur.at, weekdays: cur.weekdays } }, true);
+      const dom = vrSchedDomVal(k);
+      dom.on = !dom.on;
+      saveVrScheduleFromDom({ [k]: dom }, true);
+    };
+  });
+  body.querySelectorAll('[data-vrslot]').forEach(function(b){
+    b.onclick = function(){
+      if(!(MODE === 'live' && TOKEN)){ toast(MODE==='sample' ? '미리보기 모드에서는 바꿀 수 없어요.' : '토큰으로 연결해 주세요.'); return; }
+      const parts = String(b.dataset.vrslot).split(':');
+      const k = parts[0], sk = parts[1];
+      const dom = vrSchedDomVal(k);
+      if(!dom[sk]) return;
+      dom[sk].on = !dom[sk].on;
+      saveVrScheduleFromDom({ [k]: dom }, true);
     };
   });
   body.querySelectorAll('[data-vrwd]').forEach(function(b){
@@ -12576,16 +12568,25 @@ function renderVrSchedule(){
       const parts = String(b.dataset.vrwd).split(':');
       const k = parts[0], i = Number(parts[1]);
       const cur = vrSchedNow()[k];
+      const dom = vrSchedDomVal(k);
       const wd = cur.weekdays.indexOf(i) >= 0
         ? cur.weekdays.filter(n=>n !== i) : cur.weekdays.concat([i]).sort((a,b2)=>a-b2);
       if(!wd.length){ toast('요일은 하루 이상 골라 주세요.'); return; }
-      const el = $('vrsch_' + k);
-      saveVrScheduleFromDom({ [k]: { on: cur.on, at: el ? el.value : cur.at, weekdays: wd } }, true);
+      dom.weekdays = wd;
+      saveVrScheduleFromDom({ [k]: dom }, true);
     };
   });
   body.querySelectorAll('input[type=time][id^=vrsch_]').forEach(function(el){
     el.onchange = function(){ /* 저장 버튼으로 반영 — 바꾼 시각은 아래 문구에 바로 보인다 */
-      const k = el.id.replace('vrsch_', '');
+      const id = el.id.replace('vrsch_', '');
+      if(id.indexOf('reserve_run_') === 0){
+        const sk = id.slice('reserve_run_'.length);
+        const note = body.querySelector('[data-vrnote="reserve_run:' + sk + '"]');
+        const day = sk === 'first' ? '일요일' : '월요일 장 전';
+        if(note) note.textContent = day + ' ' + (el.value || s.reserve_run[sk].at) + ' · ' + VRS_DEFAULT.reserve_run[sk].note;
+        return;
+      }
+      const k = id;
       const note = body.querySelector('[data-vrnote="' + k + '"]');
       const cur = vrSchedNow()[k];
       if(note) note.textContent = '매주 ' + wdText(cur.weekdays) + ' ' + (el.value || cur.at) + ' · ' + VRS_DEFAULT[k].note;
@@ -12596,14 +12597,19 @@ function renderVrSchedule(){
 async function saveVrScheduleFromDom(patch, quick){
   if(MODE === 'sample'){ toast('미리보기 모드에서는 저장할 수 없어요.'); return; }
   if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
-  const cur = vrSchedNow();
   const times = {};
   Object.keys(VRS_DEFAULT).forEach(function(k){
     if(patch && patch[k]){ times[k] = patch[k]; return; }
-    const el = $('vrsch_' + k);
-    times[k] = { on: cur[k].on, at: el ? el.value : cur[k].at, weekdays: cur[k].weekdays };
+    times[k] = vrSchedDomVal(k);
   });
-  const bad = Object.keys(times).filter(k=>!schedValid(times[k].at));
+  const bad = [];
+  Object.keys(times).forEach(function(k){
+    if(!schedValid(times[k].at)) bad.push(k);
+    if(k === 'reserve_run'){
+      if(!times[k].first || !schedValid(times[k].first.at)) bad.push(k);
+      if(!times[k].second || !schedValid(times[k].second.at)) bad.push(k);
+    }
+  });
   if(bad.length){ toast('시각을 HH:MM 형식으로 넣어 주세요.'); return; }
   if(!quick && bioOn() && !(await bioGuard())) return;
   try{
@@ -12912,23 +12918,33 @@ $('setSchedReset').onclick = ()=>{
 document.querySelectorAll('#setSeg button').forEach(b=>{ b.onclick = ()=>setSettingsPane(b.dataset.s); });
 $('setVrSchedSave').onclick = ()=>{
   const times = {};
-  Object.keys(VRS_DEFAULT).forEach(function(k){
-    const el = $('vrsch_' + k);
-    const cur = vrSchedNow()[k];
-    times[k] = { on: cur.on, at: el ? el.value : cur.at, weekdays: cur.weekdays };
+  Object.keys(VRS_DEFAULT).forEach(function(k){ times[k] = vrSchedDomVal(k); });
+  const bad = [];
+  Object.keys(times).forEach(function(k){
+    if(!schedValid(times[k].at)) bad.push(k);
+    if(k === 'reserve_run'){
+      if(!times[k].first || !schedValid(times[k].first.at)) bad.push(k);
+      if(!times[k].second || !schedValid(times[k].second.at)) bad.push(k);
+    }
   });
-  const bad = Object.keys(times).filter(k=>!schedValid(times[k].at));
   if(bad.length){ toast('시각을 HH:MM 형식으로 넣어 주세요.'); return; }
   saveVrScheduleFromDom(times, false);
 };
 $('setVrSchedReset').onclick = ()=>{
   Object.keys(VRS_DEFAULT).forEach(function(k){
-    const el = $('vrsch_' + k);
-    if(el) el.value = VRS_DEFAULT[k].at;
+    const d = VRS_DEFAULT[k];
+    if(k === 'reserve_run'){
+      ['first','second'].forEach(function(sk){
+        const el = $('vrsch_reserve_run_' + sk);
+        if(el) el.value = d[sk].at;
+      });
+    } else {
+      const el = $('vrsch_' + k);
+      if(el) el.value = d.at;
+    }
   });
   toast('기본값을 채웠어요. 저장을 눌러 적용하세요.');
 };
-if($('setVrGoalSave')) $('setVrGoalSave').onclick = ()=>saveVrGoalSettings();
 $('setBioBtn').onclick = ()=>openBioModal();
 $('setLockNow').onclick = ()=>lockNow();
 if($('orderKeySave')) $('orderKeySave').onclick = ()=>{
