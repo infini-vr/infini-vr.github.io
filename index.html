@@ -816,11 +816,14 @@
     .sched-row .ao-sw{margin-left:0}
     .sched-t{width:120px}
   }
-  .vrset-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px dashed #eceef3;flex-wrap:wrap}
-  .vrset-row:first-of-type{border-top:0}
-  .vrset-row .ao-modes{margin-left:auto}
-  .vrcyc{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
-    padding-top:9px;margin-top:3px;border-top:1px dashed #eceef3}
+  /* VR 기수별 카드 — 기수마다 독립된 박스 안에 기수 정보 · 주문 모드 · 사이클 자동 정산을 함께 묶는다 */
+  #setVrAutoBody .vrset-list{display:flex;flex-direction:column;gap:12px;margin-bottom:10px}
+  #setVrAutoBody .vrset-row{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:13px 14px;
+    border:1px solid var(--line);border-radius:14px;background:#f7f9fc}
+  #setVrAutoBody .vrset-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  #setVrAutoBody .vrset-row .ao-modes{margin-left:auto}
+  #setVrAutoBody .vrcyc{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding-top:10px;margin-top:0;border-top:1px dashed #dfe4ec}
   .vrcyc-l{display:flex;flex-direction:column;gap:3px;min-width:0}
   .vrcyc-l b{font-size:13.5px;font-weight:800;color:var(--ink)}
   .vrcyc-l .small{font-size:11.5px;color:var(--muted)}
@@ -1781,9 +1784,11 @@
   #tab-vr .angbar{position:absolute; left:0; height:8px; border-radius:0 5px 5px 0}
   #tab-vr .angbar.now{top:4px; background:#f0c419}
   #tab-vr .angbar.plan{bottom:4px; background:#a8846a}
-  #tab-vr .anglab{display:flex; gap:12px; margin-top:6px; font-size:11px; font-weight:800}
-  #tab-vr .anglab .now{color:#a58000}
-  #tab-vr .anglab .plan{color:#8b6a52}
+  #tab-vr .anglab{display:flex; gap:12px; margin-top:6px; font-size:11px; font-weight:800; color:#31353d}
+  #tab-vr .anglab span{display:inline-flex; align-items:center; gap:5px}
+  #tab-vr .anglab i{display:inline-block; width:14px; height:8px; border-radius:2px}
+  #tab-vr .anglab .now i{background:#f0c419}
+  #tab-vr .anglab .plan i{background:#a8846a}
   #tab-vr .angtxt{margin:12px 0 0; text-align:center; font-size:13.5px; font-weight:800; letter-spacing:-.01em}
   #tab-vr .angtxt b{color:#6b46c1; font-size:15px}
   #tab-vr .angstats{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
@@ -1995,20 +2000,14 @@
     <div class="poolcard" id="poolCard"></div>
 
     <nav class="vrtabs" role="tablist" aria-label="VR 화면 전환" id="vrViewTabs">
-      <button type="button" role="tab" data-vrview="analysis" aria-selected="true">📊 요약 · 분석</button>
-      <button type="button" role="tab" data-vrview="order" aria-selected="false">주문표 · 거래내역</button>
+      <button type="button" role="tab" data-vrview="order" aria-selected="true">주문표 · 거래내역</button>
+      <button type="button" role="tab" data-vrview="analysis" aria-selected="false">📊 요약 · 분석</button>
       <button type="button" class="vrtabset" id="btnVrQuickSet" aria-label="목표·모드 설정" title="목표 · 모드 설정">⚙</button>
     </nav>
-    <div id="vrAnalysis" class="anwrap"></div>
+    <div id="vrAnalysis" class="anwrap" hidden></div>
     <div id="vrGoalSet" class="anwrap" hidden></div>
 
     <div id="vrOrderPane">
-    <div class="duo">
-      <button id="btnGoSheet">예약 주문표</button>
-      <button class="ghost" id="btnGoLog">거래 내역</button>
-    </div>
-    <div class="setcard" id="setCard"></div>
-
     <div class="cols">
       <div class="left" id="sheetSec">
         <nav class="tabs" role="tablist">
@@ -6247,7 +6246,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v62';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v63';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -8782,7 +8781,8 @@ function vru_renderDetail(){
     ${due? `<div class="due"><span>사이클 갱신 시점이 지났습니다 (${md(p.cycEnd)} 종료)</span>
       <button class="btn small" id="btnDueRefresh">갱신</button></div>` : ''}`;
 
-  $('setCard').innerHTML = `
+  const scEl = $('setCard');
+  if(scEl) scEl.innerHTML = `
     <div class="phead" style="margin-bottom:10px"><span class="t">설정 정보</span>
       <button class="pencil" id="btnSetEdit" aria-label="설정 수정">✎</button></div>
     <div class="setgrid">
@@ -8802,7 +8802,7 @@ function vru_renderDetail(){
 }
 
 /* ═══════════ VR 요약 · 분석 — Pool 정리 · 누적 정리 · 밴드 추이 · 계좌 상황 · 계획과 현재 ═══════════ */
-let vru_DTAB = 'analysis';       /* 'analysis' 요약·분석 | 'order' 주문표·거래내역 */
+let vru_DTAB = 'order';          /* 'order' 주문표·거래내역 | 'analysis' 요약·분석 */
 let vru_PRICE_EDIT = false;      /* 현재가 입력칸(l_price)을 사용자가 직접 바꿨는지 */
 
 function vru_setDtab(t){
@@ -9097,14 +9097,36 @@ function vru_renderAnalysis(){
     ${cumChart ? vru_anLegend([{name:'계좌총액', color:'#e03a3a'}, {name:'투자원금', color:'#15171c', dash:true}]) : '<div class="ancap">사이클이 갱신되면 주차별 추이 그래프가 쌓입니다.</div>'}
   </section>`;
 
-  /* ③ 밴드 추이 */
-  const bLabels = hist.map(h=>String(h.week));
-  const bEval = hist.map(h=>Number(h.eval)||0);
-  const bMn = hist.map(h=>Number(h.mn));
-  const bMx = hist.map(h=>Number(h.mx));
+  /* ③ 밴드 추이 — 각 주차의 평가금과 '그 기간에 실제 적용된 밴드'(v_used ± band)를 나란히 그리고,
+     맨 오른쪽에 다음 사이클의 새 밴드(p.mn~p.mx)를 평가금 없이(null) 한 칸 더 이어 붙인다. */
+  const bandW = Number(p.band) || 0.15;
+  const bLabels = [], bEval = [], bMn = [], bMx = [];
+  hist.forEach(h=>{
+    bLabels.push(String(h.week));
+    bEval.push(Number(h.eval) || 0);
+    const vu = Number(h.v_used);
+    if(h.v_used != null && h.v_used !== '' && isFinite(vu) && vu > 0){
+      bMn.push(vru_pyRound(vu * (1 - bandW), 2));
+      bMx.push(vru_pyRound(vu * (1 + bandW), 2));
+    } else {
+      bMn.push(Number(h.mn));
+      bMx.push(Number(h.mx));
+    }
+  });
   const lastH = hist.length ? hist[hist.length-1] : null;
   if(lastH && live.E > 0 && Math.abs(live.E - (Number(lastH.eval)||0)) > Math.max(1, (Number(lastH.eval)||0)*0.005)){
-    bLabels.push('지금'); bEval.push(live.E); bMn.push(Number(p.mn)); bMx.push(Number(p.mx));
+    bLabels.push('지금'); bEval.push(live.E);
+    const cMn = Number(p.mn), cMx = Number(p.mx);
+    bMn.push(isFinite(cMn) && cMn > 0 ? cMn : Number(lastH.mn));
+    bMx.push(isFinite(cMx) && cMx > 0 ? cMx : Number(lastH.mx));
+  }
+  /* 다음 사이클의 새 밴드 한 칸 — 평가금은 null이라 빨간 선은 마지막 주차/지금에서 멈추고 보라 점선만 뻗는다 */
+  const nxMn = Number(p.mn), nxMx = Number(p.mx);
+  const addMn = (isFinite(nxMn) && nxMn > 0) ? nxMn : (lastH ? Number(lastH.mn) : NaN);
+  const addMx = (isFinite(nxMx) && nxMx > 0) ? nxMx : (lastH ? Number(lastH.mx) : NaN);
+  if(isFinite(addMn) && isFinite(addMx)){
+    bLabels.push('다음'); bEval.push(null);
+    bMn.push(vru_pyRound(addMn, 2)); bMx.push(vru_pyRound(addMx, 2));
   }
   const bandChart = bLabels.length > 1 ? vru_anLineChart({
     labels: bLabels,
@@ -9126,6 +9148,7 @@ function vru_renderAnalysis(){
     <div class="ancard-h"><h4>밴드 추이</h4><small>${lastH ? lastH.week + '주차까지' : ''}</small></div>
     ${bandChart}
     ${bandChart ? vru_anLegend([{name:'평가금', color:'#e03a3a'}, {name:'최소 밴드', color:'#6b46c1', dash:true}, {name:'최대 밴드', color:'#6b46c1', dash:true}]) : ''}
+    ${bandChart ? `<div class="ancap">각 주차의 밴드는 그 기간에 적용된 V의 ±${vru_pctOrd(bandW)} 범위이고, 맨 오른쪽 한 칸은 다음 사이클의 새 밴드입니다.</div>` : ''}
     <div class="anscrolly">
       <table class="antable">
         <thead><tr><th>주차</th><th>V값</th><th>최소</th><th>최대</th><th>거래액</th><th>처음 Pool</th><th>마지막 Pool</th></tr></thead>
@@ -9134,30 +9157,44 @@ function vru_renderAnalysis(){
     </div>
   </section>`;
 
-  /* ④ 계좌 상황 · 다음 V 계산 */
+  /* ④ 계좌 상황 · 직전 사이클 정산 · 다음 사이클 예상 V */
   const gnum = Math.max(1, Number(p.g)||10);
   const Vcur = Number(p.V)||0;
   const poolNow = Number(p.pool)||0;
   const nextV = (live.price > 0 && Vcur >= 0) ? (Vcur + poolNow/gnum + depSigned + (live.E - Vcur)/(2*Math.sqrt(gnum))) : null;
   const effTxt = live.H > 0 ? ('$' + live.eff.toFixed(3)) : '—';
   const depLabel = depSigned < 0 ? '인출금' : '추가금';
+  const lastH4 = hist.length ? hist[hist.length-1] : null;
+  const prevV = lastH4 ? Number(lastH4.v_used) : NaN;
+  const closedPool = (pl.end != null && isFinite(Number(pl.end))) ? Number(pl.end) : null;
+  const prevDep = (lastH4 && lastH4.deposit != null) ? Math.abs(Number(lastH4.deposit)||0) : depAbs;
+  const settleHtml = (lastH4 && isFinite(prevV) && prevV > 0 && closedPool != null) ? `
+    <div class="ancard-h" style="margin-top:16px"><h4>직전 사이클 정산</h4><small>${lastH4.week ? lastH4.week + '주차' : ''} · 이미 반영된 확정 V</small></div>
+    <div class="anrow"><span class="k">직전 V</span><span class="v">${vru_usd(prevV)}</span></div>
+    <div class="anrow"><span class="k">마감 Pool <small>(적립 전)</small></span><span class="v">${vru_usd(closedPool)}</span></div>
+    <div class="anrow"><span class="k">${depLabel}</span><span class="v">${vru_n0(prevDep)}</span></div>
+    <div class="anrow"><span class="k">정산 때 평가금 E</span><span class="v">${vru_usd(lastH4.eval)}</span></div>
+    <div class="anrow tot"><span class="k">확정 V <small>(현재 V)</small></span><span class="v pu">${vru_usd(Vcur)}</span></div>
+    <div class="ancap">확정 V = 직전 V + 마감 Pool/G + ${depLabel} + (E − 직전 V) / 2√G</div>` : '';
   const acctHtml = `
   <section class="ancard" id="anAcct">
     <div class="ancard-h"><h4>계좌 상황</h4><small>${live.priceSrc ? live.priceSrc + ' 기준' + (live.priceDate ? ' · ' + md(live.priceDate) : '') : ''}</small></div>
     <div class="anrow"><span class="k">${sym} 종가</span><span class="v">${live.price > 0 ? vru_usd(live.price) : '—'}</span></div>
     <div class="anrow"><span class="k">보유 개수</span><span class="v">${vru_n0(live.H)}주</span></div>
     <div class="anrow tot"><span class="k">보유 평가금</span><span class="v em">${vru_usd(live.E)}</span></div>
-    <div class="anrow"><span class="k">마지막 Pool</span><span class="v">${vru_usd(poolNow)}</span></div>
+    <div class="anrow"><span class="k">직전 사이클 마감 Pool${pl.week ? ` <small>(${pl.week}주차)</small>` : ''}</span><span class="v">${closedPool != null ? vru_usd(closedPool) : '—'}</span></div>
+    <div class="anrow"><span class="k">현재 Pool <small>(적립 포함)</small></span><span class="v">${vru_usd(poolNow)}</span></div>
     <div class="anrow"><span class="k">${sym} 실효평단 <small>(매수금 − 매도금) ÷ 개수</small></span><span class="v">${effTxt}</span></div>
     <div class="ancap">* 증권사 어플에 표기된 평단과 다릅니다</div>
-    <div class="ancard-h" style="margin-top:16px"><h4>다음 V 계산</h4><small>지금 종가로 갱신하면</small></div>
-    <div class="anrow"><span class="k">마지막 평가금 E</span><span class="v">${vru_usd(live.E)}</span></div>
-    <div class="anrow"><span class="k">직전 V</span><span class="v pu">${vru_usd(Vcur)}</span></div>
-    <div class="anrow"><span class="k">마지막 Pool</span><span class="v">${vru_usd(poolNow)}</span></div>
-    <div class="anrow"><span class="k">${depLabel}</span><span class="v">${vru_n0(depAbs)}</span></div>
+    ${settleHtml}
+    <div class="ancard-h" style="margin-top:16px"><h4>다음 사이클 예상 V</h4><small>2주 뒤 · 지금 종가 기준</small></div>
+    <div class="anrow"><span class="k">현재 V</span><span class="v pu">${vru_usd(Vcur)}</span></div>
+    <div class="anrow"><span class="k">현재 Pool <small>(적립 포함)</small></span><span class="v">${vru_usd(poolNow)}</span></div>
+    <div class="anrow"><span class="k">현재 평가금 E <small>${vru_n0(live.H)}주 × ${vru_usd(live.price)}</small></span><span class="v">${vru_usd(live.E)}</span></div>
+    <div class="anrow"><span class="k">다음 사이클 ${depLabel}</span><span class="v">${vru_n0(depAbs)}</span></div>
     <div class="anrow"><span class="k">G</span><span class="v">${vru_n0(gnum)}</span></div>
-    <div class="anrow tot"><span class="k">예상 다음 V</span><span class="v pu" style="font-size:16px">${nextV != null ? vru_usd(nextV) : '—'}</span></div>
-    <div class="ancap">V₂ = V + Pool/G + 추가금 + (E − V) / 2√G</div>
+    <div class="anrow tot"><span class="k">예상 다음 V <small>(2주 뒤)</small></span><span class="v pu" style="font-size:16px">${nextV != null ? vru_usd(nextV) : '—'}</span></div>
+    <div class="ancap">예상 V = 현재 V + 현재 Pool/G + ${depLabel} + (E − 현재 V) / 2√G${depSigned > 0 ? `<br>현재 Pool(${vru_usd(poolNow)})에는 이번 사이클 적립금 ${vru_usd0(depAbs)}이 이미 들어 있고, 2주 뒤 갱신 때 다음 사이클 적립금 ${vru_usd0(depAbs)}이 한 번 더 더해집니다.` : ''}</div>
   </section>`;
 
   /* ⑤ 계획과 현재 */
@@ -9187,7 +9224,7 @@ function vru_renderAnalysis(){
         <div class="angbar now" style="width:${nowPct.toFixed(2)}%"></div>
         <div class="angbar plan" style="width:${planPct.toFixed(2)}%"></div>
       </div>
-      <div class="anglab"><span class="now">▬ 현재</span><span class="plan">▬ 계획</span></div>
+      <div class="anglab"><span class="now"><i></i>현재</span><span class="plan"><i></i>계획</span></div>
       <div class="angtxt">&lt; ${txt} &gt;</div>
       <div class="angstats">
         <div><span>오늘 기준 계획 금액</span><b>${vru_usd0(plan.planNow)}</b></div>
@@ -10151,13 +10188,6 @@ vrg('dMenu').addEventListener('click', e=>{
   else if(m === 'cycle') vru_doCycleRefresh();
   else if(m === 'sheetreset') vru_confirmSheetReset();
   else if(m === 'del') vru_confirmDelete();
-});
-vrg('btnGoSheet').addEventListener('click', ()=>{
-  const sec = $('sheetSec'); if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
-});
-vrg('btnGoLog').addEventListener('click', ()=>{
-  const sec = $('vrTradesSec') || $('pnlLog');
-  if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
 });
 vrg('vrViewTabs').addEventListener('click', e=>{
   const b = e.target && e.target.closest ? e.target.closest('[data-vrview]') : null;
@@ -12307,8 +12337,8 @@ function vrModeFlags(mode){          /* state.json에 함께 적는 값 — 옛 
 }
 const VR_MODE_DESC = {
   off:'예약주문 누락·잔고 확인 알림에서 이 VR을 건너뜁니다. 주문·정산은 앱에서 직접 합니다.',
-  semi:'예약주문 누락·잔고 확인 알림이 미등록 주문·달러 부족을 알려 주고, 전송은 앱의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.',
-  auto:'예약주문 누락·잔고 확인 알림이 미등록 주문·달러 부족을 알려 줍니다. 지문인증 잠금으로 자동 전송은 하지 않고, 앱에서 확인해 전송합니다.'
+  semi:'예약주문 누락·잔고 부족 푸시 알림만 보내고, 자동으로 주문을 보내지 않습니다. 지문인증 잠금으로 전송되지 않아 앱에서 직접 확인하고 전송합니다.',
+  auto:'지금은 반자동과 같습니다 — 예약주문 누락·잔고 부족 푸시 알림만 보내고, 지문인증 잠금으로 자동 전송하지 않아 앱에서 직접 확인하고 전송합니다.'
 };
 function renderVrSettings(){
   const live = (MODE === 'live' && !!TOKEN);
@@ -12324,12 +12354,14 @@ function renderVrSettings(){
   const body = $('setVrAutoBody');
   if(body){
     body.innerHTML = list.length
-      ? list.map(p=>`<div class="vrset-row">
-          <span class="vrset-l"><b>${esc(p.name)}</b>
-            <span class="small">${esc(p.symbol || '')}${p.account ? ' · ' + esc(p.account) : ''} · ${num(p.H,0)}주${p.cycEnd ? ' · 사이클 ' + esc(dot(p.cycEnd)) + ' 종료' : ''}</span></span>
-          <div class="ao-modes" role="group" aria-label="${esc(p.name + ' 주문 모드')}">
-            ${ORDER_MODES.map(m=>`<button type="button" data-vrmode="${esc(p.id)}" data-m="${m}"
-              class="${p.mode === m ? 'on' : ''}" aria-pressed="${p.mode === m}" ${live ? '' : 'disabled'}>${MODE_KO[m]}</button>`).join('')}
+      ? `<div class="vrset-list">` + list.map(p=>`<div class="vrset-row" data-vrid="${esc(p.id)}">
+          <div class="vrset-head">
+            <span class="vrset-l"><b>${esc(p.name)}</b>
+              <span class="small">${esc(p.symbol || '')}${p.account ? ' · ' + esc(p.account) : ''} · ${num(p.H,0)}주${p.cycEnd ? ' · 사이클 ' + esc(dot(p.cycEnd)) + ' 종료' : ''}</span></span>
+            <div class="ao-modes" role="group" aria-label="${esc(p.name + ' 주문 모드')}">
+              ${ORDER_MODES.map(m=>`<button type="button" data-vrmode="${esc(p.id)}" data-m="${m}"
+                class="${p.mode === m ? 'on' : ''}" aria-pressed="${p.mode === m}" ${live ? '' : 'disabled'}>${MODE_KO[m]}</button>`).join('')}
+            </div>
           </div>
           <div class="vrcyc">
             <span class="vrcyc-l"><b>사이클 자동 정산</b>
@@ -12337,7 +12369,7 @@ function renderVrSettings(){
             <button type="button" class="ao-sw ${p.cyc ? 'on' : 'off'}" data-vrcyc="${esc(p.id)}" data-cur="${p.cyc ? '1' : '0'}"
               role="switch" aria-checked="${p.cyc ? 'true' : 'false'}" aria-label="${esc(p.name + ' 사이클 자동 정산')}" ${live ? '' : 'disabled'}><i></i><b>${p.cyc ? 'ON' : 'OFF'}</b></button>
           </div>
-        </div>`).join('')
+        </div>`).join('') + `</div>`
         + `<div class="row" style="border-top:0"><span class="l">마지막 저장</span><span>${(VRSTATE && VRSTATE.schedule_changed_at) ? esc(stamp(VRSTATE.schedule_changed_at)) : '—'}</span></div>`
       : `<div class="row"><span class="l">VR</span><span>${MODE==='live' ? '연결된 VR이 없습니다' : '먼저 연결해 주세요'}</span></div>`;
     body.querySelectorAll('[data-vrmode]').forEach(function(b){
