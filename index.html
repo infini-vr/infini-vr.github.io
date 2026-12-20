@@ -992,6 +992,17 @@
   .kv:first-of-type{border-top:0}
   .kv span:first-child{color:#6a7280}
   .kv b{font-variant-numeric:tabular-nums;text-align:right;word-break:break-all}
+  /* 운용·목표 설정 변경 확인창 — 바뀐 값을 빨간색으로 강조 */
+  .vgc-warn{font-size:12.5px;line-height:1.6;color:#7a3e00;background:#fff5e6;border:1px solid #f3d19c;border-radius:12px;padding:10px 12px;margin:0 0 12px}
+  .vgc-blk{border-top:1px dashed #eceef3;padding-top:8px;margin-top:6px}
+  .vgc-blk:first-of-type{border-top:0;padding-top:0;margin-top:0}
+  .vgc-name{font-size:12.5px;font-weight:800;color:#15171c;margin:0 0 2px}
+  .vgc-name span{font-weight:500;color:#6a7280;font-size:11.5px}
+  .kv.vgc-chg b{color:#b3261e}
+  .kv.vgc-mode{background:#fff5e6;border-radius:10px;padding:7px 9px;border-top:0}
+  .kv b .vgc-was{color:#8a94a6;font-weight:500;text-decoration:line-through}
+  .kv b .vgc-new{color:#b3261e;font-weight:800}
+  .vgc-bio{margin:10px 0 0;font-size:11.5px}
   .steps-mini{font-size:12.5px;line-height:1.7;color:#4b5160;background:#f7f8fb;border-radius:12px;padding:12px 14px;margin:0 0 14px}
   .steps-mini b{color:#15171c}
 
@@ -6241,7 +6252,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v59';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v60';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -6358,6 +6369,7 @@ function storeOrderKey(v){
   try{ if(s) localStorage.setItem(LS_ORDER_KEY, s); else localStorage.removeItem(LS_ORDER_KEY); }catch(e){}
 }
 let ORDERKEY_WAITER = null;            // 키 입력창을 기다리는 쪽(전송 직전 확인)
+let VRGOAL_WAITER = null;             // VR 운용·목표 설정 변경 확인창을 기다리는 쪽
 
 /* 키가 아직 없을 때만 띄우는 입력창. 저장하면 true, 닫으면 false. */
 function askOrderKey(){
@@ -7617,7 +7629,9 @@ function openModeModal(pid, mode){
 function closeModal(){ $('modal').hidden = true; $('modalCard').className = 'modal-card';
   if(v4cfTimer){ clearInterval(v4cfTimer); v4cfTimer = null; }
   /* 잠금 키 입력창을 기다리는 전송이 있으면 '취소'로 끝낸다(그 주문은 나가지 않는다). */
-  if(ORDERKEY_WAITER){ const r = ORDERKEY_WAITER; ORDERKEY_WAITER = null; r(false); } }
+  if(ORDERKEY_WAITER){ const r = ORDERKEY_WAITER; ORDERKEY_WAITER = null; r(false); }
+  /* VR 운용·목표 설정 변경 확인창을 기다리는 쪽이 있으면 '취소'로 끝낸다(저장하지 않는다). */
+  if(VRGOAL_WAITER){ const r = VRGOAL_WAITER; VRGOAL_WAITER = null; r(false); } }
 $('modal').addEventListener('click', (e)=>{ if(e.target === $('modal')) closeModal(); });
 
 /* state.json에 그 장부의 주문 모드만 바꾼다 — 다른 장부·다른 값은 건드리지 않는다.
@@ -9340,13 +9354,103 @@ function vru_goalValsFromEls(k){
   return vru_goalValsFromInputs({kind:kind, amount:v('amount'), g:v('g'), band:v('band'),
     limit:v('limit'), goal:v('goal'), years:v('years'), principal:v('principal'), start:v('start')});
 }
+/* ── 운용·목표 설정 변경 확인창 (모달·설정 카드 공용) ──
+   [적립식] [거치식] [인출식] 버튼은 입력값만 바꾸는 미리보기 선택이고, 아무것도 저장하지 않는다.
+   [저장]을 누르면 이 확인창이 먼저 뜨고 [확인하고 변경]을 눌러야 실제로 저장한다.
+   생체 인증 잠금이 켜져 있으면 [확인하고 변경]에서 지문·얼굴 확인까지 통과해야 한다.
+   취소하거나 인증에 실패하면 저장하지 않고, 열려 있던 입력값은 그대로 둔다. */
+function vru_goalMoney(x){
+  const v = Math.round((Number(x)||0)*100)/100;
+  const a = Math.abs(v).toFixed(2).split('.');
+  return '$' + (v<0?'-':'') + vru_grp(a[0]) + (a[1] === '00' ? '' : '.' + a[1]);
+}
+function vru_goalConfirmRow(label, bVal, aVal, changed){
+  if(changed) return `<div class="kv vgc-chg"><span>${esc(label)}</span><b><span class="vgc-was">${esc(bVal)}</span> → <span class="vgc-new">${esc(aVal)}</span></b></div>`;
+  return `<div class="kv"><span>${esc(label)}</span><b>${esc(aVal)}</b></div>`;
+}
+function vru_goalConfirmHtml(items){
+  const blocks = (items || []).map(function(it){
+    const b = it.before || {}, a = it.vals || {};
+    const bk = (b.kind === 'lump' || b.kind === 'draw') ? b.kind : 'accum';
+    const ak = (a.kind === 'lump' || a.kind === 'draw') ? a.kind : 'accum';
+    const bAmt = Math.abs(Number(b.deposit)||0), aAmt = Number(a.deposit)||0;
+    const bg = Math.max(1, Math.round(Number(b.g)||10));
+    const bBand = Number(b.band) || 0.15;
+    const bLim = (b.poolLimit == null) ? 1 : Number(b.poolLimit);
+    const bGoal = vru_anGoal(b), bPr = vru_anPrincipal(b);
+    const ag = Math.max(1, Math.round(Number(a.g)||10));
+    const aGoalAmt = Number(a.goalAmount)||0, aYears = Number(a.goalYears)||0;
+    const aPr = Number(a.principal)||0;
+    const modeChg = (bk !== ak);
+    const amtLbl = (ak === 'draw' ? '인출금' : '적립금') + ' ($)';
+    const amtChg = (bAmt !== aAmt) || modeChg;
+    const gChg = (bg !== ag);
+    const bandChg = (Math.abs(bBand - Number(a.band)) > 1e-9);
+    const limChg = (Math.abs(bLim - Number(a.poolLimit)) > 1e-9);
+    const goalChg = (Math.round(bGoal.amount) !== aGoalAmt);
+    const yrsChg = (Math.round(bGoal.years) !== aYears);
+    const prChg = (Math.abs(bPr - aPr) > 0.004);
+    const aStart = String(a.goalStart || ''), bStart = String(bGoal.start || '');
+    const startChg = !!(aStart && aStart !== bStart);
+    const rows = [
+      `<div class="kv${modeChg ? ' vgc-mode' : ''}"><span>투자 방식</span><b>`
+        + (modeChg ? `<span class="vgc-was">${vru_kindName(bk)}</span> → <span class="vgc-new">${vru_kindName(ak)}</span>`
+                   : esc(vru_kindName(ak)))
+        + `</b></div>`,
+      vru_goalConfirmRow(amtLbl, vru_goalMoney(bAmt), vru_goalMoney(aAmt), amtChg),
+      vru_goalConfirmRow('G값', vru_n0(bg), vru_n0(ag), gChg),
+      vru_goalConfirmRow('밴드 폭', vru_pctOrd(bBand), vru_pctOrd(a.band), bandChg),
+      vru_goalConfirmRow('Pool 사용 한도', vru_pctOrd(bLim), vru_pctOrd(a.poolLimit), limChg),
+      vru_goalConfirmRow('목표액', vru_goalMoney(bGoal.amount), vru_goalMoney(aGoalAmt), goalChg),
+      vru_goalConfirmRow('목표 기간', vru_n0(bGoal.years) + '년', vru_n0(aYears) + '년', yrsChg),
+      vru_goalConfirmRow('누적 투자원금', vru_goalMoney(bPr), vru_goalMoney(aPr), prChg)
+    ];
+    if(startChg) rows.push(vru_goalConfirmRow('목표 시작일', bStart || '—', aStart, true));
+    const nm = esc(it.name || it.pid || '');
+    const sy = esc(it.symbol || '');
+    return `<div class="vgc-blk"><div class="vgc-name">${nm}${sy ? ' <span>' + sy + '</span>' : ''}`
+      + (modeChg ? ' <span class="vgc-new">투자 방식 변경</span>' : '') + `</div>${rows.join('')}</div>`;
+  }).join('');
+  const bio = bioOn()
+    ? '<p class="tiny muted vgc-bio">🔒 지문·얼굴로 한 번 더 확인한 뒤 변경합니다.</p>'
+    : '<p class="tiny muted vgc-bio">※ 설정에서 생체 인증 잠금을 켜 두면 저장 시 지문·얼굴 확인을 거칩니다.</p>';
+  return `<h3>⚠️ 운용·목표 설정을 변경할까요?</h3>
+    <p>투자 방식이나 위험도(G값·밴드·Pool 한도)를 바꾸면 이번 사이클 주문표와 다음 사이클 계산이 즉시 달라집니다. 신중히 확인한 뒤 진행해 주세요.</p>
+    <div class="vgc-warn">⚠️ 바뀐 값은 빨간색으로 표시했습니다. 선택한 투자 방식과 위험도 값을 천천히 확인해 주세요.</div>
+    ${blocks}${bio}
+    <div class="btns">
+      <button class="btn line" id="mCancel">취소</button>
+      <button class="btn primary" id="mOk">확인하고 변경</button>
+    </div>`;
+}
+function vru_goalConfirmAsk(items){
+  return new Promise(function(resolve){
+    VRGOAL_WAITER = resolve;
+    const card = $('modalCard');
+    card.className = 'modal-card';
+    card.innerHTML = vru_goalConfirmHtml(items);
+    $('modal').hidden = false;
+    $('mCancel').onclick = function(){ closeModal(); };
+    $('mOk').onclick = async function(){
+      const btn = $('mOk');
+      if(btn && btn.disabled) return;
+      if(btn) btn.disabled = true;
+      try{
+        if(bioOn() && !(await bioGuard())) return;   /* 취소·실패: 저장하지 않고 확인창을 그대로 둔다(입력값 보존) */
+        const r = VRGOAL_WAITER; VRGOAL_WAITER = null;
+        closeModal();
+        if(r) r(true);
+      } finally { const b2 = $('mOk'); if(b2) b2.disabled = false; }
+    };
+  });
+}
 function vru_openGoalEdit(){
   if(!vru_P) return;
   $('vrModal').innerHTML = `
     <h3>목표 · 설정 수정</h3>
     <div class="sub">${esc(vru_P.symbol || '')} · ${esc(vru_P.name || '')} · ${vru_kindName(vru_P.kind)}</div>
     ${vru_goalFormHtml(vru_P, 'mg', '')}
-    <div class="ancap" style="margin-top:8px">투자 방식·G값·밴드 폭·Pool 사용 한도를 바꾸면 밴드(mn·mx)와 이번 사이클 주문표를 다시 계산합니다.</div>
+    <div class="ancap" style="margin-top:8px">투자 방식·G값·밴드 폭·Pool 사용 한도를 바꾸면 밴드(mn·mx)와 이번 사이클 주문표를 다시 계산합니다. <b>[저장]</b>을 누르면 확인창에서 한 번 더 확인한 뒤 저장합니다.</div>
     <div class="btnrow" style="justify-content:flex-end">
       <button class="btn ghost" id="mgCancel">취소</button>
       <button class="btn" id="mgSave">저장</button>
@@ -9360,7 +9464,10 @@ async function vru_saveGoalEdit(){
   if(!vru_P) return;
   const vals = vru_goalValsFromEls('mg');
   if(vals.err){ vru_toast(vals.err); return; }
-  await vru_saveGoalFields(vru_P.id, vals, 'vr: 운용·목표 설정 — ' + vru_P.id + ' (InfiniVR PWA)');
+  const p = vru_P;
+  const ok = await vru_goalConfirmAsk([{pid:p.id, name:p.name || p.id, symbol:p.symbol || '', before:p, vals:vals}]);
+  if(!ok) return;                 /* 취소: 저장하지 않고 수정 창의 입력값을 그대로 둔다 */
+  await vru_saveGoalFields(p.id, vals, 'vr: 운용·목표 설정 — ' + p.id + ' (InfiniVR PWA)');
 }
 async function vru_saveGoalFields(pid, vals, label){
   if(MODE === 'sample'){
@@ -12233,6 +12340,13 @@ async function saveVrGoalSettings(){
     out[pid] = c;
   });
   if(bad || !Object.keys(out).length) return;
+  const curList = (VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles : [];
+  const items = Object.keys(out).map(function(pid){
+    const cur = curList.find(x=>x && String(x.id) === String(pid)) || vru_PROFS[pid] || {};
+    return {pid:pid, name:cur.name || pid, symbol:cur.symbol || '', before:cur, vals:out[pid]};
+  });
+  const ok = await vru_goalConfirmAsk(items);
+  if(!ok) return;                 /* 취소: 저장하지 않고 설정 화면의 입력값을 그대로 둔다 */
   try{
     const obj = await ghWriteJson('vr/state.json', (st)=>{
       (st.profiles || []).forEach(raw=>{
