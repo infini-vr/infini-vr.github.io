@@ -1790,6 +1790,17 @@
   #tab-vr .angstats div{background:#f7f8fb; border-radius:10px; padding:8px 10px; min-width:0}
   #tab-vr .angstats span{display:block; font-size:11px; color:var(--muted); font-weight:600}
   #tab-vr .angstats b{display:block; font-size:13.5px; font-weight:800; letter-spacing:-.02em; margin-top:2px; white-space:nowrap}
+  /* 장부 하단 '운용 · 목표 설정' 카드 — 다른 카드와 같은 모양, 위의 고정 헤더에 가리지 않게 여백을 둔다 */
+  #tab-vr #anGoalSet{scroll-margin-top:120px; outline:none}
+  #tab-vr #anGoalSet.anflash{animation:anflash 1.2s ease-out 1}
+  @keyframes anflash{
+    0%{box-shadow:0 0 0 3px rgba(47,111,208,.55), var(--shadow)}
+    100%{box-shadow:0 0 0 0 rgba(47,111,208,0), var(--shadow)}
+  }
+  #tab-vr .ancard .btn.primary{background:#2fbf8f; border-color:#2fbf8f; color:#06231a}
+  #tab-vr .ancard .btn.line{background:#fff; border-color:#d9dde6; color:#2a2f38}
+  #tab-vr .anact{display:flex; gap:8px; margin-top:14px}
+  #tab-vr .anact .btn{flex:1 1 0; width:auto; min-width:0; padding:12px 8px; font-size:13.5px; line-height:1.35; white-space:nowrap}
   @media (max-width:380px){
     #tab-vr .ancard{padding:14px}
     #tab-vr .vrtabs button{font-size:12.5px; padding:10px 4px}
@@ -1989,6 +2000,7 @@
       <button type="button" class="vrtabset" id="btnVrQuickSet" aria-label="목표·모드 설정" title="목표 · 모드 설정">⚙</button>
     </nav>
     <div id="vrAnalysis" class="anwrap"></div>
+    <div id="vrGoalSet" class="anwrap" hidden></div>
 
     <div id="vrOrderPane">
     <div class="duo">
@@ -6252,7 +6264,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v60';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v61';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -8812,8 +8824,9 @@ let vru_PRICE_EDIT = false;      /* 현재가 입력칸(l_price)을 사용자가
 
 function vru_setDtab(t){
   vru_DTAB = (t === 'order') ? 'order' : 'analysis';
-  const a = $('vrAnalysis'), o = $('vrOrderPane');
+  const a = $('vrAnalysis'), gs = $('vrGoalSet'), o = $('vrOrderPane');
   if(a) a.hidden = (vru_DTAB !== 'analysis');
+  if(gs) gs.hidden = (vru_DTAB !== 'analysis');
   if(o) o.hidden = (vru_DTAB !== 'order');
   try{
     document.querySelectorAll('#vrViewTabs [data-vrview]').forEach(b=>{
@@ -9044,7 +9057,7 @@ function vru_anDonutSvg(pool, evalAmt){
 function vru_renderAnalysis(){
   const box = $('vrAnalysis');
   if(!box) return;
-  if(!vru_P){ box.innerHTML = ''; return; }
+  if(!vru_P){ box.innerHTML = ''; vru_renderGoalSet(true); return; }
   const p = vru_P;
   const sym = esc(p.symbol || 'TQQQ');
   const hist = vru_anHist(p);
@@ -9210,7 +9223,8 @@ function vru_renderAnalysis(){
 
   box.innerHTML = poolHtml + cumHtml + bandHtml + acctHtml + goalHtml;
   const ge = $('btnGoalEdit');
-  if(ge) ge.addEventListener('click', vru_openGoalEdit);
+  if(ge) ge.addEventListener('click', vru_goGoalCard);
+  vru_renderGoalSet(false);
 }
 
 /* ── 운용 · 목표 설정 (계획과 현재 카드의 [목표 · 설정 수정] · 설정 카드 공용) ── */
@@ -9444,30 +9458,99 @@ function vru_goalConfirmAsk(items){
     };
   });
 }
-function vru_openGoalEdit(){
-  if(!vru_P) return;
-  $('vrModal').innerHTML = `
-    <h3>목표 · 설정 수정</h3>
-    <div class="sub">${esc(vru_P.symbol || '')} · ${esc(vru_P.name || '')} · ${vru_kindName(vru_P.kind)}</div>
-    ${vru_goalFormHtml(vru_P, 'mg', '')}
-    <div class="ancap" style="margin-top:8px">투자 방식·G값·밴드 폭·Pool 사용 한도를 바꾸면 밴드(mn·mx)와 이번 사이클 주문표를 다시 계산합니다. <b>[저장]</b>을 누르면 확인창에서 한 번 더 확인한 뒤 저장합니다.</div>
-    <div class="btnrow" style="justify-content:flex-end">
-      <button class="btn ghost" id="mgCancel">취소</button>
-      <button class="btn" id="mgSave">저장</button>
-    </div>`;
-  $('vrScrim').classList.add('on');
-  vru_bindGoalForm('mg', true);
-  vrg('mgCancel').addEventListener('click', vru_closeModal);
-  vrg('mgSave').addEventListener('click', ()=> vru_saveGoalEdit());
+/* ── 장부 하단 '운용 · 목표 설정' 카드 (요약·분석 탭 맨 아래, '계획과 현재' 아래) ──
+   v60 확인창(vru_goalConfirmAsk) → 생체 인증 → vr/state.json 저장 경로를 그대로 쓴다.
+   입력 중에는 다시 그리지 않는다 — 저장된 값이 바뀌거나(저장·되돌리기) 다른 VR로 옮겼을 때만 새로 그린다.
+   ⚙ · ⋮ 메뉴 '목표 · 모드 · 위험도 설정' · [목표 · 설정 수정]은 이 카드로 부드럽게 이동한다. */
+let vru_GSSIG = '';
+function vru_goalValsKey(v){
+  if(!v) return '';
+  return [v.kind, Math.round((Number(v.deposit)||0)*100), Math.round(Number(v.g)||0),
+    Math.round((Number(v.band)||0)*10000), Math.round((Number(v.poolLimit)||0)*10000),
+    Math.round(Number(v.goalAmount)||0), Math.round(Number(v.goalYears)||0),
+    Math.round((Number(v.principal)||0)*100)].join('|');
 }
-async function vru_saveGoalEdit(){
+function vru_goalSavedVals(p){
+  const g = vru_anGoal(p), pr = vru_anPrincipal(p);
+  const kind = (p.kind === 'lump' || p.kind === 'draw') ? p.kind : 'accum';
+  return {kind:kind, deposit:kind === 'lump' ? 0 : Math.abs(Number(p.deposit)||0),
+    g:Math.max(1, Math.round(Number(p.g)||10)), band:Number(p.band)||0.15,
+    poolLimit:(p.poolLimit == null ? 1 : Number(p.poolLimit)),
+    goalAmount:Math.round(g.amount), goalYears:Math.round(g.years), principal:pr,
+    goalStart:String(g.start || '')};
+}
+function vru_goalSig(p){ return p ? (String(p.id || '') + '#' + vru_goalValsKey(vru_goalSavedVals(p))) : ''; }
+function vru_goalSetCardHtml(p){
+  return `<section class="ancard" id="anGoalSet" data-pid="${esc(p.id || '')}" tabindex="-1" aria-label="운용 · 목표 설정">
+    <div class="ancard-h"><h4>운용 · 목표 설정</h4><small>${esc(vru_kindName(p.kind))}</small></div>
+    ${vru_goalFormHtml(p, 'ag', '')}
+    <div class="anact">
+      <button type="button" class="btn primary" id="agSave">저장</button>
+      <button type="button" class="btn line" id="agReset" hidden>되돌리기</button>
+    </div>
+    <div class="ancap">투자 방식·G값·밴드 폭·Pool 사용 한도를 바꾸면 밴드(mn·mx)와 이번 사이클 주문표를 다시 계산합니다. <b>[저장]</b>을 누르면 확인창에서 한 번 더 확인한 뒤 저장합니다.</div>
+  </section>`;
+}
+function vru_goalDirtyCheck(){
+  const rs = $('agReset');
+  if(!rs || !vru_P || !$('anGoalSet')) return;
+  const vals = vru_goalValsFromEls('ag');
+  const sv = vru_goalSavedVals(vru_P);
+  let dirty = true;
+  if(!vals.err){
+    dirty = (vru_goalValsKey(vals) !== vru_goalValsKey(sv))
+      || (!!vals.goalStart && String(vals.goalStart) !== sv.goalStart);
+  }
+  rs.hidden = !dirty;
+}
+function vru_renderGoalSet(force){
+  const box = $('vrGoalSet');
+  if(!box) return;
+  if(!vru_P){ box.innerHTML = ''; vru_GSSIG = ''; return; }
+  const sig = vru_goalSig(vru_P);
+  const cur = $('anGoalSet');
+  if(!force && sig === vru_GSSIG && cur && cur.dataset.pid === String(vru_P.id || '')) return;
+  vru_GSSIG = sig;
+  box.innerHTML = vru_goalSetCardHtml(vru_P);
+  vru_bindGoalForm('ag', true);
+  const card = $('anGoalSet');
+  if(card){
+    card.addEventListener('input', vru_goalDirtyCheck);
+    card.addEventListener('change', vru_goalDirtyCheck);
+    card.addEventListener('click', e=>{ if(e.target && e.target.closest && e.target.closest('.modeseg button')) vru_goalDirtyCheck(); });
+  }
+  const sv = $('agSave');
+  if(sv) sv.addEventListener('click', vru_saveGoalInline);
+  const rs = $('agReset');
+  if(rs) rs.addEventListener('click', ()=>{ vru_renderGoalSet(true); vru_toast('저장된 설정으로 되돌렸어요.'); });
+}
+async function vru_saveGoalInline(){
   if(!vru_P) return;
-  const vals = vru_goalValsFromEls('mg');
+  const vals = vru_goalValsFromEls('ag');
   if(vals.err){ vru_toast(vals.err); return; }
   const p = vru_P;
   const ok = await vru_goalConfirmAsk([{pid:p.id, name:p.name || p.id, symbol:p.symbol || '', before:p, vals:vals}]);
-  if(!ok) return;                 /* 취소: 저장하지 않고 수정 창의 입력값을 그대로 둔다 */
+  if(!ok) return;                 /* 취소: 저장하지 않고 입력값을 그대로 둔다 */
   await vru_saveGoalFields(p.id, vals, 'vr: 운용·목표 설정 — ' + p.id + ' (InfiniVR PWA)');
+}
+/* ⚙ 아이콘 · ⋮ 메뉴 · [목표 · 설정 수정] → 장부 맨 아래 '운용 · 목표 설정' 카드로 부드럽게 이동하고 잠깐 강조한다 */
+function vru_goGoalCard(){
+  if(!vru_P) return;
+  if(vru_DTAB !== 'analysis') vru_setDtab('analysis');
+  vru_renderGoalSet(false);
+  const card = $('anGoalSet');
+  if(!card) return;
+  /* 위의 고정 헤더·상태 배지(줄바꿈될 수 있음) 높이를 재서 그 바로 아래로 보낸다 */
+  const hdr = document.querySelector('.hdr'), sb = $('statusBar');
+  let off = hdr ? hdr.getBoundingClientRect().bottom : 46;
+  if(sb && sb.offsetHeight > 0) off = Math.max(off, sb.getBoundingClientRect().bottom);
+  card.style.scrollMarginTop = Math.max(60, Math.round(off) + 12) + 'px';
+  card.scrollIntoView({behavior:'smooth', block:'start'});
+  card.classList.remove('anflash');
+  void card.offsetWidth;          /* 강조 애니메이션을 처음부터 다시 시작 */
+  card.classList.add('anflash');
+  try{ card.focus({preventScroll:true}); }catch(e){}
+  setTimeout(()=>card.classList.remove('anflash'), 1400);
 }
 async function vru_saveGoalFields(pid, vals, label){
   if(MODE === 'sample'){
@@ -10078,7 +10161,7 @@ vrg('dMenu').addEventListener('click', e=>{
   const b = e.target.closest('[data-m]'); if(!b) return;
   $('dMenu').hidden = true;
   const m = b.dataset.m;
-  if(m === 'goalset') vru_openGoalEdit();
+  if(m === 'goalset') vru_goGoalCard();
   else if(m === 'edit') vru_openWizard('edit', vru_PID);
   else if(m === 'book') vru_openBookEdit();
   else if(m === 'cycle') vru_doCycleRefresh();
@@ -10097,7 +10180,7 @@ vrg('vrViewTabs').addEventListener('click', e=>{
   if(!b) return;
   vru_setDtab(b.dataset.vrview);
 });
-vrg('btnVrQuickSet').addEventListener('click', ()=> vru_openGoalEdit());
+vrg('btnVrQuickSet').addEventListener('click', ()=> vru_goGoalCard());
 
 /* ---------- 장부 수정 모달 ---------- */
 function vru_openBookEdit(){
