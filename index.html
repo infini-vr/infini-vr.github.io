@@ -1678,6 +1678,112 @@
   .termpop .card2 button{width:100%;border:1px solid var(--line);background:#f7f8fb;border-radius:11px;
     padding:9px;font:inherit;font-size:13px;font-weight:700;color:#31353d;cursor:pointer}
 
+  /* ═══════════ VR 요약·분석 탭 (Pool 정리 · 누적 정리 · 밴드 추이 · 계좌 상황 · 계획과 현재) ═══════════ */
+  #tab-vr .vrtabs{display:grid; grid-template-columns:1fr 1fr auto; gap:6px; margin:0 0 12px}
+  #tab-vr .vrtabs button{min-width:0; padding:11px 6px; border-radius:12px; border:1px solid var(--line);
+    background:#fff; color:#555b67; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  #tab-vr .vrtabs button[aria-selected="true"]{background:#1b1d22; border-color:#1b1d22; color:#fff}
+  #tab-vr .vrtabs .vrtabset{flex:none; width:42px; padding:0; display:grid; place-items:center; font-size:17px; font-weight:800}
+  #tab-vr .modeseg, #tab-settings .modeseg{display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin:0 0 6px}
+  #tab-vr .modeseg button, #tab-settings .modeseg button{border:1px solid var(--line); background:#fff; color:#555b67;
+    border-radius:10px; padding:11px 4px; font:inherit; font-size:13.5px; font-weight:800; cursor:pointer; min-width:0}
+  #tab-vr .modeseg button.on, #tab-settings .modeseg button.on{background:#1b1d22; border-color:#1b1d22; color:#fff}
+  #tab-vr .modeseg button:disabled, #tab-settings .modeseg button:disabled{opacity:.55; cursor:default}
+  #tab-vr .modeseg button.on:disabled, #tab-settings .modeseg button.on:disabled{opacity:1}
+  #tab-vr .fhint.fhint-note, #tab-settings .fhint.fhint-note{color:#6b46c1; font-weight:700; background:#f3effc;
+    border-radius:8px; padding:6px 8px; margin-top:6px}
+  #tab-vr label.f input:disabled, #tab-settings label.f input:disabled{background:#f2f4f8; color:#8b93a2}
+  #tab-vr .ancard{background:#fff; border:1px solid var(--line); border-radius:20px;
+    box-shadow:var(--shadow); padding:16px; margin:0 0 12px}
+  #tab-vr .ancard-h{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin:0 0 8px}
+  #tab-vr .ancard-h h4{margin:0; font-size:15px; font-weight:800; letter-spacing:-.02em}
+  #tab-vr .ancard-h small{font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap}
+  #tab-vr .anlink{border:1px solid var(--line); background:#fff; color:#31353d; border-radius:999px;
+    font:inherit; font-size:11.5px; font-weight:800; padding:5px 10px; cursor:pointer; white-space:nowrap}
+  #tab-vr .anlink:active{background:#f1f3f7}
+  #tab-vr .ansub{font-size:11.5px; font-weight:600; color:var(--muted); margin:0 0 8px}
+  #tab-settings .ansub{font-size:11.5px; font-weight:800; color:#5a606c; margin:14px 0 6px; letter-spacing:-.01em}
+  #tab-settings .vrgoal-row{padding:14px 0; border-bottom:1px dashed var(--line)}
+  #tab-settings .vrgoal-row:last-child{border-bottom:0}
+  #tab-settings .vrgoal-row label.f{margin-top:10px}
+  #tab-settings .vrgoal-h{margin-bottom:4px}
+  #tab-vr .fhint, #tab-settings .fhint{display:block; font-style:normal; font-size:10.5px; font-weight:600;
+    line-height:1.5; color:var(--muted); letter-spacing:0; text-transform:none; white-space:normal;
+    word-break:keep-all; overflow-wrap:break-word; margin-top:2px}
+  #tab-vr .anrow{display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+    padding:7px 0; border-bottom:1px dashed var(--rule-soft); font-size:13px}
+  #tab-vr .anrow:last-child{border-bottom:0}
+  #tab-vr .anrow .k{color:#5a606c; font-weight:600; min-width:0}
+  #tab-vr .anrow .v{font-weight:800; letter-spacing:-.02em; white-space:nowrap; text-align:right}
+  #tab-vr .anrow .v small{font-size:11px; font-weight:600; color:var(--muted); margin-left:4px}
+  #tab-vr .anrow.tot{background:#f5f8fd; border-radius:10px; border-bottom:0; padding:9px 10px; margin-top:4px}
+  #tab-vr .anrow.neg .v{color:var(--red)}
+  #tab-vr .anrow.pos .v{color:var(--green)}
+  #tab-vr .anrow .v.em{color:var(--blue)}
+  #tab-vr .anrow .v.pu{color:#6b46c1}
+  #tab-vr .anflex{display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:4px}
+  #tab-vr .anflex > *{min-width:0}
+  #tab-vr .andonut{flex:0 0 122px; max-width:44%}
+  #tab-vr .andonut svg{display:block; width:100%; height:auto}
+  #tab-vr .anleg{flex:1 1 130px; display:flex; flex-direction:column; gap:7px; font-size:12.5px; font-weight:700}
+  #tab-vr .anleg .lg{display:flex; align-items:center; gap:6px; min-width:0}
+  #tab-vr .anleg .lg i{width:10px; height:10px; border-radius:3px; flex:none}
+  #tab-vr .anleg .lg b{margin-left:auto; font-variant-numeric:tabular-nums; white-space:nowrap}
+  #tab-vr .anleg .lg small{color:var(--muted); font-weight:600; font-size:11px; white-space:nowrap}
+  #tab-vr .ansvg{display:block; width:100%; height:auto; margin-top:4px}
+  #tab-vr .ancap{font-size:11.5px; color:var(--muted); font-weight:600; margin-top:6px; line-height:1.55}
+  #tab-vr .anscroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -2px; padding-bottom:2px}
+  #tab-vr .anscrolly{max-height:246px; overflow-y:auto; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    margin:8px -2px 0; border:1px solid var(--rule-soft); border-radius:10px}
+  #tab-vr .anscrolly .antable th{position:sticky; top:0; z-index:1}
+  #tab-vr .vrgoal-row{padding:12px 0; border-bottom:1px dashed var(--rule-soft)}
+  #tab-vr .vrgoal-row:last-child{border-bottom:0}
+  #tab-vr .vrgoal-h{display:flex; align-items:baseline; gap:6px; margin-bottom:8px}
+  #tab-vr .vrgoal-h b, #tab-settings .vrgoal-h b{font-size:14px; font-weight:800; letter-spacing:-.02em}
+  #tab-vr .vrgoal-h .sym, #tab-settings .vrgoal-h .sym{font-size:11.5px; font-weight:600; color:var(--muted); text-transform:none}
+  #tab-vr .anrow .k small{font-size:10.5px; font-weight:600; color:var(--muted); margin-left:3px; letter-spacing:0}
+  #tab-vr .antable{width:100%; border-collapse:collapse; font-size:11.5px; font-weight:600;
+    font-variant-numeric:tabular-nums; white-space:nowrap}
+  #tab-vr .antable th{font-size:9.5px; font-weight:800; color:#5a606c; text-align:right;
+    padding:5px 2px; border-bottom:1px solid var(--line); background:#f7f8fb}
+  #tab-vr .antable th:first-child, #tab-vr .antable td:first-child{text-align:left}
+  #tab-vr .antable td{text-align:right; padding:6px 2px; border-bottom:1px solid #f1f2f6}
+  #tab-vr .antable{font-size:11px}
+  #tab-vr .antable tr.cur td{background:#f7f9fd; font-weight:800}
+  #tab-vr .antable td.dim{color:#a3a9b5; font-weight:500}
+  #tab-vr .antable .vv{color:var(--green); font-weight:800}
+  #tab-vr .antable .mm{color:#6b46c1}
+  #tab-vr .antable .nv{color:var(--red)}
+  #tab-vr .antable .pv{color:var(--blue)}
+  #tab-vr .angoal{margin-top:2px}
+  #tab-vr .angtop{display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:6px}
+  #tab-vr .angtop .l{font-size:11.5px; font-weight:700; color:var(--muted)}
+  #tab-vr .angtop b{font-size:16px; font-weight:800; letter-spacing:-.02em}
+  #tab-vr .angtrack{position:relative; height:38px; border-radius:8px; overflow:hidden;
+    background:#f2f5f9; border:1px solid var(--line)}
+  #tab-vr .angyears{position:absolute; inset:0; display:flex}
+  #tab-vr .angyears span{flex:1 1 0; display:flex; align-items:center; justify-content:center;
+    font-size:8.5px; font-weight:700; color:#8b93a2; border-right:1px solid rgba(255,255,255,.75);
+    min-width:0; overflow:hidden; white-space:nowrap}
+  #tab-vr .angyears span:last-child{border-right:0}
+  #tab-vr .angbar{position:absolute; left:0; height:8px; border-radius:0 5px 5px 0}
+  #tab-vr .angbar.now{top:4px; background:#f0c419}
+  #tab-vr .angbar.plan{bottom:4px; background:#a8846a}
+  #tab-vr .anglab{display:flex; gap:12px; margin-top:6px; font-size:11px; font-weight:800}
+  #tab-vr .anglab .now{color:#a58000}
+  #tab-vr .anglab .plan{color:#8b6a52}
+  #tab-vr .angtxt{margin:12px 0 0; text-align:center; font-size:13.5px; font-weight:800; letter-spacing:-.01em}
+  #tab-vr .angtxt b{color:#6b46c1; font-size:15px}
+  #tab-vr .angstats{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+  #tab-vr .angstats div{background:#f7f8fb; border-radius:10px; padding:8px 10px; min-width:0}
+  #tab-vr .angstats span{display:block; font-size:11px; color:var(--muted); font-weight:600}
+  #tab-vr .angstats b{display:block; font-size:13.5px; font-weight:800; letter-spacing:-.02em; margin-top:2px; white-space:nowrap}
+  @media (max-width:380px){
+    #tab-vr .ancard{padding:14px}
+    #tab-vr .vrtabs button{font-size:12.5px; padding:10px 4px}
+  }
+
 
 </style>
 </head>
@@ -1854,6 +1960,7 @@
         <button class="dots" id="btnMenu" aria-label="메뉴">⋮</button>
       </header>
       <div class="dmenu" id="dMenu" hidden>
+        <button data-m="goalset">목표 · 모드 · 위험도 설정</button>
         <button data-m="edit">설정 수정</button>
         <button data-m="book">장부 수정 (V · Pool · 보유)</button>
         <button data-m="cycle">사이클 갱신</button>
@@ -1864,6 +1971,15 @@
 
     <div class="sumcard" id="sumCard"></div>
     <div class="poolcard" id="poolCard"></div>
+
+    <nav class="vrtabs" role="tablist" aria-label="VR 화면 전환" id="vrViewTabs">
+      <button type="button" role="tab" data-vrview="analysis" aria-selected="true">📊 요약 · 분석</button>
+      <button type="button" role="tab" data-vrview="order" aria-selected="false">주문표 · 거래내역</button>
+      <button type="button" class="vrtabset" id="btnVrQuickSet" aria-label="목표·모드 설정" title="목표 · 모드 설정">⚙</button>
+    </nav>
+    <div id="vrAnalysis" class="anwrap"></div>
+
+    <div id="vrOrderPane">
     <div class="duo">
       <button id="btnGoSheet">예약 주문표</button>
       <button class="ghost" id="btnGoLog">거래 내역</button>
@@ -2114,6 +2230,7 @@
         </details>
       </div>
     </div>
+    </div><!-- /#vrOrderPane -->
   </section>
 </div>
 
@@ -2472,6 +2589,23 @@
               <li><i>▪</i><span>최소 1개의 VR은 유지해야 해요.</span></li>
               <li><i>▸</i><span>지우기는 되돌릴 수 없어요.</span></li>
             </ul>
+          </div>
+
+          <!-- 운용 · 목표 설정 (투자 방식·적립금·위험도 + 목표액·기간·누적 투자원금) -->
+          <div class="card set-card" id="setVrGoalCard">
+            <div class="set-head">
+              <h3>운용 · 목표 설정</h3>
+              <span class="pill" id="setVrGoalPill">—</span>
+            </div>
+            <div class="set-desc"><ul class="blist">
+              <li><i>▪</i><span>VR마다 <b>투자 방식(적립식·거치식·인출식)</b>과 적립금, <b>위험도(G값·밴드 폭·Pool 사용 한도)</b>, <b>목표액·기간·누적 투자원금</b>을 정합니다.</span></li>
+              <li><i>▸</i><span>G값·밴드 폭·Pool 사용 한도를 바꾸면 밴드(mn·mx)와 이번 사이클 주문표를 다시 계산합니다.</span></li>
+              <li><i>◦</i><span>사이클이 갱신되면 누적 투자원금에 적립금이 자동으로 더해집니다.</span></li>
+            </ul></div>
+            <div class="set-body" id="setVrGoalBody"></div>
+            <div class="set-btn-row">
+              <button class="btn primary" id="setVrGoalSave" type="button">설정 저장</button>
+            </div>
           </div>
 
           <div class="card set-card">
@@ -3107,8 +3241,7 @@ const LS_TOKEN = 'fg_pat_v1';
 const LS_CACHE = 'fg_cache_v1';
 const LS_MODE  = 'fg_mode_v1';
 
-const SAMPLE = {"generated_at":"2026-12-07T16:00:00+09:00","usdkrw":1470.0,"v4":{"portfolio":{"id":"soxl30","symbol":"SOXL","exchange":"AMEX","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"book":{"H":232,"A":39.249451,"R":24800.0,"T":9.0,"rev":false,"recent":[37.76,38.12,38.33,38.66,39.18],"P":39.18,"rounds":2,"cap":50000.0,"cap_total":50000.0}},"dash":{"mode":"general","star_pct":8.000000000000002,"star_price":42.68548800000001,"limit_price":47.42832,"per":1666.67,"quarter":70,"three_q":210,"progress":30.0,"used":25200.0,"invest":9105.87,"used_pct":50.4,"progress_pct":30.0},"plan":{"kind":"general","orders":[{"role":"limit_sell","role_ko":"지정가 매도(3/4)","side":"sell","type":"limit","qty":210,"price":47.43,"ord_dvsn":"00","ord_dvsn_name":"지정가","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":9955.92},{"role":"quarter_sell","role_ko":"별지점 매도(1/4)","side":"sell","type":"loc","qty":70,"price":42.69,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":2986.99},{"role":"star_buy","role_ko":"별지점 매수","side":"buy","type":"loc","qty":13,"price":42.68,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":555.08},{"role":"avg_buy","role_ko":"평단 매수","side":"buy","type":"loc","qty":16,"price":39.52,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":632.6},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":39.37,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":39.39},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":38.1,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":38.12},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":36.9,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":36.92},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":35.79,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":35.81},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":34.73,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":34.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":33.74,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":33.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":32.8,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":32.81}],"close_ref":37.8,"ctx":{"t0":9.0,"buys_from":2,"half":false}},"cash_required":1439.23,"last_order":"2026-12-04","last_settle":"2026-12-05","auto_order_enabled":false,"auto_order_changed_at":"2026-12-07T09:10:00+09:00","auto_order_changed_by":"infinivr-pwa","trading_day":true,"current_round":{"start":null,"buy_amount":0.0,"sell_amount":0.0},"settle_history":[{"date":"2026-11-24","kind":"general","close":43.1,"round_closed":null,"before":{"H":200.0,"A":39.09},"after":{"H":120.0,"A":39.09},"trades":[{"side":"sell","qty":80,"price":43.1,"fee":1.52,"role":"limit_sell","h_before":200.0,"h_after":120.0,"avg_before":39.09,"avg_after":39.09}],"pf":"soxl30"},{"date":"2026-12-05","kind":"general","close":40.2,"round_closed":null,"before":{"H":120.0,"A":39.09},"after":{"H":280.0,"A":39.5236},"trades":[{"side":"buy","qty":80,"price":39.5,"fee":1.39,"role":"star_buy","h_before":120.0,"h_after":200.0,"avg_before":39.09,"avg_after":39.254},{"side":"buy","qty":80,"price":40.2,"fee":1.41,"role":"avg_buy","h_before":200.0,"h_after":280.0,"avg_before":39.254,"avg_after":39.5236}],"pf":"soxl30"}],"trade_log":{"symbol":"SOXL","currency":"USD","source":"샘플(합성 데이터)","prices":"샘플(합성 데이터)","count":15,"range":["2026-10-01","2026-11-11"],"note":"미리보기용 합성 체결·종가입니다. 실제 장부가 아닙니다.","book_end":{"H":232,"A":39.25},"trades":[{"d":"2026-10-01","s":"2026-10-01","side":"buy","qty":14,"price":38.27,"avg_before":0.0,"avg_after":38.27,"h_before":0,"h_after":14},{"d":"2026-10-05","s":"2026-10-05","side":"buy","qty":18,"price":39.84,"avg_before":38.27,"avg_after":39.15,"h_before":14,"h_after":32},{"d":"2026-10-07","s":"2026-10-07","side":"buy","qty":20,"price":39.65,"avg_before":39.15,"avg_after":39.34,"h_before":32,"h_after":52},{"d":"2026-10-09","s":"2026-10-09","side":"buy","qty":22,"price":39.03,"avg_before":39.34,"avg_after":39.25,"h_before":52,"h_after":74},{"d":"2026-10-13","s":"2026-10-13","side":"buy","qty":24,"price":39.54,"avg_before":39.25,"avg_after":39.32,"h_before":74,"h_after":98},{"d":"2026-10-15","s":"2026-10-15","side":"buy","qty":26,"price":39.11,"avg_before":39.32,"avg_after":39.28,"h_before":98,"h_after":124},{"d":"2026-10-19","s":"2026-10-19","side":"buy","qty":28,"price":38.05,"avg_before":39.28,"avg_after":39.05,"h_before":124,"h_after":152},{"d":"2026-10-21","s":"2026-10-21","side":"buy","qty":30,"price":39.62,"avg_before":39.05,"avg_after":39.14,"h_before":152,"h_after":182},{"d":"2026-10-26","s":"2026-10-26","side":"buy","qty":32,"price":40.8,"avg_before":39.14,"avg_after":39.39,"h_before":182,"h_after":214},{"d":"2026-10-28","s":"2026-10-28","side":"sell","qty":30,"price":40.74,"avg_before":39.39,"avg_after":39.39,"h_before":214,"h_after":184},{"d":"2026-10-29","s":"2026-10-29","side":"buy","qty":34,"price":40.7,"avg_before":39.39,"avg_after":39.6,"h_before":184,"h_after":218},{"d":"2026-11-02","s":"2026-11-02","side":"sell","qty":30,"price":39.76,"avg_before":39.6,"avg_after":39.6,"h_before":218,"h_after":188},{"d":"2026-11-03","s":"2026-11-03","side":"buy","qty":36,"price":39.01,"avg_before":39.6,"avg_after":39.5,"h_before":188,"h_after":224},{"d":"2026-11-05","s":"2026-11-05","side":"buy","qty":38,"price":37.76,"avg_before":39.5,"avg_after":39.25,"h_before":224,"h_after":262},{"d":"2026-11-09","s":"2026-11-09","side":"sell","qty":30,"price":38.33,"avg_before":39.25,"avg_after":39.25,"h_before":262,"h_after":232}],"series":[{"d":"2026-10-01","c":38.27,"a":38.27,"h":14},{"d":"2026-10-02","c":38.71,"a":38.27,"h":14},{"d":"2026-10-05","c":39.84,"a":39.15,"h":32},{"d":"2026-10-06","c":39.68,"a":39.15,"h":32},{"d":"2026-10-07","c":39.65,"a":39.34,"h":52},{"d":"2026-10-08","c":39.8,"a":39.34,"h":52},{"d":"2026-10-09","c":39.03,"a":39.25,"h":74},{"d":"2026-10-12","c":39.17,"a":39.25,"h":74},{"d":"2026-10-13","c":39.54,"a":39.32,"h":98},{"d":"2026-10-14","c":40.17,"a":39.32,"h":98},{"d":"2026-10-15","c":39.11,"a":39.28,"h":124},{"d":"2026-10-16","c":38.77,"a":39.28,"h":124},{"d":"2026-10-19","c":38.05,"a":39.05,"h":152},{"d":"2026-10-20","c":39.09,"a":39.05,"h":152},{"d":"2026-10-21","c":39.62,"a":39.14,"h":182},{"d":"2026-10-22","c":38.58,"a":39.14,"h":182},{"d":"2026-10-23","c":39.87,"a":39.14,"h":182},{"d":"2026-10-26","c":40.8,"a":39.39,"h":214},{"d":"2026-10-27","c":40.81,"a":39.39,"h":214},{"d":"2026-10-28","c":40.74,"a":39.39,"h":184},{"d":"2026-10-29","c":40.7,"a":39.6,"h":218},{"d":"2026-10-30","c":41.13,"a":39.6,"h":218},{"d":"2026-11-02","c":39.76,"a":39.6,"h":188},{"d":"2026-11-03","c":39.01,"a":39.5,"h":224},{"d":"2026-11-04","c":38.56,"a":39.5,"h":224},{"d":"2026-11-05","c":37.76,"a":39.25,"h":262},{"d":"2026-11-06","c":38.12,"a":39.25,"h":262},{"d":"2026-11-09","c":38.33,"a":39.25,"h":232},{"d":"2026-11-10","c":38.66,"a":39.25,"h":232},{"d":"2026-11-11","c":39.18,"a":39.25,"h":232}],"pid":"soxl30"},"portfolios":[{"id":"soxl30","name":"SOXL","symbol":"SOXL","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"H":232,"A":39.25,"R":24800.0,"T":9.0,"rev":false,"P":39.18,"created_at":"2026-10-01T22:00:00+09:00","active":true},{"id":"tqqq20","name":"TQQQ 20분할","symbol":"TQQQ","tag":"#tqqq20","version":"4.0","S":20,"tau":0.15,"fee":0.00044,"capital":20000.0,"H":12.0,"A":61.2,"R":11600.0,"T":3.0,"rev":false,"P":58.4,"created_at":"2026-11-10T22:00:00+09:00","active":false}]},"vr":{"config":{"fee":0.00044,"unit":1,"trde":"00","addPool":true,"note":"샘플"},"profiles":[{"id":"vr6","name":"6기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"pool":96.4,"H":32.0,"A":51.5,"invest":1648.0,"cyc":1,"cycStart":"2026-12-14","cycEnd":"2026-12-25","daysLeft":18,"H_units":32,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":33,"price":48.36,"cash":48.36,"poolAfter":48.04,"denom":32},{"side":"buy","idx":1,"qty":1,"after":34,"price":46.89,"cash":46.89,"poolAfter":1.15,"denom":33}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":31,"price":65.42,"cash":65.42,"poolAfter":161.82,"denom":32},{"side":"sell","idx":1,"qty":1,"after":30,"price":67.53,"cash":67.53,"poolAfter":229.35,"denom":31},{"side":"sell","idx":2,"qty":1,"after":29,"price":69.79,"cash":69.79,"poolAfter":299.14,"denom":30},{"side":"sell","idx":3,"qty":1,"after":28,"price":72.19,"cash":72.19,"poolAfter":371.33,"denom":29},{"side":"sell","idx":4,"qty":1,"after":27,"price":74.77,"cash":74.77,"poolAfter":446.1,"denom":28},{"side":"sell","idx":5,"qty":1,"after":26,"price":77.54,"cash":77.54,"poolAfter":523.64,"denom":27},{"side":"sell","idx":6,"qty":1,"after":25,"price":80.52,"cash":80.52,"poolAfter":604.16,"denom":26},{"side":"sell","idx":7,"qty":1,"after":24,"price":83.74,"cash":83.74,"poolAfter":687.9,"denom":25},{"side":"sell","idx":8,"qty":1,"after":23,"price":87.23,"cash":87.23,"poolAfter":775.13,"denom":24},{"side":"sell","idx":9,"qty":1,"after":22,"price":91.02,"cash":91.02,"poolAfter":866.15,"denom":23},{"side":"sell","idx":10,"qty":1,"after":21,"price":95.16,"cash":95.16,"poolAfter":961.31,"denom":22},{"side":"sell","idx":11,"qty":1,"after":20,"price":99.69,"cash":99.69,"poolAfter":1061.0,"denom":21},{"side":"sell","idx":12,"qty":1,"after":19,"price":104.68,"cash":104.68,"poolAfter":1165.68,"denom":20},{"side":"sell","idx":13,"qty":1,"after":18,"price":110.19,"cash":110.19,"poolAfter":1275.87,"denom":19},{"side":"sell","idx":14,"qty":1,"after":17,"price":116.31,"cash":116.31,"poolAfter":1392.18,"denom":18},{"side":"sell","idx":15,"qty":1,"after":16,"price":123.15,"cash":123.15,"poolAfter":1515.33,"denom":17},{"side":"sell","idx":16,"qty":1,"after":15,"price":130.85,"cash":130.85,"poolAfter":1646.18,"denom":16},{"side":"sell","idx":17,"qty":1,"after":14,"price":139.57,"cash":139.57,"poolAfter":1785.75,"denom":15},{"side":"sell","idx":18,"qty":1,"after":13,"price":149.54,"cash":149.54,"poolAfter":1935.29,"denom":14},{"side":"sell","idx":19,"qty":1,"after":12,"price":161.04,"cash":161.04,"poolAfter":2096.33,"denom":13},{"side":"sell","idx":20,"qty":1,"after":11,"price":174.46,"cash":174.46,"poolAfter":2270.79,"denom":12},{"side":"sell","idx":21,"qty":1,"after":10,"price":190.32,"cash":190.32,"poolAfter":2461.11,"denom":11},{"side":"sell","idx":22,"qty":1,"after":9,"price":209.36,"cash":209.36,"poolAfter":2670.47,"denom":10},{"side":"sell","idx":23,"qty":1,"after":8,"price":232.62,"cash":232.62,"poolAfter":2903.09,"denom":9},{"side":"sell","idx":24,"qty":1,"after":7,"price":261.7,"cash":261.7,"poolAfter":3164.79,"denom":8},{"side":"sell","idx":25,"qty":1,"after":6,"price":299.08,"cash":299.08,"poolAfter":3463.87,"denom":7},{"side":"sell","idx":26,"qty":1,"after":5,"price":348.93,"cash":348.93,"poolAfter":3812.8,"denom":6},{"side":"sell","idx":27,"qty":1,"after":4,"price":418.72,"cash":418.72,"poolAfter":4231.52,"denom":5},{"side":"sell","idx":28,"qty":1,"after":3,"price":523.39,"cash":523.39,"poolAfter":4754.91,"denom":4},{"side":"sell","idx":29,"qty":1,"after":2,"price":697.86,"cash":697.86,"poolAfter":5452.77,"denom":3}],"sell_note":"","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"H":32.0,"pool":96.4},"reserveCount":32,"budget":96.4,"budgetTotal":96.4,"trades":[{"id":"s1","date":"2026-11-18","at":"2026-11-18T22:10:00+09:00","side":"buy","qty":5,"price":48.0,"fee":0.11,"note":""},{"id":"s2","date":"2026-11-27","at":"2026-11-27T22:05:00+09:00","side":"buy","qty":7,"price":44.0,"fee":0.14,"note":""}],"base":{"kind":"manual","day":"2026-11-10","V":1720.0,"pool":120.0,"H":20.0,"A":55.0,"fb":0.0}},{"id":"vr7","name":"7기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"pool":51.8,"H":15.0,"A":61.67,"invest":925.05,"cyc":1,"cycStart":"2026-11-30","cycEnd":"2026-12-11","daysLeft":4,"H_units":15,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":16,"price":46.05,"cash":46.05,"poolAfter":5.75,"denom":15}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":14,"price":62.3,"cash":62.3,"poolAfter":114.1,"denom":15},{"side":"sell","idx":1,"qty":1,"after":13,"price":66.75,"cash":66.75,"poolAfter":180.85,"denom":14},{"side":"sell","idx":2,"qty":1,"after":12,"price":71.88,"cash":71.88,"poolAfter":252.73,"denom":13},{"side":"sell","idx":3,"qty":1,"after":11,"price":77.87,"cash":77.87,"poolAfter":330.6,"denom":12},{"side":"sell","idx":4,"qty":1,"after":10,"price":84.95,"cash":84.95,"poolAfter":415.55,"denom":11},{"side":"sell","idx":5,"qty":1,"after":9,"price":93.45,"cash":93.45,"poolAfter":509.0,"denom":10},{"side":"sell","idx":6,"qty":1,"after":8,"price":103.83,"cash":103.83,"poolAfter":612.83,"denom":9},{"side":"sell","idx":7,"qty":1,"after":7,"price":116.81,"cash":116.81,"poolAfter":729.64,"denom":8},{"side":"sell","idx":8,"qty":1,"after":6,"price":133.5,"cash":133.5,"poolAfter":863.14,"denom":7},{"side":"sell","idx":9,"qty":1,"after":5,"price":155.75,"cash":155.75,"poolAfter":1018.89,"denom":6},{"side":"sell","idx":10,"qty":1,"after":4,"price":186.9,"cash":186.9,"poolAfter":1205.79,"denom":5},{"side":"sell","idx":11,"qty":1,"after":3,"price":233.62,"cash":233.62,"poolAfter":1439.41,"denom":4},{"side":"sell","idx":12,"qty":1,"after":2,"price":311.5,"cash":311.5,"poolAfter":1750.91,"denom":3},{"side":"sell","idx":13,"qty":1,"after":1,"price":467.24,"cash":467.24,"poolAfter":2218.15,"denom":2},{"side":"sell","idx":14,"qty":1,"after":0,"price":934.49,"cash":934.49,"poolAfter":3152.64,"denom":1}],"sell_note":"","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"H":15.0,"pool":51.8},"reserveCount":16,"budget":51.8,"budgetTotal":51.8,"trades":[{"id":"s3","date":"2026-12-01","at":"2026-12-01T22:02:00+09:00","side":"buy","qty":5,"price":57.0,"fee":0.13,"note":""}],"base":{"kind":"manual","day":"2026-11-20","V":790.0,"pool":60.0,"H":10.0,"A":64.0,"fb":0.0}}]},"report":{"cycles":[{"id":"cyc_sample_3","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-11-02","end":"2026-11-21","days":19,"buy_amount":15120.0,"sell_amount":17640.0,"profit":2520.0,"return_pct":16.67,"seed_amount":50000.0,"seed_pct":5.04,"currency":"USD","source":"sample"},{"id":"cyc_sample_2","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-09-28","end":"2026-10-24","days":26,"buy_amount":18940.0,"sell_amount":21030.5,"profit":2090.5,"return_pct":11.04,"seed_amount":50000.0,"seed_pct":4.18,"currency":"USD","source":"sample"},{"id":"cyc_sample_1","symbol":"TQQQ","tag":"tqqq20","version":"4.0","split":20,"start":"2026-08-10","end":"2026-09-04","days":25,"buy_amount":9240.0,"sell_amount":9730.0,"profit":490.0,"return_pct":5.3,"seed_amount":10000.0,"seed_pct":4.9,"currency":"USD","source":"sample"}],"tags":["soxl30","tqqq20"],"all":{"currency":"USD","usdkrw":1470.0,"profit":5100.5,"profit_krw":7497735,"return_pct":11.78,"buy_amount":43300.0,"buy_amount_krw":63651000,"sell_amount":48400.5,"sell_amount_krw":71148735,"cycles":3,"best_symbol":"SOXL","best_profit":4610.5,"years":["2026"]},"all_ranks":{"top_profit":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"top_return":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"shortest":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"}},"all_buckets":[{"label":"<20일","min":0,"max":19,"count":1},{"label":"20-40일","min":20,"max":40,"count":2},{"label":"40-60일","min":41,"max":60,"count":0},{"label":"60-90일","min":61,"max":90,"count":0},{"label":"90일+","min":91,"max":1000000,"count":0}]}};
-/* 미리보기: 장부별 자동 주문 스위치가 다른 모습을 보여 준다 */
+const SAMPLE = {"generated_at":"2026-12-07T16:00:00+09:00","usdkrw":1470.0,"v4":{"portfolio":{"id":"soxl30","symbol":"SOXL","exchange":"AMEX","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"book":{"H":232,"A":39.249451,"R":24800.0,"T":9.0,"rev":false,"recent":[37.76,38.12,38.33,38.66,39.18],"P":39.18,"rounds":2,"cap":50000.0,"cap_total":50000.0}},"dash":{"mode":"general","star_pct":8.000000000000002,"star_price":42.68548800000001,"limit_price":47.42832,"per":1666.67,"quarter":70,"three_q":210,"progress":30.0,"used":25200.0,"invest":9105.87,"used_pct":50.4,"progress_pct":30.0},"plan":{"kind":"general","orders":[{"role":"limit_sell","role_ko":"지정가 매도(3/4)","side":"sell","type":"limit","qty":210,"price":47.43,"ord_dvsn":"00","ord_dvsn_name":"지정가","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":9955.92},{"role":"quarter_sell","role_ko":"별지점 매도(1/4)","side":"sell","type":"loc","qty":70,"price":42.69,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1006U","symbol":"SOXL","exchange":"AMEX","cash":2986.99},{"role":"star_buy","role_ko":"별지점 매수","side":"buy","type":"loc","qty":13,"price":42.68,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":555.08},{"role":"avg_buy","role_ko":"평단 매수","side":"buy","type":"loc","qty":16,"price":39.52,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":632.6},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":39.37,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":39.39},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":38.1,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":38.12},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":36.9,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":36.92},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":35.79,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":35.81},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":34.73,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":34.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":33.74,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":33.75},{"role":"ladder_buy","role_ko":"사다리","side":"buy","type":"loc","qty":1,"price":32.8,"ord_dvsn":"34","ord_dvsn_name":"LOC(장마감 지정가)","tr_id":"TTTT1002U","symbol":"SOXL","exchange":"AMEX","cash":32.81}],"close_ref":37.8,"ctx":{"t0":9.0,"buys_from":2,"half":false}},"cash_required":1439.23,"last_order":"2026-12-04","last_settle":"2026-12-05","auto_order_enabled":false,"auto_order_changed_at":"2026-12-07T09:10:00+09:00","auto_order_changed_by":"infinivr-pwa","trading_day":true,"current_round":{"start":null,"buy_amount":0.0,"sell_amount":0.0},"settle_history":[{"date":"2026-11-24","kind":"general","close":43.1,"round_closed":null,"before":{"H":200.0,"A":39.09},"after":{"H":120.0,"A":39.09},"trades":[{"side":"sell","qty":80,"price":43.1,"fee":1.52,"role":"limit_sell","h_before":200.0,"h_after":120.0,"avg_before":39.09,"avg_after":39.09}],"pf":"soxl30"},{"date":"2026-12-05","kind":"general","close":40.2,"round_closed":null,"before":{"H":120.0,"A":39.09},"after":{"H":280.0,"A":39.5236},"trades":[{"side":"buy","qty":80,"price":39.5,"fee":1.39,"role":"star_buy","h_before":120.0,"h_after":200.0,"avg_before":39.09,"avg_after":39.254},{"side":"buy","qty":80,"price":40.2,"fee":1.41,"role":"avg_buy","h_before":200.0,"h_after":280.0,"avg_before":39.254,"avg_after":39.5236}],"pf":"soxl30"}],"trade_log":{"symbol":"SOXL","currency":"USD","source":"샘플(합성 데이터)","prices":"샘플(합성 데이터)","count":15,"range":["2026-10-01","2026-11-11"],"note":"미리보기용 합성 체결·종가입니다. 실제 장부가 아닙니다.","book_end":{"H":232,"A":39.25},"trades":[{"d":"2026-10-01","s":"2026-10-01","side":"buy","qty":14,"price":38.27,"avg_before":0.0,"avg_after":38.27,"h_before":0,"h_after":14},{"d":"2026-10-05","s":"2026-10-05","side":"buy","qty":18,"price":39.84,"avg_before":38.27,"avg_after":39.15,"h_before":14,"h_after":32},{"d":"2026-10-07","s":"2026-10-07","side":"buy","qty":20,"price":39.65,"avg_before":39.15,"avg_after":39.34,"h_before":32,"h_after":52},{"d":"2026-10-09","s":"2026-10-09","side":"buy","qty":22,"price":39.03,"avg_before":39.34,"avg_after":39.25,"h_before":52,"h_after":74},{"d":"2026-10-13","s":"2026-10-13","side":"buy","qty":24,"price":39.54,"avg_before":39.25,"avg_after":39.32,"h_before":74,"h_after":98},{"d":"2026-10-15","s":"2026-10-15","side":"buy","qty":26,"price":39.11,"avg_before":39.32,"avg_after":39.28,"h_before":98,"h_after":124},{"d":"2026-10-19","s":"2026-10-19","side":"buy","qty":28,"price":38.05,"avg_before":39.28,"avg_after":39.05,"h_before":124,"h_after":152},{"d":"2026-10-21","s":"2026-10-21","side":"buy","qty":30,"price":39.62,"avg_before":39.05,"avg_after":39.14,"h_before":152,"h_after":182},{"d":"2026-10-26","s":"2026-10-26","side":"buy","qty":32,"price":40.8,"avg_before":39.14,"avg_after":39.39,"h_before":182,"h_after":214},{"d":"2026-10-28","s":"2026-10-28","side":"sell","qty":30,"price":40.74,"avg_before":39.39,"avg_after":39.39,"h_before":214,"h_after":184},{"d":"2026-10-29","s":"2026-10-29","side":"buy","qty":34,"price":40.7,"avg_before":39.39,"avg_after":39.6,"h_before":184,"h_after":218},{"d":"2026-11-02","s":"2026-11-02","side":"sell","qty":30,"price":39.76,"avg_before":39.6,"avg_after":39.6,"h_before":218,"h_after":188},{"d":"2026-11-03","s":"2026-11-03","side":"buy","qty":36,"price":39.01,"avg_before":39.6,"avg_after":39.5,"h_before":188,"h_after":224},{"d":"2026-11-05","s":"2026-11-05","side":"buy","qty":38,"price":37.76,"avg_before":39.5,"avg_after":39.25,"h_before":224,"h_after":262},{"d":"2026-11-09","s":"2026-11-09","side":"sell","qty":30,"price":38.33,"avg_before":39.25,"avg_after":39.25,"h_before":262,"h_after":232}],"series":[{"d":"2026-10-01","c":38.27,"a":38.27,"h":14},{"d":"2026-10-02","c":38.71,"a":38.27,"h":14},{"d":"2026-10-05","c":39.84,"a":39.15,"h":32},{"d":"2026-10-06","c":39.68,"a":39.15,"h":32},{"d":"2026-10-07","c":39.65,"a":39.34,"h":52},{"d":"2026-10-08","c":39.8,"a":39.34,"h":52},{"d":"2026-10-09","c":39.03,"a":39.25,"h":74},{"d":"2026-10-12","c":39.17,"a":39.25,"h":74},{"d":"2026-10-13","c":39.54,"a":39.32,"h":98},{"d":"2026-10-14","c":40.17,"a":39.32,"h":98},{"d":"2026-10-15","c":39.11,"a":39.28,"h":124},{"d":"2026-10-16","c":38.77,"a":39.28,"h":124},{"d":"2026-10-19","c":38.05,"a":39.05,"h":152},{"d":"2026-10-20","c":39.09,"a":39.05,"h":152},{"d":"2026-10-21","c":39.62,"a":39.14,"h":182},{"d":"2026-10-22","c":38.58,"a":39.14,"h":182},{"d":"2026-10-23","c":39.87,"a":39.14,"h":182},{"d":"2026-10-26","c":40.8,"a":39.39,"h":214},{"d":"2026-10-27","c":40.81,"a":39.39,"h":214},{"d":"2026-10-28","c":40.74,"a":39.39,"h":184},{"d":"2026-10-29","c":40.7,"a":39.6,"h":218},{"d":"2026-10-30","c":41.13,"a":39.6,"h":218},{"d":"2026-11-02","c":39.76,"a":39.6,"h":188},{"d":"2026-11-03","c":39.01,"a":39.5,"h":224},{"d":"2026-11-04","c":38.56,"a":39.5,"h":224},{"d":"2026-11-05","c":37.76,"a":39.25,"h":262},{"d":"2026-11-06","c":38.12,"a":39.25,"h":262},{"d":"2026-11-09","c":38.33,"a":39.25,"h":232},{"d":"2026-11-10","c":38.66,"a":39.25,"h":232},{"d":"2026-11-11","c":39.18,"a":39.25,"h":232}],"pid":"soxl30"},"portfolios":[{"id":"soxl30","name":"SOXL","symbol":"SOXL","tag":"#soxl30","version":"4.0","S":30,"tau":0.2,"fee":0.00044,"capital":50000.0,"H":232,"A":39.25,"R":24800.0,"T":9.0,"rev":false,"P":39.18,"created_at":"2026-10-01T22:00:00+09:00","active":true},{"id":"tqqq20","name":"TQQQ 20분할","symbol":"TQQQ","tag":"#tqqq20","version":"4.0","S":20,"tau":0.15,"fee":0.00044,"capital":20000.0,"H":12.0,"A":61.2,"R":11600.0,"T":3.0,"rev":false,"P":58.4,"created_at":"2026-11-10T22:00:00+09:00","active":false}]},"vr":{"config":{"fee":0.00044,"unit":1,"trde":"00","addPool":true,"note":"샘플"},"profiles":[{"id":"vr6","name":"6기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"pool":96.4,"H":32.0,"A":51.5,"invest":1648.0,"cyc":1,"cycStart":"2026-12-14","cycEnd":"2026-12-25","daysLeft":18,"H_units":32,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":33,"price":48.36,"cash":48.36,"poolAfter":48.04,"denom":32},{"side":"buy","idx":1,"qty":1,"after":34,"price":46.89,"cash":46.89,"poolAfter":1.15,"denom":33}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":31,"price":65.42,"cash":65.42,"poolAfter":161.82,"denom":32},{"side":"sell","idx":1,"qty":1,"after":30,"price":67.53,"cash":67.53,"poolAfter":229.35,"denom":31},{"side":"sell","idx":2,"qty":1,"after":29,"price":69.79,"cash":69.79,"poolAfter":299.14,"denom":30},{"side":"sell","idx":3,"qty":1,"after":28,"price":72.19,"cash":72.19,"poolAfter":371.33,"denom":29},{"side":"sell","idx":4,"qty":1,"after":27,"price":74.77,"cash":74.77,"poolAfter":446.1,"denom":28},{"side":"sell","idx":5,"qty":1,"after":26,"price":77.54,"cash":77.54,"poolAfter":523.64,"denom":27},{"side":"sell","idx":6,"qty":1,"after":25,"price":80.52,"cash":80.52,"poolAfter":604.16,"denom":26},{"side":"sell","idx":7,"qty":1,"after":24,"price":83.74,"cash":83.74,"poolAfter":687.9,"denom":25},{"side":"sell","idx":8,"qty":1,"after":23,"price":87.23,"cash":87.23,"poolAfter":775.13,"denom":24},{"side":"sell","idx":9,"qty":1,"after":22,"price":91.02,"cash":91.02,"poolAfter":866.15,"denom":23},{"side":"sell","idx":10,"qty":1,"after":21,"price":95.16,"cash":95.16,"poolAfter":961.31,"denom":22},{"side":"sell","idx":11,"qty":1,"after":20,"price":99.69,"cash":99.69,"poolAfter":1061.0,"denom":21},{"side":"sell","idx":12,"qty":1,"after":19,"price":104.68,"cash":104.68,"poolAfter":1165.68,"denom":20},{"side":"sell","idx":13,"qty":1,"after":18,"price":110.19,"cash":110.19,"poolAfter":1275.87,"denom":19},{"side":"sell","idx":14,"qty":1,"after":17,"price":116.31,"cash":116.31,"poolAfter":1392.18,"denom":18},{"side":"sell","idx":15,"qty":1,"after":16,"price":123.15,"cash":123.15,"poolAfter":1515.33,"denom":17},{"side":"sell","idx":16,"qty":1,"after":15,"price":130.85,"cash":130.85,"poolAfter":1646.18,"denom":16},{"side":"sell","idx":17,"qty":1,"after":14,"price":139.57,"cash":139.57,"poolAfter":1785.75,"denom":15},{"side":"sell","idx":18,"qty":1,"after":13,"price":149.54,"cash":149.54,"poolAfter":1935.29,"denom":14},{"side":"sell","idx":19,"qty":1,"after":12,"price":161.04,"cash":161.04,"poolAfter":2096.33,"denom":13},{"side":"sell","idx":20,"qty":1,"after":11,"price":174.46,"cash":174.46,"poolAfter":2270.79,"denom":12},{"side":"sell","idx":21,"qty":1,"after":10,"price":190.32,"cash":190.32,"poolAfter":2461.11,"denom":11},{"side":"sell","idx":22,"qty":1,"after":9,"price":209.36,"cash":209.36,"poolAfter":2670.47,"denom":10},{"side":"sell","idx":23,"qty":1,"after":8,"price":232.62,"cash":232.62,"poolAfter":2903.09,"denom":9},{"side":"sell","idx":24,"qty":1,"after":7,"price":261.7,"cash":261.7,"poolAfter":3164.79,"denom":8},{"side":"sell","idx":25,"qty":1,"after":6,"price":299.08,"cash":299.08,"poolAfter":3463.87,"denom":7},{"side":"sell","idx":26,"qty":1,"after":5,"price":348.93,"cash":348.93,"poolAfter":3812.8,"denom":6},{"side":"sell","idx":27,"qty":1,"after":4,"price":418.72,"cash":418.72,"poolAfter":4231.52,"denom":5},{"side":"sell","idx":28,"qty":1,"after":3,"price":523.39,"cash":523.39,"poolAfter":4754.91,"denom":4},{"side":"sell","idx":29,"qty":1,"after":2,"price":697.86,"cash":697.86,"poolAfter":5452.77,"denom":3}],"sell_note":"","V":1820.5,"mn":1547.42,"mx":2093.58,"band":0.15,"H":32.0,"pool":96.4},"reserveCount":32,"budget":96.4,"budgetTotal":96.4,"trades":[{"id":"s1","date":"2026-11-18","at":"2026-11-18T22:10:00+09:00","side":"buy","qty":5,"price":48.0,"fee":0.11,"note":""},{"id":"s2","date":"2026-11-27","at":"2026-11-27T22:05:00+09:00","side":"buy","qty":7,"price":44.0,"fee":0.14,"note":""}],"base":{"kind":"manual","day":"2026-11-10","V":1720.0,"pool":120.0,"H":20.0,"A":55.0,"fb":0.0},"price":56.9,"csp":196.4,"bought":100.0,"principal":1400,"goalAmount":400000,"goalYears":11,"goalStart":"2026-06-22","history":[{"week":1,"posted":"2026-06-28","close":54.14,"shares":1,"eff_avg":54.14,"eval":54.14,"pool_start":100.0,"trade":-54.14,"dividend":0.0,"pool_end":45.86,"pool_next":145.86,"principal":200,"total":200.0,"ret_pct":0.0,"ret_usd":0.0,"v_used":54.14,"v":158.73,"mn":134.92,"mx":182.54,"deposit":100,"g":10},{"week":3,"posted":"2026-07-12","close":46.2,"shares":4,"eff_avg":48.185,"eval":184.8,"pool_start":145.86,"trade":-138.6,"dividend":0.0,"pool_end":7.26,"pool_next":107.26,"principal":300,"total":292.06,"ret_pct":-2.65,"ret_usd":-7.94,"v_used":158.73,"v":263.58,"mn":224.04,"mx":303.12,"deposit":100,"g":10},{"week":5,"posted":"2026-07-26","close":42.8,"shares":6,"eff_avg":46.39,"eval":256.8,"pool_start":107.26,"trade":-85.6,"dividend":0.0,"pool_end":21.66,"pool_next":121.66,"principal":400,"total":378.46,"ret_pct":-5.38,"ret_usd":-21.54,"v_used":263.58,"v":364.67,"mn":309.97,"mx":419.37,"deposit":100,"g":10},{"week":7,"posted":"2026-08-09","close":42.6,"shares":8,"eff_avg":45.443,"eval":340.8,"pool_start":121.66,"trade":-85.2,"dividend":0.0,"pool_end":36.46,"pool_next":136.46,"principal":500,"total":477.26,"ret_pct":-4.55,"ret_usd":-22.74,"v_used":364.67,"v":464.54,"mn":394.86,"mx":534.22,"deposit":100,"g":10},{"week":9,"posted":"2026-08-23","close":38.0,"shares":11,"eff_avg":43.413,"eval":418.0,"pool_start":136.46,"trade":-114.0,"dividend":0.0,"pool_end":22.46,"pool_next":122.46,"principal":600,"total":540.46,"ret_pct":-9.92,"ret_usd":-59.54,"v_used":464.54,"v":559.43,"mn":475.52,"mx":643.34,"deposit":100,"g":10},{"week":11,"posted":"2026-09-06","close":34.2,"shares":14,"eff_avg":41.439,"eval":478.8,"pool_start":122.46,"trade":-102.6,"dividend":0.0,"pool_end":19.86,"pool_next":119.86,"principal":700,"total":598.66,"ret_pct":-14.48,"ret_usd":-101.34,"v_used":559.43,"v":648.67,"mn":551.37,"mx":745.97,"deposit":100,"g":10},{"week":13,"posted":"2026-09-20","close":37.6,"shares":17,"eff_avg":40.761,"eval":639.2,"pool_start":119.86,"trade":-112.8,"dividend":0.0,"pool_end":7.06,"pool_next":107.06,"principal":800,"total":746.26,"ret_pct":-6.72,"ret_usd":-53.74,"v_used":648.67,"v":747.88,"mn":635.7,"mx":860.06,"deposit":100,"g":10},{"week":15,"posted":"2026-10-04","close":41.1,"shares":19,"eff_avg":40.797,"eval":780.9,"pool_start":107.06,"trade":-82.2,"dividend":0.0,"pool_end":24.86,"pool_next":124.86,"principal":900,"total":905.76,"ret_pct":0.64,"ret_usd":5.76,"v_used":747.88,"v":855.59,"mn":727.25,"mx":983.93,"deposit":100,"g":10},{"week":17,"posted":"2026-10-18","close":38.4,"shares":22,"eff_avg":40.47,"eval":844.8,"pool_start":124.86,"trade":-115.2,"dividend":0.0,"pool_end":9.66,"pool_next":109.66,"principal":1000,"total":954.46,"ret_pct":-4.55,"ret_usd":-45.54,"v_used":855.59,"v":954.85,"mn":811.62,"mx":1098.08,"deposit":100,"g":10},{"week":19,"posted":"2026-11-01","close":40.8,"shares":24,"eff_avg":40.498,"eval":979.2,"pool_start":109.66,"trade":-81.6,"dividend":0.0,"pool_end":28.06,"pool_next":128.06,"principal":1100,"total":1107.26,"ret_pct":0.66,"ret_usd":7.26,"v_used":954.85,"v":1061.51,"mn":902.28,"mx":1220.74,"deposit":100,"g":10},{"week":21,"posted":"2026-11-15","close":43.6,"shares":26,"eff_avg":40.736,"eval":1133.6,"pool_start":128.06,"trade":-87.2,"dividend":0.0,"pool_end":40.86,"pool_next":140.86,"principal":1200,"total":1274.46,"ret_pct":6.2,"ret_usd":74.46,"v_used":1061.51,"v":1176.99,"mn":1000.44,"mx":1353.54,"deposit":100,"g":10},{"week":23,"posted":"2026-11-29","close":41.9,"shares":29,"eff_avg":40.857,"eval":1215.1,"pool_start":140.86,"trade":-125.7,"dividend":0.0,"pool_end":15.16,"pool_next":115.16,"principal":1300,"total":1330.26,"ret_pct":2.33,"ret_usd":30.26,"v_used":1176.99,"v":1284.53,"mn":1091.85,"mx":1477.21,"deposit":100,"g":10},{"week":25,"posted":"2026-12-13","close":56.9,"shares":32,"eff_avg":51.5,"eval":1820.8,"pool_start":115.16,"trade":-18.76,"dividend":0.0,"pool_end":96.4,"pool_next":196.4,"principal":1400,"total":2017.2,"ret_pct":44.09,"ret_usd":617.2,"v_used":1284.53,"v":1820.5,"mn":1547.42,"mx":2093.58,"deposit":100,"g":10}]},{"id":"vr7","name":"7기","symbol":"TQQQ","kind":"accum","kind_ko":"적립식","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"pool":51.8,"H":15.0,"A":61.67,"invest":925.05,"cyc":1,"cycStart":"2026-11-30","cycEnd":"2026-12-11","daysLeft":4,"H_units":15,"ladder":{"buy":[{"side":"buy","idx":0,"qty":1,"after":16,"price":46.05,"cash":46.05,"poolAfter":5.75,"denom":15}],"buy_note":"","sell":[{"side":"sell","idx":0,"qty":1,"after":14,"price":62.3,"cash":62.3,"poolAfter":114.1,"denom":15},{"side":"sell","idx":1,"qty":1,"after":13,"price":66.75,"cash":66.75,"poolAfter":180.85,"denom":14},{"side":"sell","idx":2,"qty":1,"after":12,"price":71.88,"cash":71.88,"poolAfter":252.73,"denom":13},{"side":"sell","idx":3,"qty":1,"after":11,"price":77.87,"cash":77.87,"poolAfter":330.6,"denom":12},{"side":"sell","idx":4,"qty":1,"after":10,"price":84.95,"cash":84.95,"poolAfter":415.55,"denom":11},{"side":"sell","idx":5,"qty":1,"after":9,"price":93.45,"cash":93.45,"poolAfter":509.0,"denom":10},{"side":"sell","idx":6,"qty":1,"after":8,"price":103.83,"cash":103.83,"poolAfter":612.83,"denom":9},{"side":"sell","idx":7,"qty":1,"after":7,"price":116.81,"cash":116.81,"poolAfter":729.64,"denom":8},{"side":"sell","idx":8,"qty":1,"after":6,"price":133.5,"cash":133.5,"poolAfter":863.14,"denom":7},{"side":"sell","idx":9,"qty":1,"after":5,"price":155.75,"cash":155.75,"poolAfter":1018.89,"denom":6},{"side":"sell","idx":10,"qty":1,"after":4,"price":186.9,"cash":186.9,"poolAfter":1205.79,"denom":5},{"side":"sell","idx":11,"qty":1,"after":3,"price":233.62,"cash":233.62,"poolAfter":1439.41,"denom":4},{"side":"sell","idx":12,"qty":1,"after":2,"price":311.5,"cash":311.5,"poolAfter":1750.91,"denom":3},{"side":"sell","idx":13,"qty":1,"after":1,"price":467.24,"cash":467.24,"poolAfter":2218.15,"denom":2},{"side":"sell","idx":14,"qty":1,"after":0,"price":934.49,"cash":934.49,"poolAfter":3152.64,"denom":1}],"sell_note":"","V":812.6,"mn":690.71,"mx":934.49,"band":0.15,"H":15.0,"pool":51.8},"reserveCount":16,"budget":51.8,"budgetTotal":51.8,"trades":[{"id":"s3","date":"2026-12-01","at":"2026-12-01T22:02:00+09:00","side":"buy","qty":5,"price":57.0,"fee":0.13,"note":""}],"base":{"kind":"manual","day":"2026-11-20","V":790.0,"pool":60.0,"H":10.0,"A":64.0,"fb":0.0},"price":52.4,"csp":151.8,"bought":100.0,"principal":1000,"goalAmount":400000,"goalYears":11,"goalStart":"2026-08-17","history":[{"week":1,"posted":"2026-08-22","close":54.0,"shares":1,"eff_avg":54.0,"eval":54.0,"pool_start":100.0,"trade":-54.0,"dividend":0.0,"pool_end":46.0,"pool_next":146.0,"principal":200,"total":200.0,"ret_pct":0.0,"ret_usd":0.0,"v_used":54.0,"v":158.6,"mn":134.81,"mx":182.39,"deposit":100,"g":10},{"week":3,"posted":"2026-09-05","close":57.0,"shares":3,"eff_avg":56.0,"eval":171.0,"pool_start":146.0,"trade":-114.0,"dividend":0.0,"pool_end":32.0,"pool_next":132.0,"principal":300,"total":303.0,"ret_pct":1.0,"ret_usd":3.0,"v_used":158.6,"v":263.76,"mn":224.2,"mx":303.32,"deposit":100,"g":10},{"week":5,"posted":"2026-09-19","close":60.0,"shares":5,"eff_avg":57.6,"eval":300.0,"pool_start":132.0,"trade":-120.0,"dividend":0.0,"pool_end":12.0,"pool_next":112.0,"principal":400,"total":412.0,"ret_pct":3.0,"ret_usd":12.0,"v_used":263.76,"v":370.69,"mn":315.09,"mx":426.29,"deposit":100,"g":10},{"week":7,"posted":"2026-10-03","close":57.0,"shares":6,"eff_avg":57.5,"eval":342.0,"pool_start":112.0,"trade":-57.0,"dividend":0.0,"pool_end":55.0,"pool_next":155.0,"principal":500,"total":497.0,"ret_pct":-0.6,"ret_usd":-3.0,"v_used":370.69,"v":471.65,"mn":400.9,"mx":542.4,"deposit":100,"g":10},{"week":9,"posted":"2026-10-17","close":54.0,"shares":8,"eff_avg":56.625,"eval":432.0,"pool_start":155.0,"trade":-108.0,"dividend":0.0,"pool_end":47.0,"pool_next":147.0,"principal":600,"total":579.0,"ret_pct":-3.5,"ret_usd":-21.0,"v_used":471.65,"v":570.08,"mn":484.57,"mx":655.59,"deposit":100,"g":10},{"week":11,"posted":"2026-10-31","close":51.0,"shares":10,"eff_avg":55.5,"eval":510.0,"pool_start":147.0,"trade":-102.0,"dividend":0.0,"pool_end":45.0,"pool_next":145.0,"principal":700,"total":655.0,"ret_pct":-6.43,"ret_usd":-45.0,"v_used":570.08,"v":665.08,"mn":565.32,"mx":764.84,"deposit":100,"g":10},{"week":13,"posted":"2026-11-14","close":49.0,"shares":12,"eff_avg":54.417,"eval":588.0,"pool_start":145.0,"trade":-98.0,"dividend":0.0,"pool_end":47.0,"pool_next":147.0,"principal":800,"total":735.0,"ret_pct":-8.12,"ret_usd":-65.0,"v_used":665.08,"v":757.59,"mn":643.95,"mx":871.23,"deposit":100,"g":10},{"week":15,"posted":"2026-11-28","close":50.0,"shares":14,"eff_avg":53.786,"eval":700.0,"pool_start":147.0,"trade":-100.0,"dividend":0.0,"pool_end":47.0,"pool_next":147.0,"principal":900,"total":847.0,"ret_pct":-5.89,"ret_usd":-53.0,"v_used":757.59,"v":853.18,"mn":725.2,"mx":981.16,"deposit":100,"g":10},{"week":17,"posted":"2026-12-12","close":52.4,"shares":15,"eff_avg":61.67,"eval":786.0,"pool_start":147.0,"trade":-95.2,"dividend":0.0,"pool_end":51.8,"pool_next":151.8,"principal":1000,"total":937.8,"ret_pct":-6.22,"ret_usd":-62.2,"v_used":853.18,"v":812.6,"mn":690.71,"mx":934.49,"deposit":100,"g":10}]}]},"report":{"cycles":[{"id":"cyc_sample_3","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-11-02","end":"2026-11-21","days":19,"buy_amount":15120.0,"sell_amount":17640.0,"profit":2520.0,"return_pct":16.67,"seed_amount":50000.0,"seed_pct":5.04,"currency":"USD","source":"sample"},{"id":"cyc_sample_2","symbol":"SOXL","tag":"soxl30","version":"4.0","split":30,"start":"2026-09-28","end":"2026-10-24","days":26,"buy_amount":18940.0,"sell_amount":21030.5,"profit":2090.5,"return_pct":11.04,"seed_amount":50000.0,"seed_pct":4.18,"currency":"USD","source":"sample"},{"id":"cyc_sample_1","symbol":"TQQQ","tag":"tqqq20","version":"4.0","split":20,"start":"2026-08-10","end":"2026-09-04","days":25,"buy_amount":9240.0,"sell_amount":9730.0,"profit":490.0,"return_pct":5.3,"seed_amount":10000.0,"seed_pct":4.9,"currency":"USD","source":"sample"}],"tags":["soxl30","tqqq20"],"all":{"currency":"USD","usdkrw":1470.0,"profit":5100.5,"profit_krw":7497735,"return_pct":11.78,"buy_amount":43300.0,"buy_amount_krw":63651000,"sell_amount":48400.5,"sell_amount_krw":71148735,"cycles":3,"best_symbol":"SOXL","best_profit":4610.5,"years":["2026"]},"all_ranks":{"top_profit":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"top_return":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"},"shortest":{"symbol":"SOXL","profit":2520.0,"return_pct":16.67,"days":19,"start":"2026-11-02","end":"2026-11-21"}},"all_buckets":[{"label":"<20일","min":0,"max":19,"count":1},{"label":"20-40일","min":20,"max":40,"count":2},{"label":"40-60일","min":41,"max":60,"count":0},{"label":"60-90일","min":61,"max":90,"count":0},{"label":"90일+","min":91,"max":1000000,"count":0}]}};/* 미리보기: 장부별 자동 주문 스위치가 다른 모습을 보여 준다 */
 if(SAMPLE.v4 && Array.isArray(SAMPLE.v4.portfolios)){
   SAMPLE.v4.portfolios.forEach((p,i)=>{
     const m = i === 1 ? 'semi' : 'off';
@@ -6108,7 +6241,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v57';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v58';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -8073,11 +8206,39 @@ function vru_cycleDeposit(p){
   if(p.kind === 'draw') return -amt;
   return 0;
 }
+function vru_histAppend(p, old, px, day){
+  /* 사이클 갱신 때 주차별 기록(history) 한 줄을 덧붙인다 — 팬딩 주차 글의 '누적 정리'와 같은 모양 */
+  const hist = Array.isArray(p.history) ? p.history.slice() : [];
+  const prev = hist.length ? hist[hist.length-1] : null;
+  const dep = vru_cycleDeposit(p);
+  const H = Number(p.H)||0;
+  const g = Math.max(1, Number(p.g)||10);
+  const poolNext = Number(p.pool)||0;
+  const poolEnd = Number(old.pool)||0;
+  const poolStart = Number(old.csp)||0;
+  const principal = Number(p.principal)||0;      /* 호출 전에 적립금이 이미 더해져 있다 */
+  const evalAmt = px > 0 ? vru_pyRound(H * px, 2) : 0;
+  const total = vru_pyRound(evalAmt + poolNext, 2);
+  const retUsd = vru_pyRound(total - principal, 2);
+  const retPct = principal > 0 ? vru_pyRound(retUsd / principal * 100, 2) : 0;
+  const week = prev ? (Number(prev.week)||0) + 2 : Math.max(1, (Number(old.cyc)||0) * 2 - 1);
+  hist.push({
+    week: week, posted: day, close: vru_pyRound(px, 2),
+    shares: H, eff_avg: vru_pyRound(vru_anEffAvg(p), 3), eval: evalAmt,
+    pool_start: vru_pyRound(poolStart, 2), trade: vru_pyRound(poolEnd - poolStart, 2),
+    dividend: 0, pool_end: vru_pyRound(poolEnd, 2), pool_next: vru_pyRound(poolNext, 2),
+    principal: principal, total: total, ret_pct: retPct, ret_usd: retUsd,
+    v_used: vru_pyRound(Number(old.V)||0, 2), v: vru_pyRound(Number(p.V)||0, 2),
+    mn: p.mn, mx: p.mx, deposit: dep, g: g
+  });
+  p.history = hist.slice(-200);
+}
 function vru_nextCycle(p, price, d){
   const day = d || vru_todayStr();
   const px = Number(price);
   const dep = vru_cycleDeposit(p);
   const poolBefore = Number(p.pool)||0;
+  const old = {V: Number(p.V)||0, pool: poolBefore, csp: Number(p.csp)||0, cyc: Number(p.cyc)||0};
   const newPool = vru_CFG.addPool ? vru_pyRound(poolBefore + dep, 2) : poolBefore;
   p.csp = newPool;
   p.bought = 0;
@@ -8094,6 +8255,9 @@ function vru_nextCycle(p, price, d){
   p.lastRefresh = day;
   if(px > 0) p.price = px;
   vru_syncBands(p);
+  /* 누적 투자원금 += 적립금(적립식 +100 · 인출식 −100 · 거치식 0) 후 주차 기록을 한 줄 남긴다 */
+  p.principal = (Number(p.principal)||0) + dep;
+  vru_histAppend(p, old, px, day);
   return p;
 }
 function vru_recordBuy(p, n, amount, fee){
@@ -8628,6 +8792,603 @@ function vru_renderDetail(){
   const dr = $('btnDueRefresh'); if(dr) dr.addEventListener('click', ()=>vru_doCycleRefresh());
 }
 
+/* ═══════════ VR 요약 · 분석 — Pool 정리 · 누적 정리 · 밴드 추이 · 계좌 상황 · 계획과 현재 ═══════════ */
+let vru_DTAB = 'analysis';       /* 'analysis' 요약·분석 | 'order' 주문표·거래내역 */
+let vru_PRICE_EDIT = false;      /* 현재가 입력칸(l_price)을 사용자가 직접 바꿨는지 */
+
+function vru_setDtab(t){
+  vru_DTAB = (t === 'order') ? 'order' : 'analysis';
+  const a = $('vrAnalysis'), o = $('vrOrderPane');
+  if(a) a.hidden = (vru_DTAB !== 'analysis');
+  if(o) o.hidden = (vru_DTAB !== 'order');
+  try{
+    document.querySelectorAll('#vrViewTabs [data-vrview]').forEach(b=>{
+      b.setAttribute('aria-selected', String(b.dataset.vrview === vru_DTAB));
+    });
+  }catch(e){}
+  const ab = $('actionbar');
+  if(ab) ab.hidden = (vru_VIEW !== 'detail') || (vru_DTAB !== 'order');
+}
+
+/* ── 분석용 값 ── */
+function vru_anHist(p){ return (p && Array.isArray(p.history)) ? p.history.filter(h=>h && Number(h.week) > 0) : []; }
+function vru_anGoal(p){
+  const amt = Number(p.goalAmount) > 0 ? Number(p.goalAmount) : 400000;
+  const yrs = Number(p.goalYears) > 0 ? Number(p.goalYears) : 11;
+  const start = p.goalStart || p.start || p.createdAt || '';
+  return {amount:amt, years:yrs, start:start};
+}
+function vru_anPrincipal(p){
+  const v = Number(p.principal);
+  if(isFinite(v) && v > 0) return v;
+  const h = vru_anHist(p);
+  return h.length ? (Number(h[h.length-1].principal)||0) : 0;
+}
+/* 현재가 — 입력칸을 직접 바꿨으면 그 값, 아니면 최근 값(키움 아침 정산의 현재가가 장부 기준가보다 최신이면 그 값) */
+function vru_anPrice(p){
+  const inpEl = $('l_price');
+  const inp = inpEl && inpEl.value !== '' ? Number(inpEl.value) : NaN;
+  if(vru_PRICE_EDIT && isFinite(inp) && inp > 0) return {price:inp, date:vru_todayStr(), src:'입력'};
+  const px = Number(p.price) || 0;
+  const kl = p.kiwoom_last || {};
+  const klpx = Number(kl.price) || 0;
+  const klDay = String(kl.at || '').slice(0,10);
+  const lr = String(p.lastRefresh || '');
+  if(klpx > 0 && klDay > lr) return {price:klpx, date:klDay, src:'키움'};
+  if(px > 0) return {price:px, date:lr, src:'장부'};
+  if(klpx > 0) return {price:klpx, date:klDay, src:'키움'};
+  return {price:0, date:'', src:''};
+}
+/* 실효평단 = (매수금 − 매도금) ÷ 개수 — 기준 장부(base) 평단·수수료에 이후 체결을 반영 */
+function vru_anEffAvg(p){
+  const b = vru_baseOf(p);
+  let cost = (Number(b.A)||0) * (Number(b.H)||0) + (Number(b.fb)||0);
+  let sh = Number(b.H)||0;
+  const frm = b.kind === 'manual' ? String(b.day||'') : '';
+  (p.trades||[]).filter(t=>String(t.date||'') >= frm).sort(vru_cmpTrade).forEach(t=>{
+    const q = Number(t.qty)||0, px = Number(t.price)||0, fee = Number(t.fee)||0;
+    if(t.side === 'sell'){ cost -= q*px - fee; sh -= q; }
+    else { cost += q*px + fee; sh += q; }
+  });
+  return sh > 0 ? cost/sh : 0;
+}
+function vru_anLive(p){
+  const pr = vru_anPrice(p);
+  const H = Number(p.H)||0;
+  const E = vru_pyRound(H * pr.price, 2);
+  const pool = Number(p.pool)||0;
+  const total = vru_pyRound(E + pool, 2);
+  const principal = vru_anPrincipal(p);
+  const retUsd = vru_pyRound(total - principal, 2);
+  const retPct = principal > 0 ? vru_pyRound(retUsd / principal * 100, 2) : 0;
+  return {price:pr.price, priceDate:pr.date, priceSrc:pr.src, H:H, E:E, pool:pool, total:total,
+          principal:principal, retUsd:retUsd, retPct:retPct, eff:vru_anEffAvg(p)};
+}
+/* 최근 완료 사이클의 Pool 정리 — 마지막 주차 기록 + 사이클 스냅샷(닫은 사이클 기간의 장부 체결 합산) */
+function vru_anPool(p){
+  const hist = vru_anHist(p), last = hist.length ? hist[hist.length-1] : null;
+  const out = {week: last ? last.week : null,
+    start: last ? Number(last.pool_start) : null, trade: last ? Number(last.trade) : null,
+    div: last ? Number(last.dividend||0) : 0, end: last ? Number(last.pool_end) : null,
+    next: last ? Number(last.pool_next) : null, src: 'hist'};
+  const snaps = (p.snapshots||[]).slice().sort((a,b)=>String(a.day||'').localeCompare(String(b.day||'')));
+  const sn = snaps.length ? snaps[snaps.length-1] : null;
+  if(sn && sn.preFrom && sn.preTo){
+    let sum = 0, n = 0;
+    (p.trades||[]).forEach(t=>{
+      const d = String(t.date||'');
+      if(d >= sn.preFrom && d <= sn.preTo){
+        const amt = (Number(t.qty)||0)*(Number(t.price)||0) + (Number(t.fee)||0);
+        sum += (t.side === 'sell') ? amt : -amt;
+        n++;
+      }
+    });
+    if(n > 0) out.trade = vru_pyRound(sum, 2);
+    const post = Number(sn.postPool)||0, dep = Number(sn.deposit)||0;
+    if(post > 0){
+      out.next = vru_pyRound(post, 2);
+      out.end = vru_pyRound(post - (sn.addPool === false ? 0 : dep), 2);
+      out.src = 'live';
+    }
+  }
+  return out;
+}
+/* 주차 기록 → 사이클별 표(주차 · V · 최소 · 최대 · 거래액 · 처음 Pool · 마지막 Pool) */
+function vru_anCycles(hist){
+  const out = [];
+  for(let i = 0; i < hist.length; i++){
+    const h = hist[i], nx = hist[i+1] || null;
+    out.push({week:h.week, v:Number(h.v), mn:Number(h.mn), mx:Number(h.mx),
+      startPool:Number(h.pool_next), eval:Number(h.eval), close:Number(h.close), shares:Number(h.shares),
+      trade: nx ? Number(nx.trade) : null, endPool: nx ? Number(nx.pool_end) : null,
+      deposit: Number(h.deposit)||0});
+  }
+  return out;
+}
+/* 계획 곡선 — goalStart부터 goalYears 동안 2주마다 적립금을 넣고 목표액에 닿는 성장률 r.
+   오늘까지의 경과 주(계획)와 현재 계좌총액이 계획 곡선에서 갖는 시점(현재)의 차이가 빠름/느림 주수. */
+function vru_anPlan(p, curTotal){
+  const g = vru_anGoal(p);
+  const kind = p.kind || 'accum';
+  let dep = Math.abs(Number(p.deposit)||0);
+  if(kind === 'accum' && !(dep > 0)) dep = 100;
+  if(kind !== 'accum') dep = 0;
+  const first = dep > 0 ? dep * 2 : Math.max(vru_anPrincipal(p), 100);
+  const cycleWeeks = 2;
+  const weeksTotal = g.years * 365.25 / 7;
+  const cyclesTotal = weeksTotal / cycleWeeks;
+  const at = (r, k) => {
+    const n = Math.floor(k);
+    let v = first;
+    for(let i = 0; i < n; i++) v = v * (1 + r) + dep;
+    const f = k - n;
+    if(f > 0) v = v * Math.pow(1 + r, f) + dep * f;
+    return v;
+  };
+  let r = 0;
+  if(g.amount > 0 && cyclesTotal > 0 && first > 0){
+    let lo = 0, hi = 0.5;
+    let guard = 0;
+    while(at(hi, cyclesTotal) < g.amount && guard++ < 20) hi = hi * 2 + 0.1;
+    for(let i = 0; i < 90; i++){
+      const mid = (lo + hi) / 2;
+      if(at(mid, cyclesTotal) < g.amount) lo = mid; else hi = mid;
+    }
+    r = (lo + hi) / 2;
+  }
+  const start = g.start || p.start || vru_todayStr();
+  const elapsedDays = Math.max(0, vru_diffDays(start, vru_todayStr()));
+  const elapsedWeeks = elapsedDays / 7;
+  const planNow = at(r, Math.min(elapsedWeeks / cycleWeeks, cyclesTotal));
+  let kNow = 0;
+  if(curTotal > first && curTotal > 0){
+    let lo = 0, hi = Math.max(cyclesTotal, 1), guard = 0;
+    while(at(r, hi) < curTotal && guard++ < 40) hi *= 2;
+    for(let i = 0; i < 100; i++){
+      const mid = (lo + hi) / 2;
+      if(at(r, mid) < curTotal) lo = mid; else hi = mid;
+    }
+    kNow = (lo + hi) / 2;
+  }
+  const planWeeks = kNow * cycleWeeks;
+  return {goal:g, dep:dep, r:r, elapsedWeeks:elapsedWeeks, planNow:planNow,
+    planWeeks:planWeeks, lagWeeks:elapsedWeeks - planWeeks,
+    weeksTotal:weeksTotal, ok:(g.amount > 0 && g.years > 0 && weeksTotal > 0)};
+}
+
+/* ── 차트(SVG) ── */
+function vru_anAxis(v){
+  if(Math.abs(v) >= 1000) return '$' + (Math.round(v / 100) / 10) + 'k';
+  return '$' + Math.round(v);
+}
+function vru_anLineChart(o){
+  const W = 320, H = o.height || 170, pl = 36, pr = 8, pt = 10, pb = 20;
+  const n = (o.labels || []).length;
+  if(n < 2) return '';
+  let lo = Infinity, hi = -Infinity;
+  (o.series || []).forEach(s=>(s.vals || []).forEach(v=>{
+    if(v != null && isFinite(v)){ if(v < lo) lo = v; if(v > hi) hi = v; }
+  }));
+  if(!isFinite(lo) || !isFinite(hi)) return '';
+  if(lo === hi) hi = lo + 1;
+  if(o.baseZero) lo = 0; else lo = lo - (hi - lo) * 0.07;
+  hi = hi + (hi - lo) * 0.06;
+  const X = i => pl + (i * (W - pl - pr)) / (n - 1);
+  const Y = v => pt + (H - pt - pb) * (1 - (v - lo) / (hi - lo));
+  let g = '';
+  for(let k = 0; k <= 4; k++){
+    const gv = lo + (hi - lo) * k / 4;
+    const gy = Y(gv).toFixed(1);
+    g += `<line x1="${pl}" y1="${gy}" x2="${W - pr}" y2="${gy}" stroke="#e8ebf1" stroke-width="1"/>`;
+    g += `<text x="${pl - 4}" y="${(Number(gy) + 3.2).toFixed(1)}" text-anchor="end" font-size="9" fill="#8b93a2">${vru_anAxis(gv)}</text>`;
+  }
+  let body = '';
+  (o.series || []).forEach(s=>{
+    const pts = [];
+    (s.vals || []).forEach((v, i)=>{ if(v != null && isFinite(v)) pts.push(X(i).toFixed(1) + ',' + Y(v).toFixed(1)); });
+    if(!pts.length) return;
+    body += `<polyline fill="none" stroke="${s.color}" stroke-width="${s.width || 2}" stroke-linejoin="round" stroke-linecap="round"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''} points="${pts.join(' ')}"/>`;
+    for(let i = (s.vals || []).length - 1; i >= 0; i--){
+      if(s.vals[i] != null && isFinite(s.vals[i])){
+        if(s.dot !== false) body += `<circle cx="${X(i).toFixed(1)}" cy="${Y(s.vals[i]).toFixed(1)}" r="${s.dot || 2.3}" fill="${s.color}"/>`;
+        break;
+      }
+    }
+  });
+  const idxs = [0, Math.floor((n - 1) / 2), n - 1];
+  let xl = '';
+  idxs.forEach((i, k)=>{
+    if(i < 0 || i >= n) return;
+    if(k === 1 && n < 5) return;
+    const anchor = (k === 0) ? 'start' : ((k === idxs.length - 1) ? 'end' : 'middle');
+    xl += `<text x="${X(i).toFixed(1)}" y="${H - 5}" text-anchor="${anchor}" font-size="9" fill="#8b93a2">${esc(String(o.labels[i]))}</text>`;
+  });
+  return `<svg class="ansvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || '추이 그래프')}">${g}${body}${xl}</svg>`;
+}
+function vru_anLegend(items){
+  return '<div class="ancap" style="display:flex;gap:10px;flex-wrap:wrap">' + items.map(it =>
+    `<span style="display:inline-flex;align-items:center;gap:4px"><i style="display:inline-block;width:14px;height:0;border-top:2px ${it.dash ? 'dashed' : 'solid'} ${it.color}"></i>${esc(it.name)}</span>`
+  ).join('') + '</div>';
+}
+function vru_anDonutSvg(pool, evalAmt){
+  const pv = Math.max(0, Number(pool)||0), ev = Math.max(0, Number(evalAmt)||0);
+  const tot = pv + ev;
+  if(!(tot > 0)) return '';
+  const pct = pv / tot * 100;
+  const r = 34, C = 2 * Math.PI * r, cx = 48, cy = 48;
+  const dash = C * pct / 100;
+  return `<svg viewBox="0 0 96 96" role="img" aria-label="Pool ${pct.toFixed(1)}% · 종목 ${(100 - pct).toFixed(1)}%">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#5aa469" stroke-width="14"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2f6fd0" stroke-width="14"
+      stroke-dasharray="${dash.toFixed(2)} ${(C - dash).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>
+    <text x="${cx}" y="${cy - 1}" text-anchor="middle" font-size="11" font-weight="800" fill="#2f6fd0">${pct.toFixed(1)}%</text>
+    <text x="${cx}" y="${cy + 12}" text-anchor="middle" font-size="9" font-weight="700" fill="#767c88">Pool</text>
+  </svg>`;
+}
+
+/* ── 요약·분석 카드 5장 ── */
+function vru_renderAnalysis(){
+  const box = $('vrAnalysis');
+  if(!box) return;
+  if(!vru_P){ box.innerHTML = ''; return; }
+  const p = vru_P;
+  const sym = esc(p.symbol || 'TQQQ');
+  const hist = vru_anHist(p);
+  const live = vru_anLive(p);
+  const pl = vru_anPool(p);
+  const cyc = vru_anCycles(hist);
+  const depSigned = vru_cycleDeposit(p);
+  const depAbs = Math.abs(depSigned);
+
+  /* ① Pool 정리 */
+  const dTot = Math.max(0, live.pool) + Math.max(0, live.E);
+  const dPct = dTot > 0 ? Math.max(0, live.pool) / dTot * 100 : 0;
+  const poolHtml = `
+  <section class="ancard" id="anPool">
+    <div class="ancard-h"><h4>Pool 정리</h4><small>${pl.week ? pl.week + '주차 · 최근 완료 사이클' : ''}</small></div>
+    <div class="anrow"><span class="k">처음 Pool</span><span class="v">${pl.start != null ? vru_usd(pl.start) : '—'}</span></div>
+    <div class="anrow"><span class="k">총매매액</span><span class="v">${pl.trade != null ? vru_usd(pl.trade) : '—'}</span></div>
+    <div class="anrow"><span class="k">배당</span><span class="v">${pl.div ? vru_usd(pl.div) : '—'}</span></div>
+    <div class="anrow"><span class="k">마지막 Pool</span><span class="v">${pl.end != null ? vru_usd(pl.end) : '—'}</span></div>
+    <div class="anrow tot"><span class="k">다음 Pool <small>(+${vru_n0(depAbs)})</small></span><span class="v em">${pl.next != null ? vru_usd(pl.next) : '—'}</span></div>
+    <div class="anflex">
+      <div class="andonut">${vru_anDonutSvg(live.pool, live.E)}</div>
+      <div class="anleg">
+        <div class="lg"><i style="background:#2f6fd0"></i><span>Pool</span><small>${dPct.toFixed(1)}%</small><b>${vru_usd(live.pool)}</b></div>
+        <div class="lg"><i style="background:#5aa469"></i><span>${sym}</span><small>${(100 - dPct).toFixed(1)}%</small><b>${vru_usd(live.E)}</b></div>
+      </div>
+    </div>
+    <div class="ancap">지금 Pool과 ${sym} 평가금(${vru_n0(live.H)}주 × ${vru_usd(live.price)})의 비중입니다.</div>
+  </section>`;
+
+  /* ② 누적 정리 */
+  const cumPts = hist.map(h=>({label:String(h.week), total:Number(h.total)||0, principal:Number(h.principal)||0}));
+  if(live.total > 0) cumPts.push({label:'지금', total:live.total, principal:live.principal});
+  const cumChart = cumPts.length > 1 ? vru_anLineChart({
+    labels: cumPts.map(x=>x.label),
+    series: [
+      {name:'계좌총액', vals:cumPts.map(x=>x.total), color:'#e03a3a', width:2.3},
+      {name:'투자원금', vals:cumPts.map(x=>x.principal), color:'#15171c', width:1.8, dash:'5 4', dot:2}
+    ],
+    height:170, baseZero:true, aria:'계좌총액과 투자원금 추이'
+  }) : '';
+  const retCls = live.retUsd < 0 ? 'neg' : (live.retUsd > 0 ? 'pos' : '');
+  const hasPr = live.principal > 0;
+  const cumHtml = `
+  <section class="ancard" id="anCum">
+    <div class="ancard-h"><h4>누적 정리</h4><small>지금 기준${live.price ? ' · ' + vru_usd(live.price) + ' (' + md(live.priceDate) + ')' : ''}</small></div>
+    <div class="anrow"><span class="k">${sym} 평가금</span><span class="v">${vru_usd(live.E)}<small>${vru_n0(live.H)}주</small></span></div>
+    <div class="anrow"><span class="k">Pool</span><span class="v">${vru_usd(live.pool)}</span></div>
+    <div class="anrow tot"><span class="k">계좌총액</span><span class="v em">${vru_usd(live.total)}</span></div>
+    <div class="anrow"><span class="k">투자원금</span><span class="v">${vru_usd0(live.principal)}</span></div>
+    <div class="anrow ${retCls}"><span class="k">수익률</span><span class="v">${hasPr ? (live.retPct > 0 ? '+' : '') + Number(live.retPct).toFixed(2) + '%' : '—'}</span></div>
+    <div class="anrow ${retCls}"><span class="k">수익금</span><span class="v">${hasPr ? vru_usd(live.retUsd) : '—'}</span></div>
+    ${cumChart}
+    ${cumChart ? vru_anLegend([{name:'계좌총액', color:'#e03a3a'}, {name:'투자원금', color:'#15171c', dash:true}]) : '<div class="ancap">사이클이 갱신되면 주차별 추이 그래프가 쌓입니다.</div>'}
+  </section>`;
+
+  /* ③ 밴드 추이 */
+  const bLabels = hist.map(h=>String(h.week));
+  const bEval = hist.map(h=>Number(h.eval)||0);
+  const bMn = hist.map(h=>Number(h.mn));
+  const bMx = hist.map(h=>Number(h.mx));
+  const lastH = hist.length ? hist[hist.length-1] : null;
+  if(lastH && live.E > 0 && Math.abs(live.E - (Number(lastH.eval)||0)) > Math.max(1, (Number(lastH.eval)||0)*0.005)){
+    bLabels.push('지금'); bEval.push(live.E); bMn.push(Number(p.mn)); bMx.push(Number(p.mx));
+  }
+  const bandChart = bLabels.length > 1 ? vru_anLineChart({
+    labels: bLabels,
+    series: [
+      {name:'최대', vals:bMx, color:'#6b46c1', width:1.5, dash:'5 4', dot:2},
+      {name:'최소', vals:bMn, color:'#6b46c1', width:1.5, dash:'5 4', dot:2},
+      {name:'평가금', vals:bEval, color:'#e03a3a', width:2.4}
+    ],
+    height:190, baseZero:true, aria:'평가금과 최소·최대 밴드 추이'
+  }) : '';
+  const bandRows = cyc.slice().reverse().map((c, ri)=>`
+      <tr class="${ri === 0 ? 'cur' : ''}"><td>${c.week}주차</td><td class="vv">${vru_usd(c.v)}</td>
+      <td class="mm">${vru_usd(c.mn)}</td><td class="mm">${vru_usd(c.mx)}</td>
+      <td>${c.trade != null ? vru_usd(c.trade) : '<span class="dim">—</span>'}</td>
+      <td>${vru_usd(c.startPool)}</td>
+      <td>${c.endPool != null ? vru_usd(c.endPool) : '<span class="dim">—</span>'}</td></tr>`).join('');
+  const bandHtml = `
+  <section class="ancard" id="anBand">
+    <div class="ancard-h"><h4>밴드 추이</h4><small>${lastH ? lastH.week + '주차까지' : ''}</small></div>
+    ${bandChart}
+    ${bandChart ? vru_anLegend([{name:'평가금', color:'#e03a3a'}, {name:'최소 밴드', color:'#6b46c1', dash:true}, {name:'최대 밴드', color:'#6b46c1', dash:true}]) : ''}
+    <div class="anscrolly">
+      <table class="antable">
+        <thead><tr><th>주차</th><th>V값</th><th>최소</th><th>최대</th><th>거래액</th><th>처음 Pool</th><th>마지막 Pool</th></tr></thead>
+        <tbody>${bandRows || '<tr><td colspan="7" class="dim" style="text-align:center;padding:14px">주차별 기록이 아직 없습니다.</td></tr>'}</tbody>
+      </table>
+    </div>
+  </section>`;
+
+  /* ④ 계좌 상황 · 다음 V 계산 */
+  const gnum = Math.max(1, Number(p.g)||10);
+  const Vcur = Number(p.V)||0;
+  const poolNow = Number(p.pool)||0;
+  const nextV = (live.price > 0 && Vcur >= 0) ? (Vcur + poolNow/gnum + depSigned + (live.E - Vcur)/(2*Math.sqrt(gnum))) : null;
+  const effTxt = live.H > 0 ? ('$' + live.eff.toFixed(3)) : '—';
+  const depLabel = depSigned < 0 ? '인출금' : '추가금';
+  const acctHtml = `
+  <section class="ancard" id="anAcct">
+    <div class="ancard-h"><h4>계좌 상황</h4><small>${live.priceSrc ? live.priceSrc + ' 기준' + (live.priceDate ? ' · ' + md(live.priceDate) : '') : ''}</small></div>
+    <div class="anrow"><span class="k">${sym} 종가</span><span class="v">${live.price > 0 ? vru_usd(live.price) : '—'}</span></div>
+    <div class="anrow"><span class="k">보유 개수</span><span class="v">${vru_n0(live.H)}주</span></div>
+    <div class="anrow tot"><span class="k">보유 평가금</span><span class="v em">${vru_usd(live.E)}</span></div>
+    <div class="anrow"><span class="k">마지막 Pool</span><span class="v">${vru_usd(poolNow)}</span></div>
+    <div class="anrow"><span class="k">${sym} 실효평단 <small>(매수금 − 매도금) ÷ 개수</small></span><span class="v">${effTxt}</span></div>
+    <div class="ancap">* 증권사 어플에 표기된 평단과 다릅니다</div>
+    <div class="ancard-h" style="margin-top:16px"><h4>다음 V 계산</h4><small>지금 종가로 갱신하면</small></div>
+    <div class="anrow"><span class="k">마지막 평가금 E</span><span class="v">${vru_usd(live.E)}</span></div>
+    <div class="anrow"><span class="k">직전 V</span><span class="v pu">${vru_usd(Vcur)}</span></div>
+    <div class="anrow"><span class="k">마지막 Pool</span><span class="v">${vru_usd(poolNow)}</span></div>
+    <div class="anrow"><span class="k">${depLabel}</span><span class="v">${vru_n0(depAbs)}</span></div>
+    <div class="anrow"><span class="k">G</span><span class="v">${vru_n0(gnum)}</span></div>
+    <div class="anrow tot"><span class="k">예상 다음 V</span><span class="v pu" style="font-size:16px">${nextV != null ? vru_usd(nextV) : '—'}</span></div>
+    <div class="ancap">V₂ = V + Pool/G + 추가금 + (E − V) / 2√G</div>
+  </section>`;
+
+  /* ⑤ 계획과 현재 */
+  const plan = vru_anPlan(p, live.total);
+  const gg = plan.goal;
+  let goalHtml = '';
+  if(plan.ok && live.total > 0){
+    const yrs = Math.max(1, Math.round(gg.years));
+    let yearsHtml = '';
+    for(let i = 1; i <= yrs; i++) yearsHtml += `<span>${i}년</span>`;
+    const planPct = Math.max(0.8, Math.min(100, plan.elapsedWeeks / plan.weeksTotal * 100));
+    const nowPct = Math.max(0.8, Math.min(100, plan.planWeeks / plan.weeksTotal * 100));
+    const lw = Math.round(plan.lagWeeks);
+    const txt = lw === 0 ? '<span>현재는 계획과 같은 속도</span>'
+      : `<span>현재는 계획에 비해 시간상 <b>${Math.abs(lw)}주</b> 정도 ${lw > 0 ? '느린' : '빠른'} 속도</span>`;
+    const goalPct = live.total / gg.amount * 100;
+    goalHtml = `
+  <section class="ancard" id="anGoal">
+    <div class="ancard-h"><h4>계획과 현재</h4><button type="button" class="anlink" id="btnGoalEdit">목표 · 설정 수정</button></div>
+    <div class="angoal">
+      <div class="angtop">
+        <div><span class="l">현재 계좌총액</span><br><b>${vru_usd(live.total)}</b></div>
+        <div style="text-align:right"><span class="l">${yrs}년 후 목표</span><br><b>${vru_usd0(gg.amount)}</b></div>
+      </div>
+      <div class="angtrack" aria-hidden="true">
+        <div class="angyears">${yearsHtml}</div>
+        <div class="angbar now" style="width:${nowPct.toFixed(2)}%"></div>
+        <div class="angbar plan" style="width:${planPct.toFixed(2)}%"></div>
+      </div>
+      <div class="anglab"><span class="now">▬ 현재</span><span class="plan">▬ 계획</span></div>
+      <div class="angtxt">&lt; ${txt} &gt;</div>
+      <div class="angstats">
+        <div><span>오늘 기준 계획 금액</span><b>${vru_usd0(plan.planNow)}</b></div>
+        <div><span>목표 달성률</span><b>${goalPct.toFixed(2)}%</b></div>
+      </div>
+      <div class="ancap">목표 시작 ${dot(gg.start)} · 2주마다 ${vru_usd0(plan.dep)} 적립 기준</div>
+    </div>
+  </section>`;
+  } else {
+    goalHtml = `
+  <section class="ancard" id="anGoal">
+    <div class="ancard-h"><h4>계획과 현재</h4><button type="button" class="anlink" id="btnGoalEdit">목표 · 설정 수정</button></div>
+    <div class="ancap">목표 금액과 기간을 넣으면 계획과 현재를 비교해 드립니다.</div>
+  </section>`;
+  }
+
+  box.innerHTML = poolHtml + cumHtml + bandHtml + acctHtml + goalHtml;
+  const ge = $('btnGoalEdit');
+  if(ge) ge.addEventListener('click', vru_openGoalEdit);
+}
+
+/* ── 운용 · 목표 설정 (계획과 현재 카드의 [목표 · 설정 수정] · 설정 카드 공용) ── */
+function vru_goalValsFromInputs(o){
+  const kind = (o.kind === 'lump' || o.kind === 'draw') ? o.kind : 'accum';
+  const amount = Number(o.amount);
+  const gval = Number(o.g), bandPct = Number(o.band), limPct = Number(o.limit);
+  const amt = Number(o.goal), yrs = Number(o.years), pr = Number(o.principal);
+  if(!isFinite(amount) || amount < 0) return {err:'적립금·인출금을 0 이상으로 넣어 주세요.'};
+  if(kind !== 'lump' && !(amount > 0)) return {err:'적립식·인출식은 적립금·인출금을 0보다 크게 넣어 주세요.'};
+  if(!isFinite(gval) || gval < 1) return {err:'G값은 1 이상으로 넣어 주세요.'};
+  if(!isFinite(bandPct) || bandPct < 1 || bandPct > 50) return {err:'밴드 폭은 1~50% 사이로 넣어 주세요.'};
+  if(!isFinite(limPct) || limPct < 0 || limPct > 100) return {err:'Pool 사용 한도는 0~100% 사이로 넣어 주세요.'};
+  if(!(amt > 0)) return {err:'목표액을 0보다 크게 넣어 주세요.'};
+  if(!(yrs >= 1 && yrs <= 60)) return {err:'목표 기간은 1~60년 사이로 넣어 주세요.'};
+  if(!(pr >= 0)) return {err:'누적 투자원금을 0 이상으로 넣어 주세요.'};
+  const out = {kind:kind, deposit: vru_pyRound(amount, 2), g: Math.max(1, Math.round(gval)),
+    band: Math.min(0.5, Math.max(0.01, bandPct / 100)), poolLimit: Math.min(1, Math.max(0, limPct / 100)),
+    goalAmount: Math.round(amt), goalYears: Math.round(yrs), principal: vru_pyRound(pr, 2)};
+  if(o.start) out.goalStart = String(o.start);
+  return out;
+}
+/* 밴드·G·Pool 한도가 바뀌면 mn·mx와 이번 사이클 주문표의 바탕(sheet.base)도 같은 값으로 맞춘다 */
+function vru_applyGoalVals(p, vals){
+  Object.assign(p, vals);
+  if(p.sheet && p.sheet.base){
+    if(vals.band != null) p.sheet.base.band = vals.band;
+    if(vals.g != null) p.sheet.base.g = vals.g;
+    if(vals.poolLimit != null) p.sheet.base.poolLimit = vals.poolLimit;
+  }
+  vru_syncBands(p);
+  return p;
+}
+/* 투자 방식별 추천 프리셋 — 위의 적립식/거치식/인출식 버튼을 누를 때만 입력값에 채운다(저장은 [설정 저장]을 눌러야 반영) */
+const VRU_MODE_PRESET = {
+  accum: {name:'적립식', dep:100, g:10, band:15, limit:100},
+  lump:  {name:'거치식', dep:0,   g:10, band:15, limit:75},
+  draw:  {name:'인출식', dep:100, g:20, band:15, limit:50}
+};
+function vru_goalFormHtml(p, k, dis){
+  const g = vru_anGoal(p);
+  const pr = vru_anPrincipal(p);
+  const kind = (p.kind === 'lump' || p.kind === 'draw') ? p.kind : 'accum';
+  const dep = (p.deposit == null) ? 100 : Math.abs(Number(p.deposit) || 0);
+  const bandPct = Math.round((Number(p.band) || 0.15) * 10000) / 100;
+  const limPct = Math.round((p.poolLimit == null ? 1 : Number(p.poolLimit)) * 10000) / 100;
+  const kk = (kind === 'draw') ? '인출금' : '적립금';
+  const amtVal = (kind === 'lump') ? 0 : dep;
+  const amtDis = (dis || kind === 'lump') ? 'disabled' : '';
+  const amtHint = (kind === 'lump') ? '거치식은 추가 입금이 없어 0으로 고정됩니다.'
+    : ('사이클(2주) 갱신 때 Pool과 V에 ' + (kind === 'draw' ? '빼는' : '더하는') + ' 금액입니다.');
+  const modeBtn = (v, label) => `<button type="button" data-mode="${v}" class="${kind === v ? 'on' : ''}" aria-pressed="${kind === v}" ${dis || (kind === v ? 'disabled' : '')}>${label}</button>`;
+  return `
+    <div class="ansub" style="margin:2px 0 6px">투자 방식</div>
+    <div class="modeseg" id="${k}_mode" data-kind="${kind}" role="group" aria-label="투자 방식">
+      ${modeBtn('accum', '적립식')}${modeBtn('lump', '거치식')}${modeBtn('draw', '인출식')}
+    </div>
+    <i class="fhint">적립식: 2주마다 정해진 금액을 추가 투자합니다 · 거치식: 추가 입금 없이 현재 자산과 Pool만으로 운용합니다 · 인출식: 2주마다 일정 금액을 꺼내 씁니다.</i>
+    <i class="fhint fhint-note" id="${k}_modeNote" hidden></i>
+    <label class="f" style="margin-top:10px"><span id="${k}_amtLbl">${kk} ($)</span>
+      <input id="${k}_amount" inputmode="decimal" value="${amtVal}" ${amtDis}>
+      <i class="fhint" id="${k}_amtHint">${amtHint}</i></label>
+    <div class="ansub" style="margin:16px 0 6px">위험도 설정</div>
+    <label class="f">G값
+      <input id="${k}_g" inputmode="numeric" value="${Number(p.g) || 10}" ${dis}>
+      <i class="fhint">V값과 Pool 반영 속도를 정하는 위험도 값(기본 10)입니다. 작을수록 공격적(변동에 크게 반응), 클수록 보수적(완만하게 반응)입니다.</i></label>
+    <label class="f" style="margin-top:10px">밴드 폭 (%)
+      <input id="${k}_band" inputmode="decimal" value="${bandPct}" ${dis}>
+      <i class="fhint">매수 기준 최소 밴드 = V × (1−밴드), 매도 기준 최대 밴드 = V × (1+밴드). 좁히면 자주 매매하고, 넓히면 크게 움직일 때만 매매합니다. (기본 15%)</i></label>
+    <label class="f" style="margin-top:10px">Pool 사용 한도 (%)
+      <input id="${k}_limit" inputmode="decimal" value="${limPct}" ${dis}>
+      <i class="fhint">한 사이클에 보유 Pool 중 최대 몇 %까지 매수에 쓸지 정합니다(기본 100%). 낮추면(예: 50~75%) 하락장 대비 현금 여유가 남습니다.</i></label>
+    <div class="ansub" style="margin:16px 0 6px">목표 · 누적 투자원금</div>
+    <label class="f">목표액 ($)
+      <input id="${k}_goal" inputmode="decimal" value="${g.amount}" ${dis}>
+      <i class="fhint">'계획과 현재'에서 목표 달성 속도와 N주 빠름/느림을 계산하는 기준 금액입니다. (기본 $400,000)</i></label>
+    <label class="f" style="margin-top:10px">목표 기간 (년)
+      <input id="${k}_years" inputmode="numeric" value="${g.years}" ${dis}>
+      <i class="fhint">목표액에 닿기까지의 기간입니다. 이 기간에 맞춘 계획 곡선과 현재를 비교합니다. (기본 11년)</i></label>
+    <label class="f" style="margin-top:10px">누적 투자원금 ($)
+      <input id="${k}_principal" inputmode="decimal" value="${pr}" ${dis}>
+      <i class="fhint">지금까지 계좌에 실제로 넣은 총 원금입니다. '누적 정리'의 수익률·수익금과 그래프 기준선에 쓰이고, 앞으로 사이클 갱신 때마다 적립금·인출금이 자동 반영됩니다.</i></label>
+    <label class="f" style="margin-top:10px">목표 시작일
+      <input id="${k}_start" type="date" value="${esc(g.start)}" ${dis}>
+      <i class="fhint">계획 곡선이 출발하는 날입니다.</i></label>`;
+}
+/* 적립식/거치식/인출식 버튼 — 누르면 그 방식에 맞는 입력값을 채우고, 적립금 칸을 열거나 잠근다 */
+function vru_bindGoalForm(k, live){
+  const seg = document.getElementById(k + '_mode');
+  if(!seg) return;
+  const btns = Array.from(seg.querySelectorAll('button'));
+  const paint = (mode)=>{
+    seg.dataset.kind = mode;
+    btns.forEach(b=>{
+      const on = (b.dataset.mode === mode);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+      if(live) b.disabled = on;          /* 지금 방식 버튼은 눌린 상태로 잠금(나머지만 선택 가능) */
+    });
+  };
+  const apply = (mode, fromUser)=>{
+    paint(mode);
+    const amt = document.getElementById(k + '_amount');
+    const lbl = document.getElementById(k + '_amtLbl');
+    const hint = document.getElementById(k + '_amtHint');
+    const note = document.getElementById(k + '_modeNote');
+    const isLump = (mode === 'lump'), isDraw = (mode === 'draw');
+    if(lbl) lbl.textContent = (isDraw ? '인출금' : '적립금') + ' ($)';
+    if(amt && live){
+      if(isLump){ amt.value = '0'; amt.disabled = true; }
+      else { amt.disabled = false; if(fromUser && !(Number(amt.value) > 0)) amt.value = String(VRU_MODE_PRESET[mode].dep); }
+    }
+    if(hint) hint.textContent = isLump ? '거치식은 추가 입금이 없어 0으로 고정됩니다.'
+      : ('사이클(2주) 갱신 때 Pool과 V에 ' + (isDraw ? '빼는' : '더하는') + ' 금액입니다.');
+    if(note){
+      if(fromUser && live){
+        const pre = VRU_MODE_PRESET[mode] || VRU_MODE_PRESET.accum;
+        const gEl = document.getElementById(k + '_g'), bEl = document.getElementById(k + '_band'), lEl = document.getElementById(k + '_limit');
+        if(gEl) gEl.value = pre.g;
+        if(bEl) bEl.value = pre.band;
+        if(lEl) lEl.value = pre.limit;
+        const depNow = isLump ? 0 : (amt ? amt.value : pre.dep);
+        const what = isLump ? `적립금 $0, G ${pre.g}, 밴드 ${pre.band}%, Pool 사용 한도 ${pre.limit}%`
+          : ((isDraw ? '인출금 $' : '적립금 $') + depNow + `, G ${pre.g}, 밴드 ${pre.band}%, Pool 사용 한도 ${pre.limit}%`);
+        note.textContent = pre.name + '으로 전환: ' + what + '로 맞췄습니다. 아래에서 직접 바꿀 수 있어요.';
+        note.hidden = false;
+      } else {
+        note.hidden = true; note.textContent = '';
+      }
+    }
+  };
+  if(live){
+    btns.forEach(b=>{ b.onclick = ()=> apply(b.dataset.mode, true); });
+  }
+  apply(seg.dataset.kind || 'accum', false);
+}
+function vru_goalValsFromEls(k){
+  const v = (n)=>{ const el = document.getElementById(k + '_' + n); return el ? el.value : ''; };
+  const seg = document.getElementById(k + '_mode');
+  const kind = seg ? (seg.dataset.kind || 'accum') : 'accum';
+  return vru_goalValsFromInputs({kind:kind, amount:v('amount'), g:v('g'), band:v('band'),
+    limit:v('limit'), goal:v('goal'), years:v('years'), principal:v('principal'), start:v('start')});
+}
+function vru_openGoalEdit(){
+  if(!vru_P) return;
+  $('vrModal').innerHTML = `
+    <h3>목표 · 설정 수정</h3>
+    <div class="sub">${esc(vru_P.symbol || '')} · ${esc(vru_P.name || '')} · ${vru_kindName(vru_P.kind)}</div>
+    ${vru_goalFormHtml(vru_P, 'mg', '')}
+    <div class="ancap" style="margin-top:8px">투자 방식·G값·밴드 폭·Pool 사용 한도를 바꾸면 밴드(mn·mx)와 이번 사이클 주문표를 다시 계산합니다.</div>
+    <div class="btnrow" style="justify-content:flex-end">
+      <button class="btn ghost" id="mgCancel">취소</button>
+      <button class="btn" id="mgSave">저장</button>
+    </div>`;
+  $('vrScrim').classList.add('on');
+  vru_bindGoalForm('mg', true);
+  vrg('mgCancel').addEventListener('click', vru_closeModal);
+  vrg('mgSave').addEventListener('click', ()=> vru_saveGoalEdit());
+}
+async function vru_saveGoalEdit(){
+  if(!vru_P) return;
+  const vals = vru_goalValsFromEls('mg');
+  if(vals.err){ vru_toast(vals.err); return; }
+  await vru_saveGoalFields(vru_P.id, vals, 'vr: 운용·목표 설정 — ' + vru_P.id + ' (InfiniVR PWA)');
+}
+async function vru_saveGoalFields(pid, vals, label){
+  if(MODE === 'sample'){
+    const p = vru_PROFS[pid]; if(p) vru_applyGoalVals(p, vals);
+    vru_closeModal(); vru_recalc(); vru_renderList(); renderVrSettings();
+    vru_toast('미리보기 — 설정을 바꿨어요(저장 안 됨).');
+    return true;
+  }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); vru_toast('먼저 토큰으로 연결해 주세요.'); return false; }
+  try{
+    const obj = await ghWriteJson('vr/state.json', (st)=>{
+      const f = vrFindRaw(st, pid);
+      const np = Object.assign({}, f.arr[f.i]);
+      vru_applyGoalVals(np, vals);
+      f.arr[f.i] = np;
+      st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
+      return st;
+    }, label || ('vr: 운용·목표 설정 — ' + pid + ' (InfiniVR PWA)'));
+    VRSTATE = obj; saveCache();
+    vru_loadCfg(); vru_refreshFromState();
+    if(vru_PID === pid && vru_PROFS[pid]){ vru_P = vru_PROFS[pid]; vru_fillBookInputs(); vru_recalc(); }
+    vru_renderList(); renderVrSettings();
+    vru_closeModal();
+    vru_toast('설정을 저장했어요.');
+    return true;
+  }catch(err){ vru_writeErr(err); return false; }
+}
+
 function vru_renderBook(){
   const g = $('bookGrid');
   if(!g || !vru_P) return;
@@ -8955,6 +9716,7 @@ function vru_recalc(){
     }
   });
   vru_renderDetail(); vru_renderBook(); vru_renderSheet(); vru_renderLog(); vru_renderTrades(); vru_renderSnaps(); vru_renderRuns();
+  vru_renderAnalysis();
 }
 function vru_pushLog(act, extra){
   if(!vru_P) return;
@@ -8971,7 +9733,7 @@ function vru_showView(v){
   if(v !== 'detail') VRU_AUTO_ON = false;
   $('viewList').hidden = (v !== 'list');
   $('viewDetail').hidden = (v !== 'detail');
-  $('actionbar').hidden = (v !== 'detail');
+  vru_setDtab(vru_DTAB);
   try{ sessionStorage.setItem('vr.view', v); }catch(e){}
   window.scrollTo(0,0);
 }
@@ -9209,7 +9971,8 @@ vrg('dMenu').addEventListener('click', e=>{
   const b = e.target.closest('[data-m]'); if(!b) return;
   $('dMenu').hidden = true;
   const m = b.dataset.m;
-  if(m === 'edit') vru_openWizard('edit', vru_PID);
+  if(m === 'goalset') vru_openGoalEdit();
+  else if(m === 'edit') vru_openWizard('edit', vru_PID);
   else if(m === 'book') vru_openBookEdit();
   else if(m === 'cycle') vru_doCycleRefresh();
   else if(m === 'sheetreset') vru_confirmSheetReset();
@@ -9222,6 +9985,12 @@ vrg('btnGoLog').addEventListener('click', ()=>{
   const sec = $('vrTradesSec') || $('pnlLog');
   if(sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
 });
+vrg('vrViewTabs').addEventListener('click', e=>{
+  const b = e.target && e.target.closest ? e.target.closest('[data-vrview]') : null;
+  if(!b) return;
+  vru_setDtab(b.dataset.vrview);
+});
+vrg('btnVrQuickSet').addEventListener('click', ()=> vru_openGoalEdit());
 
 /* ---------- 장부 수정 모달 ---------- */
 function vru_openBookEdit(){
@@ -9395,6 +10164,7 @@ vrg('l_stex').addEventListener('change', e=>{ if(vru_P){ vru_P.stex = e.target.v
 vrg('l_price').addEventListener('change', e=>{
   if(!vru_P) return;
   const v = Number(e.target.value)||0;
+  vru_PRICE_EDIT = true;
   vru_P.price = v; vru_persist(); vru_recalc();
 });
 /* 매매구분은 지정가(00) 고정 — 선택 UI 없음 */
@@ -9770,6 +10540,7 @@ function vru_toRaw(p){
   const keep = ['id','name','account','symbol','stex','kind','deposit','band','g','poolLimit','cycleDays',
     'start','cycStart','cycEnd','cyc','V','pool','csp','H','A','fb','bought','price',
     'createdAt','lastRefresh','resumed','trades','snapshots','base','sheet',
+    'principal','goalAmount','goalYears','goalStart','history',
     'auto_order_enabled','auto_cycle_order','order_mode'];   /* 설정 탭의 주문 모드·사이클 자동 정산 */
   const o = {};
   keep.forEach(k=>{ if(p[k] !== undefined && p[k] !== null) o[k] = p[k]; });
@@ -9970,6 +10741,7 @@ function vru_openProfile(id, noHist){
 }
 function vru_fillBookInputs(){
   if(!vru_P) return;
+  vru_PRICE_EDIT = false;
   $('b_V').value = vru_P.V ? Math.round(vru_P.V*100)/100 : '';
   $('b_pool').value = vru_P.pool ? Math.round(vru_P.pool*100)/100 : '';
   $('b_H').value = vru_P.H ? Math.round(vru_P.H) : '';
@@ -11378,6 +12150,7 @@ function renderVrSettings(){
       : '토큰으로 연결하면 VR별 주문 모드를 바꿀 수 있어요.';
   }
   renderVrPfSettings();
+  renderVrGoalSettings();
   renderVrSchedule();
 }
 
@@ -11417,6 +12190,68 @@ function renderVrPfSettings(){
       vrPfDeleteAsk(b.dataset.vrpfdel);
     };
   });
+}
+
+/* VR 운용 · 목표 설정 — 투자 방식·적립금·위험도(G·밴드·Pool 한도)와 목표액·기간·누적 투자원금을 VR마다 바꿔 준다 */
+function renderVrGoalSettings(){
+  const body = $('setVrGoalBody');
+  if(!body) return;
+  const raw = (VRSTATE && Array.isArray(VRSTATE.profiles)) ? VRSTATE.profiles
+    : ((MODE === 'sample' && vru_IDS && vru_IDS.length) ? vru_IDS.map(id=>vru_PROFS[id]).filter(Boolean)
+      : ((DATA && DATA.vr && Array.isArray(DATA.vr.profiles)) ? DATA.vr.profiles : []));
+  const list = raw.filter(p=>p && p.id);
+  const live = (MODE === 'live' && !!TOKEN);
+  const pill = $('setVrGoalPill');
+  if(pill){
+    pill.className = 'pill' + (list.length ? ' blue' : '');
+    pill.textContent = list.length ? list.length + '개' : '—';
+  }
+  body.innerHTML = list.length ? list.map(p=>{
+    const k = 'g_' + String(p.id).replace(/[^A-Za-z0-9_]/g, '_');
+    return `<div class="vrgoal-row" data-gpid="${esc(p.id)}">
+      <div class="vrgoal-h"><b>${esc(p.name || p.id)}</b><span class="sym">${esc(p.symbol || '')}</span></div>
+      ${vru_goalFormHtml(p, k, live ? '' : 'disabled')}
+    </div>`;
+  }).join('') : `<div class="row"><span class="l">VR</span><span>${MODE === 'live' ? '연결된 VR이 없습니다' : '먼저 연결해 주세요'}</span></div>`;
+  body.querySelectorAll('.vrgoal-row').forEach(row=>{
+    const k = 'g_' + String(row.dataset.gpid || '').replace(/[^A-Za-z0-9_]/g, '_');
+    vru_bindGoalForm(k, live);
+  });
+  if($('setVrGoalSave')) $('setVrGoalSave').disabled = !live;
+}
+async function saveVrGoalSettings(){
+  if(MODE === 'sample'){ toast('미리보기 모드에서는 저장할 수 없어요.'); return; }
+  if(MODE !== 'live' || !TOKEN){ openGate(null); toast('먼저 토큰으로 연결해 주세요.'); return; }
+  const body = $('setVrGoalBody'); if(!body) return;
+  const out = {};
+  let bad = false;
+  body.querySelectorAll('.vrgoal-row').forEach(row=>{
+    const pid = row.dataset.gpid;
+    const k = 'g_' + String(pid).replace(/[^A-Za-z0-9_]/g, '_');
+    const c = vru_goalValsFromEls(k);
+    if(c.err){ bad = true; toast(c.err); return; }
+    out[pid] = c;
+  });
+  if(bad || !Object.keys(out).length) return;
+  try{
+    const obj = await ghWriteJson('vr/state.json', (st)=>{
+      (st.profiles || []).forEach(raw=>{
+        if(raw && out[raw.id]){
+          const np = Object.assign({}, raw);
+          vru_applyGoalVals(np, out[raw.id]);
+          Object.assign(raw, np);
+        }
+      });
+      st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
+      return st;
+    }, 'vr: 운용·목표 설정 (InfiniVR PWA)');
+    VRSTATE = obj; saveCache();
+    vru_loadCfg(); vru_refreshFromState();
+    if(vru_PID && vru_PROFS[vru_PID]){ vru_P = vru_PROFS[vru_PID]; vru_fillBookInputs(); }
+    renderVrSettings();
+    if(vru_P) vru_recalc();
+    toast('운용·목표 설정을 저장했어요.');
+  }catch(err){ vrWriteErr(err); }
 }
 
 /* VR 삭제 — 확인 모달을 거쳐 vr/state.json의 profiles[]에서 그 VR만 뺀다.
@@ -11896,6 +12731,7 @@ $('setVrSchedReset').onclick = ()=>{
   });
   toast('기본값을 채웠어요. 저장을 눌러 적용하세요.');
 };
+if($('setVrGoalSave')) $('setVrGoalSave').onclick = ()=>saveVrGoalSettings();
 $('setBioBtn').onclick = ()=>openBioModal();
 $('setLockNow').onclick = ()=>lockNow();
 if($('orderKeySave')) $('orderKeySave').onclick = ()=>{
