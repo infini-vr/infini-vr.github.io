@@ -1324,10 +1324,24 @@
   #tab-vr .chk input{width:18px; height:18px}
   #tab-vr .subhead{font-family:var(--label); font-size:11.5px; letter-spacing:.14em; color:var(--muted);
     text-transform:uppercase; margin:16px 0 6px}
-  #tab-vr .trade{display:grid; grid-template-columns:46px 40px 1fr auto; gap:7px; align-items:center;
-    padding:8px 0; border-bottom:1px dashed var(--rule-soft)}
-  #tab-vr .trade .d{font-family:var(--mono); font-size:11.5px; color:var(--muted)}
-  #tab-vr .trade .s{font-size:12.5px; font-weight:700}
+  /* 거래 내역 — 건수가 많아도 화면이 길어지지 않게 내부 스크롤 */
+  #tab-vr #tradeList{max-height:260px; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+    scroll-behavior:smooth; scrollbar-width:thin; scrollbar-color:var(--rule) transparent; padding-right:4px}
+  #tab-vr #tradeList::-webkit-scrollbar{width:5px}
+  #tab-vr #tradeList::-webkit-scrollbar-thumb{background:var(--rule); border-radius:999px}
+  #tab-vr #tradeList::-webkit-scrollbar-track{background:transparent}
+  /* 이번 사이클 체결 없음 안내 */
+  #tab-vr .tnote{margin:0 0 8px; padding:7px 10px; border:1px solid #f0dcae; border-radius:10px;
+    background:#fff8e8; color:#7a5500; font-size:12px; line-height:1.5; font-weight:600}
+  #tab-vr .tnote b{color:#6b4a00; font-weight:800}
+  #tab-vr .trade{display:grid; grid-template-columns:auto 40px minmax(0,1fr) auto; gap:7px; align-items:center;
+    padding:8px 0; border-bottom:1px dashed var(--rule-soft); white-space:nowrap}
+  #tab-vr .trade .d{display:flex; align-items:center; gap:5px; white-space:nowrap;
+    font-family:var(--mono); font-size:11.5px; color:var(--muted)}
+  #tab-vr .trade .pbadge{font-style:normal; font-size:9.5px; font-weight:700; line-height:1.2; letter-spacing:-.01em;
+    color:#5a606c; background:var(--rule-soft); border:1px solid var(--rule); border-radius:999px;
+    padding:1px 5px; white-space:nowrap; flex:none}
+  #tab-vr .trade .s{font-size:12.5px; font-weight:700; white-space:nowrap}
   #tab-vr .trade .s.buy{color:var(--buy)}
   #tab-vr .trade .s.sell{color:var(--sell)}
   #tab-vr .trade .m{font-family:var(--mono); font-size:12.5px; letter-spacing:-.02em; min-width:0;
@@ -1481,8 +1495,10 @@
     #tab-vr details.panel>summary{font-size:12.5px; letter-spacing:.1em; padding:12px}
     #tab-vr .subhead{font-size:11px; letter-spacing:.1em}
     #tab-vr .duo button{padding:13px 6px; font-size:14.5px}
-    #tab-vr .trade{grid-template-columns:42px 34px 1fr auto; gap:6px}
+    #tab-vr .trade{grid-template-columns:auto 34px minmax(0,1fr) auto; gap:6px}
+    #tab-vr .trade .d{gap:4px}
     #tab-vr .trade .m{font-size:12px}
+    #tab-vr .trade.prev .m i{display:none}
     #tab-vr .modal{padding-left:14px; padding-right:14px}
   }
   @media (max-width:360px){
@@ -1495,6 +1511,16 @@
     #tab-vr .btn.small{padding:6px 7px; font-size:12px}
     #tab-vr .actionbar .btn{padding:10px 8px; font-size:13px}
     #tab-vr .kv{font-size:12px; gap:6px}
+    #tab-vr .trade{grid-template-columns:auto 24px minmax(0,1fr) auto; gap:3px}
+    #tab-vr .trade .d{gap:3px}
+    #tab-vr .trade .d .dt{font-size:10.5px}
+    #tab-vr .trade .pbadge{font-size:8.5px; padding:1px 3px}
+    #tab-vr .trade .s{font-size:11.5px}
+    #tab-vr .trade .m{font-size:11px; letter-spacing:-.03em}
+    #tab-vr .trade .m i{display:none}
+    #tab-vr .trade .b{gap:3px}
+    #tab-vr .trade .b button{width:24px; height:24px; border-radius:7px; font-size:11px}
+    #tab-vr #tradeList{padding-right:2px}
   }
 
   /* VR 탭 바탕 — 무매 탭과 같은 앱 바탕 위에 카드만 얹는다 */
@@ -6230,7 +6256,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v67';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v68';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -9777,12 +9803,31 @@ function vru_renderTrades(){
     box.innerHTML = '<div class="tempty">아직 입력된 체결이 없습니다. 아래 [체결 반영]으로 넣으면 사이클 재계산에 함께 쓰입니다.</div>';
     return;
   }
-  box.innerHTML = list.map(t=>`<div class="trade">
-    <span class="d">${md(t.date)}</span>
+  /* 현재 사이클 시작일(cycStart) 이전 거래는 '이전 사이클'로 구분한다. */
+  const cs = normYmd((vru_P && vru_P.cycStart) || '');
+  const hasCs = /^\d{4}-\d{2}-\d{2}$/.test(cs);
+  const ce = ((vru_P && vru_P.cycEnd) ? normYmd(vru_P.cycEnd) : (hasCs ? vru_cycleEndOf(cs, vru_P.cycleDays) : ''));
+  const isPrev = t => {
+    const td = normYmd(t.date || '');
+    return hasCs && /^\d{4}-\d{2}-\d{2}$/.test(td) && td < cs;
+  };
+  const prevN = list.filter(isPrev).length;
+  const curN = list.length - prevN;
+  let html = '';
+  if(hasCs && curN === 0 && prevN > 0){
+    html += `<div class="tnote">이번 사이클(<b>${md(cs)}~${md(ce)}</b>) 체결 없음 · 아래는 <span style="white-space:nowrap">이전 사이클</span> 거래 내역입니다</div>`;
+  }
+  html += list.map(t=>{
+    const pv = isPrev(t);
+    const full = `${vru_n0(t.qty)}주 @ ${vru_usd(t.price)} · 수수료 ${vru_usd(t.fee||0)}`;
+    return `<div class="trade${pv ? ' prev' : ''}">
+    <span class="d"><span class="dt">${md(t.date)}</span>${pv ? '<em class="pbadge">이전 사이클</em>' : ''}</span>
     <span class="s ${t.side}">${t.side==='buy'?'매수':'매도'}</span>
-    <span class="m">${vru_n0(t.qty)}주 @ ${vru_usd(t.price)} <i>· 수수료 ${vru_usd(t.fee||0)}</i></span>
+    <span class="m" title="${full}">${vru_n0(t.qty)}주 @ ${vru_usd(t.price)} <i>· 수수료 ${vru_usd(t.fee||0)}</i></span>
     <span class="b"><button data-te="${t.id}" aria-label="수정">✎</button><button data-td="${t.id}" aria-label="삭제">✕</button></span>
-  </div>`).join('');
+  </div>`;
+  }).join('');
+  box.innerHTML = html;
 }
 function vru_renderSnaps(){
   const box = $('snapList');
