@@ -4973,13 +4973,15 @@ function buildV4RevEffectSeries(pf, log){
                         r.now_value = Math.round(r.now_value * 100) / 100; r.diff = Math.round(r.diff * 100) / 100;
                         r.pct = r.pct == null ? null : Math.round(r.pct * 100) / 100; });
   }
-  /* 전날 대비 변동액(delta)과 전날 종가(prevPrice) — 첫날은 전날이 없어 null. */
+  /* 전날 대비 변동액(delta)과 전날 종가(prevPrice), 전날 보유(prevH)와 기준 주수(h_before) 대비 차이(shareDiff) — 첫날은 전날이 없어 null. */
   rows.forEach((r, i) => {
     r.price = r.P;
     if(i > 0){
       r.prevPrice = rows[i - 1].P;
+      r.prevH = rows[i - 1].H;
+      r.shareDiff = Math.round((rows[i - 1].H - hb) * 100) / 100;
       r.delta = Math.round((r.diff - rows[i - 1].diff) * 100) / 100;
-    } else { r.prevPrice = null; r.delta = null; }
+    } else { r.prevPrice = null; r.prevH = null; r.shareDiff = null; r.delta = null; }
   });
   return rows;
 }
@@ -5883,7 +5885,6 @@ function renderV4RevChart(box, opt, series){
   const legend = `<div class="legend">
       <span><i style="background:#0f7a48"></i>리버스 매매 손익 (+)</span>
       <span><i style="background:#c22f2f"></i>손해 (−)</span>
-      <span><i class="dash"></i>0 기준</span>
       <span><i class="evd buy"></i>매수</span>
       <span><i class="evd sell"></i>매도</span>
     </div>`;
@@ -5930,17 +5931,30 @@ function renderV4RevChart(box, opt, series){
     dotEl.setAttribute('opacity','1');
     const hd = hb0 > 0 ? (p.H - hb0) : null;
     const hdTxt = hd == null ? '' : ` (${hd >= 0 ? '+' : '−'}${num(Math.abs(hd), 0)}주)`;
-    /* 변동 이유 한 줄 — 그날 체결과 전날 대비 리버스 손익 변화액(delta) */
+    /* 변동 이유 — 첫날은 그날 체결과 기준일, 둘째 날부터는 (1줄) 그날 체결 + (2줄) 전날 대비 변동액과 주가 변화·보유 차이 원리 */
     const bq = Number(p.buyQty || 0), sq = Number(p.sellQty || 0);
     const firstDay = (p.delta == null);
-    const dTxt = firstDay ? '' : ` (전날 대비 ${p.delta >= 0 ? '+' : '−'}${usd(Math.abs(p.delta))})`;
+    const tradeTxt = (bq > 0 && sq > 0) ? `매수 ${num(bq, 0)}주 @ ${usd(p.buyAvg)}, 매도 ${num(sq, 0)}주 @ ${usd(p.sellAvg)}`
+                   : (bq > 0) ? `매수 ${num(bq, 0)}주 @ ${usd(p.buyAvg)}`
+                   : (sq > 0) ? `매도 ${num(sq, 0)}주 @ ${usd(p.sellAvg)}` : '체결 없음';
     let why;
-    if(bq > 0 && sq > 0) why = `매수 ${num(bq, 0)}주 @ ${usd(p.buyAvg)}, 매도 ${num(sq, 0)}주 @ ${usd(p.sellAvg)}${dTxt}`;
-    else if(bq > 0) why = `매수 ${num(bq, 0)}주 @ ${usd(p.buyAvg)}${dTxt}`;
-    else if(sq > 0) why = `매도 ${num(sq, 0)}주 @ ${usd(p.sellAvg)}${dTxt}`;
-    else if(firstDay) why = `체결 없음, 주가 ${usd(p.price)}`;
-    else why = `체결 없음, 주가 ${usd(p.prevPrice)} → ${usd(p.price)} 변동 반영${dTxt}`;
-    if(firstDay) why += (bq > 0 || sq > 0 ? ', ' : ' ') + '첫 리버스 매도 기준일';
+    if(firstDay){
+      if(bq > 0 || sq > 0) why = tradeTxt + ', 첫 리버스 매도 기준일';
+      else why = `체결 없음, 주가 ${usd(p.price)} 첫 리버스 매도 기준일`;
+    } else {
+      const priceDiff = p.price - p.prevPrice;
+      const sDiff = Number(p.shareDiff || 0);
+      const absS = num(Math.abs(sDiff), 0) + '주';
+      const pTxt = `주가 ${usd(p.prevPrice)} → ${usd(p.price)}`;
+      let how;
+      if(Math.abs(priceDiff) < 1e-9) how = `주가 변동 없음 (${usd(p.price)})`;
+      else if(Math.abs(sDiff) < 1e-9) how = pTxt;
+      else if(sDiff < 0 && priceDiff < 0) how = `${pTxt}, ${absS} 덜 보유해 방어`;
+      else if(sDiff < 0 && priceDiff > 0) how = `${pTxt}, ${absS} 덜 보유해 덜 상승`;
+      else if(sDiff > 0 && priceDiff > 0) how = `${pTxt}, ${absS} 더 보유해 추가 상승`;
+      else how = `${pTxt}, ${absS} 더 보유해 추가 하락`;
+      why = `${tradeTxt}<br>전날 대비 ${p.delta >= 0 ? '+' : '−'}${usd(Math.abs(p.delta))} (${how})`;
+    }
     tip.innerHTML = `<span class="dt">${dot(p.d)}</span>`
       + `<span class="it">보유 ${num(p.H, 0)}주${hdTxt}</span>`
       + `<span class="it">가만히 들고 있었다면 ${usd(p.hold_value)}</span>`
@@ -6631,7 +6645,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v71';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v72';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
