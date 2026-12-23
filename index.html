@@ -4623,7 +4623,13 @@ function v4PaintWarn(v, plan){
   if(dupEl){
     if(dup.warn){
       dupEl.hidden = false;
-      dupEl.innerHTML = '<b>중복 주문 방지</b> — ' + esc(dup.text);
+      /* 부분 실패(일부 기본 줄은 접수)면 '새 주문은 건너뜁니다' 대신 남은 줄만 다시 낼 수 있다고 적는다. */
+      const posW = v4ordPos(v);
+      dupEl.innerHTML = (plan && posW.baseLeft > 0 && posW.baseDone > 0)
+        ? '<b>일부 줄은 이미 주문됨</b> — 오늘 기본 주문 ' + posW.base.length + '건 중 ' + posW.baseDone
+          + '건이 이미 접수됐습니다. 이미 접수된 줄은 빼고, 체크한 남은·실패 ' + posW.baseLeft
+          + '건만 따로 다시 낼 수 있어요.'
+        : '<b>중복 주문 방지</b> — ' + esc(dup.text);
     }else{
       dupEl.hidden = true;
       dupEl.innerHTML = '';
@@ -4748,11 +4754,16 @@ function renderV4Sheet(v){
   }
 
   /* ── 아래쪽 합계 · 주문 버튼 ── */
-  const selRows = view.filter(function(r){ return sel.indexOf(r.key) >= 0; });
+  const extraOnly = (pos.baseLeft === 0 && pos.baseDone > 0);      /* 기본은 이미 나갔고, 선택 추가만 더 내는 경우 */
+  /* 부분 실패(일부 기본 줄은 접수, 나머지는 실패·미주문): 이미 나간 줄은 빼고,
+     지금 체크된 남은/실패 줄만 따로 낸다. */
+  const partial = (pos.baseLeft > 0 && pos.baseDone > 0);
+  const partialSel = partial ? all.filter(function(r){ return !v4ordDoneKey(r.key, sm) && map[r.key] !== 'pending' && v4ordOn(r, map, r.o.side); }) : [];
+  /* 부분 실패일 때는 매수·매도 탭을 가로질러 선택된 남은 줄 전체를 합계에 센다. */
+  const selRows = partial ? partialSel : view.filter(function(r){ return sel.indexOf(r.key) >= 0; });
   const selOpt = selRows.filter(function(r){ return r.optional; }).length;
   const qty = selRows.reduce(function(a,r){ return a + Number(r.o.qty||0); }, 0);
   const amt = selRows.reduce(function(a,r){ return a + Number(r.o.cash||0); }, 0);
-  const extraOnly = (pos.baseLeft === 0 && pos.baseDone > 0);      /* 기본은 이미 나갔고, 선택 추가만 더 내는 경우 */
   let note = '', canOrder = false;
   if(pos.pending){ note = '주문을 보냈고 결과를 확인 중입니다 — 결과가 오기 전에는 다시 보낼 수 없어요.'; }
   else if(extraOnly && !pos.optLeft){ note = '오늘 기본 주문·체결이 모두 끝났습니다.'; }
@@ -4761,19 +4772,25 @@ function renderV4Sheet(v){
     note = selOpt ? ('기본 주문은 이미 나갔습니다 — 체크한 선택 추가 ' + selOpt + '건만 따로 나갑니다.')
                   : '기본 주문은 이미 나갔습니다. 폭락 대비 선택 추가 줄을 체크하면 그 줄만 더 낼 수 있어요.';
   }
-  else if(pos.baseLeft > 0 && pos.baseDone > 0){
-    note = '일부 줄이 이미 주문되어 남은 기본 줄만 다시 낼 수는 없습니다(중복 방지) — 사유를 확인하거나 주문표 잠금을 풀어 주세요.';
+  else if(partial){
+    canOrder = partialSel.length > 0;
+    note = partialSel.length ? ('일부 줄은 이미 주문됐습니다. 체크한 남은/실패 ' + partialSel.length + '건만 따로 나갑니다.')
+                             : '일부 줄은 이미 주문됐습니다 — 다시 낼 남은 줄을 체크해 주세요.';
   }
   else if(selOpt){ canOrder = true; note = '기본 주문 전부 + 체크한 선택 추가 ' + selOpt + '건이 함께 나갑니다.'; }
   else if(all.some(function(r){ return r.optional; })){
     canOrder = true; note = '기본 주문은 실행하면 한 번에 나가요 — 선택 추가 줄은 체크한 것만 함께 나갑니다.';
   }
   else { canOrder = true; note = '체크는 확인 표시입니다 — 실행하면 오늘 주문표 전체가 한 번에 나갑니다.'; }
-  if(foot) foot.innerHTML = '<div class="sum"><b>' + sel.length + '건 선택 · ' + num(qty,0) + '주 · ' + usd(amt) + '</b>'
+  const goLabel = extraOnly ? esc(metaN.symbol || '') + ' ' + esc(metaN.tag || '') + ' 선택 추가 주문'
+    : (partial ? esc(metaN.symbol || '') + (plan && plan.kind === 'reverse' ? ' 리버스' : '') + ' 남은 ' + partialSel.length + '건 주문 넣기'
+               : esc(metaN.symbol || '') + ' ' + esc(metaN.tag || '') + ' 주문 넣기');
+  const goCount = partial ? partialSel.length : sel.length;
+  if(foot) foot.innerHTML = '<div class="sum"><b>' + selRows.length + '건 선택 · ' + num(qty,0) + '주 · ' + usd(amt) + '</b>'
     + '<span>' + esc(note) + '</span></div>'
     + '<button class="btn dark" id="v4OrdGo" type="button" style="background:' + toneN.c + ';border-color:' + toneN.c + '"'
-    + ((canOrder && sel.length) ? '' : ' disabled') + '>'
-    + (extraOnly ? esc(metaN.symbol || '') + ' ' + esc(metaN.tag || '') + ' 선택 추가 주문' : esc(metaN.symbol || '') + ' ' + esc(metaN.tag || '') + ' 주문 넣기') + '</button>';
+    + ((canOrder && goCount) ? '' : ' disabled') + '>'
+    + goLabel + '</button>';
   const go = $('v4OrdGo');
   if(go) go.onclick = function(){ openManualOrder(); };
 }
@@ -6697,7 +6714,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v77';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v78';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -7367,7 +7384,6 @@ function renderQuick(){
   else {
     const pos = v4ordPos(v);
     if(pos.pending){ blocked = true; why = '주문 결과 확인 중입니다 — 결과가 들어온 뒤에 다시 주문해 주세요'; }
-    else if(pos.baseLeft > 0 && pos.baseDone > 0){ blocked = true; why = '일부 줄이 이미 주문되어 남은 줄만 다시 낼 수 없습니다'; }
     else if(pos.baseLeft === 0 && !pos.optLeft){ blocked = true; why = '오늘 주문·체결이 모두 끝났습니다'; }
   }
   if(mo){
@@ -7423,14 +7439,20 @@ function openManualOrder(){
         && sm.map[r.key] !== 'pending' && V4_OPTSEL[r.key]; })
                      .map(function(r){ return r.o; });
   const extraOnly = (pos.baseLeft === 0 && pos.baseDone > 0);
+  /* 부분 실패(일부 기본 줄은 접수됨): 이미 나간 줄은 빼고, 지금 체크된 남은/실패 기본 줄만 다시 낸다. */
+  const partial = (pos.baseLeft > 0 && pos.baseDone > 0);
+  const remSel = partial ? rows.filter(function(r){ return !r.optional && !v4ordDoneKey(r.key, sm)
+        && sm.map[r.key] !== 'pending' && v4ordOn(r, sm.map, r.o.side); }).map(function(r){ return r.o; }) : [];
   if(pos.pending){ toast('이미 주문을 보내 결과를 확인 중입니다. 결과가 들어온 뒤에 다시 주문해 주세요.'); return; }
   if(extraOnly && !extras.length){
     toast('기본 주문은 이미 나갔습니다. 폭락 대비 선택 추가 줄을 체크하면 그 줄만 더 낼 수 있어요.'); return;
   }
-  if(!extraOnly && pos.baseDone > 0 && pos.baseLeft > 0){
-    toast('일부 줄이 이미 주문되어 남은 줄만 다시 낼 수 없습니다(중복 방지). 주문표 잠금을 풀거나 잔고를 확인해 주세요.'); return;
+  if(partial && !remSel.length){
+    toast('이미 주문된 줄을 뺀 남은 줄이 선택돼 있지 않아요. 다시 낼 줄을 체크해 주세요.'); return;
   }
-  const lines = extraOnly ? extras.slice() : orders.concat(extras);
+  const lines = extraOnly ? extras.slice() : (partial ? remSel.concat(extras) : orders.concat(extras));
+  const retryKeys = partial ? lines.filter(o=>o.role!=='ladder_opt' && o.role!=='ladder_buy').map(v4ordKey) : [];
+  const planDate = partial ? v4ordPlanDate(String(pf.id || '')) : '';
   const buys = lines.filter(o=>o.side==='buy' && o.role!=='ladder_buy' && o.role!=='ladder_opt');
   const ladders = lines.filter(o=>o.role==='ladder_buy');
   const sells = lines.filter(o=>o.side==='sell');
@@ -7440,14 +7462,18 @@ function openManualOrder(){
     <td>${esc(o.role_ko || o.role)}${o.optional?' <span class="optbadge">선택</span>':''}</td><td>${esc(String(o.ord_dvsn_name||'').split('(')[0])}</td>
     <td>${o.price==null?'MOC':usd(o.price)}</td><td>${num(o.qty,0)}</td><td>${usd(o.cash)}</td></tr>`;
   const dup = v4dupInfo(pf, plan);
+  /* 부분 실패면 중복 경고 대신 '이미 나간 줄은 빼고 체크한 남은 줄만' 보낸다고 적는다. */
+  const dupWarn = partial ? false : dup.warn;
+  const dupText = partial ? ('이미 접수된 ' + pos.baseDone + '건은 빼고 체크한 남은 ' + lines.length + '건만 따로 보냅니다')
+                          : dup.text;
 
   card.innerHTML = `
-    <h3>${extraOnly ? '선택 추가(리버스) 주문을 넣을까요?' : '지금 수동 주문을 넣을까요?'}</h3>
+    <h3>${extraOnly ? '선택 추가(리버스) 주문을 넣을까요?' : (partial ? '남은 줄만 다시 주문할까요?' : '지금 수동 주문을 넣을까요?')}</h3>
     <div class="mo-banner" style="${pfToneStyle(pf)}">
       <span class="sym">${esc(pf.symbol || '—')}</span>
       <span class="txt">${esc(pf.tag || ('#' + (pf.id || '')))}<span>${esc(kindKo)} · 이 장부의 주문입니다${pf.exchange ? ' · ' + esc(pf.exchange) : ''}</span></span>
     </div>
-    <p>한국투자증권 <b>실계좌</b>로 아래 주문이 바로 나갑니다. 내용을 확인해 주세요.</p>
+    <p>한국투자증권 <b>실계좌</b>로 아래 주문이 바로 나갑니다. 내용을 확인해 주세요.${partial ? ' <b>이미 접수된 ' + pos.baseDone + '건은 빼고, 체크한 남은 줄만</b> 나갑니다.' : ''}</p>
     <div class="kv"><span>장부</span><b>${esc((pf.name || pf.symbol || '—') + (pf.id ? ' (#' + pf.id + ')' : ''))}</b></div>
     <div class="kv"><span>종목</span><b>${esc(pf.symbol || '—')} · ${esc(kindKo)}</b></div>
     <div class="kv"><span>기준가</span><b>${usd((plan && plan.close_ref) || (pf.book && pf.book.P))}</b></div>
@@ -7455,9 +7481,10 @@ function openManualOrder(){
     <div class="kv"><span>매도 합계</span><b>${usd(sellTotal)}</b></div>
     <div class="kv"><span>선택 추가(리버스)</span><b>${extras.length ? (extraOnly ? extras.length + '건만 전송' : extras.length + '건 포함') : '없음'}</b></div>
     <div class="kv"><span>주문 건수</span><b>매수 ${buys.length+ladders.length+extras.length} · 매도 ${sells.length}</b></div>
-    <div class="kv"><span>중복 주문 확인</span><b style="color:${dup.warn ? '#a92c2c' : 'var(--green)'}">${esc(dup.text)}</b></div>
+    <div class="kv"><span>중복 주문 확인</span><b style="color:${dupWarn ? '#a92c2c' : 'var(--green)'}">${esc(dupText)}</b></div>
     <div class="ord-scroll"><table class="ord-tbl"><thead><tr><th>구분</th><th>주문</th><th>방식</th><th>가격</th><th>수량</th><th>금액</th></tr></thead>
       <tbody>${lines.map(row).join('')}</tbody></table></div>
+    ${partial ? '<div class="hint" style="margin:6px 0 0"><ul class="blist"><li><i>▪</i><span>체크한 남은 줄 ' + retryKeys.length + '건은 주문 직전에 저장소 <b>v4/state.json</b>(manual_retry_pick)에 남겨 워크플로가 이 줄만 냅니다.</span></li><li><i>▸</i><span>이미 접수된 줄은 워크플로가 다시 빼고 보내지 않습니다.</span></li></ul></div>' : ''}
     ${extras.length ? '<div class="hint" style="margin:6px 0 0"><ul class="blist"><li><i>▪</i><span>체크한 선택 추가 ' + extras.length + '건은 주문 직전에 저장소 <b>v4/state.json</b>에 남겨 워크플로가 ' + (extraOnly ? '이 줄만 다시 냅니다' : '함께 냅니다') + '.</span></li><li><i>▸</i><span>보내지 못하면 다음 주문표에도 남지 않습니다.</span></li></ul></div>' : ''}
     ${v4apiPreview(pf, lines)}
     <label class="chk"><input type="checkbox" id="moChk">
@@ -7465,7 +7492,7 @@ function openManualOrder(){
     ${bioOn() ? '<p class="tiny muted" style="margin:8px 0 0;font-size:11.5px">🔒 지문·얼굴 확인 후 실행돼요.</p>' : ''}
     <div class="btns">
       <button class="btn line" id="moCancel">취소</button>
-      <button class="btn dark" id="moOk" style="background:${pfTone(pf).c};border-color:${pfTone(pf).c}" disabled>${extraOnly ? esc(pf.symbol || '') + ' 선택 추가 ' + lines.length + '건 넣기' : esc(pf.symbol || '') + ' 주문 ' + lines.length + '건 넣기'}</button>
+      <button class="btn dark" id="moOk" style="background:${pfTone(pf).c};border-color:${pfTone(pf).c}" disabled>${extraOnly ? esc(pf.symbol || '') + ' 선택 추가 ' + lines.length + '건 넣기' : (partial ? esc(pf.symbol || '') + (kind === 'reverse' ? ' 리버스' : '') + ' 남은 ' + lines.length + '건 주문 넣기' : esc(pf.symbol || '') + ' 주문 ' + lines.length + '건 넣기')}</button>
     </div>`;
   $('modal').hidden = false;
   $('moCancel').onclick = closeModal;
@@ -7476,11 +7503,11 @@ function openManualOrder(){
     /* 실주문 잠금 키가 없으면 여기서 입력받는다(없으면 주문을 보내지 않는다). */
     if(!(await ensureOrderKey())) return;
     if(bioOn() && !(await bioGuard())) return;
-    /* 선택 추가 줄은 워크플로가 다시 계산하므로, 고른 가격을 v4/state.json에 먼저 남긴다. */
-    if(extras.length || (STATE && STATE.manual_ladder_pick)){
-      const okPick = await v4writeLadderPick(pf, extras, extraOnly);
+    /* 선택 추가 줄·부분 실패의 남은 줄은 워크플로가 다시 계산하므로, 고른 줄을 v4/state.json에 먼저 남긴다. */
+    if(extras.length || retryKeys.length || (STATE && (STATE.manual_ladder_pick || STATE.manual_retry_pick))){
+      const okPick = await v4writeLadderPick(pf, extras, extraOnly, retryKeys, planDate);
       if(!okPick){
-        toast('선택한 추가 매수 목록을 저장하지 못해 주문을 보내지 않았어요. 잠시 뒤 다시 시도해 주세요.');
+        toast('선택한 주문 줄 목록을 저장하지 못해 주문을 보내지 않았어요. 잠시 뒤 다시 시도해 주세요.');
         return;
       }
     }
@@ -7494,7 +7521,7 @@ function openManualOrder(){
     if(ref > 0) inputs.price = String(ref);
     if(extraOnly) inputs.force = 'true';      /* 오늘 기본 주문이 이미 나갔으니 선택 추가 줄만 다시 낸다 */
     const sent = await runDispatch(RUNNERS.v4, inputs,
-      (extraOnly ? '선택 추가 주문 · ' : '수동 주문 · ') + (pf.symbol || pf.id || ''));
+      (extraOnly ? '선택 추가 주문 · ' : (partial ? '남은 줄 재주문 · ' : '수동 주문 · ')) + (pf.symbol || pf.id || ''));
     /* 보내기만으로 [주문 완료]로 잠그지 않는다 — 실제 결과는 워크플로가 state.json에 남긴다. */
     if(sent){
       v4ordMarkSent(v, extras);
@@ -7851,28 +7878,38 @@ function v4apiPreview(pf, lines){
       + '</ul></div>';
 }
 
-/* 매수표에서 체크한 '선택 추가(리버스)' 가격을 v4/state.json에 남긴다 — 워크플로(kis_v4.py)가 읽어 함께 낸다. */
-async function v4writeLadderPick(pf, extras, extraOnly){
+/* 매수표에서 체크한 '선택 추가(리버스)' 가격과, 부분 실패 뒤 체크한 '남은·실패 기본 줄'을
+   v4/state.json에 남긴다 — 워크플로(kis_v4.py)가 읽어 함께 내거나 그 줄만 다시 낸다. */
+async function v4writeLadderPick(pf, extras, extraOnly, retryKeys, retryDate){
   const prices = (extras || []).map(function(o){ return Number(o.price); })
     .filter(function(p){ return isFinite(p) && p > 0; });
+  const keys = (retryKeys || []).map(String).filter(Boolean);
   try{
     const entry = prices.length
       ? {pid:String((pf && pf.id) || ''), prices:prices, extra_only:!!extraOnly, at:kstIso(), by:'infinivr-pwa'}
       : null;
+    const rEntry = keys.length
+      ? {pid:String((pf && pf.id) || ''), date:String(retryDate || ''), keys:keys, at:kstIso(), by:'infinivr-pwa'}
+      : null;
     await ghWriteJson('v4/state.json', (st)=>{
       if(entry) st.manual_ladder_pick = entry;
       else delete st.manual_ladder_pick;
+      if(rEntry) st.manual_retry_pick = rEntry;
+      else delete st.manual_retry_pick;
       st.updated_at = kstIso(); st.updated_by = 'infinivr-pwa';
       return st;
-    }, 'v4: 선택 추가(리버스) ' + prices.length + '건' + (extraOnly ? ' (기본 주문 외 추가)' : '') + ' — InfiniVR PWA');
-    if(STATE) STATE.manual_ladder_pick = entry;
+    }, 'v4: 수동 주문 선택 저장 — 선택 추가 ' + prices.length + '건 · 남은 줄 ' + keys.length + '건 — InfiniVR PWA');
+    if(STATE){
+      if(entry) STATE.manual_ladder_pick = entry; else delete STATE.manual_ladder_pick;
+      if(rEntry) STATE.manual_retry_pick = rEntry; else delete STATE.manual_retry_pick;
+    }
     return true;
   }catch(err){
     const code = (err && err.message) || 'ERR';
     toast({TOKEN401:'토큰이 만료됐어요. 설정 탭에서 다시 연결해 주세요.',
            FORBIDDEN:'토큰에 v4/state.json 쓰기 권한(Contents: Read and write)이 없어요.',
            NOFILE:'주문 데이터를 찾지 못했어요. 연결을 확인해 주세요.'}[code]
-          || ('선택한 추가 매수 목록을 저장하지 못했어요 (' + code + ').'));
+          || ('선택한 주문 줄 목록을 저장하지 못했어요 (' + code + ').'));
     return false;
   }
 }
