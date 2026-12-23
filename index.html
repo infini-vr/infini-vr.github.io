@@ -4840,17 +4840,36 @@ function renderV4Gain(kind){
   const ef = g.effect || null;
   const efUp = ef ? Number(ef.diff) >= 0 : true;          /* 이득 초록 · 손해 빨강 */
   const efColor = efUp ? '#0f7a48' : '#c22f2f';
-  const efHtml = (ef && Number(ef.hold_value) > 0) ? `
+  const efHtml = (ef && Number(ef.hold_value) > 0) ? (() => {
+    const hAdd = Number(ef.h_add || 0);
+    const cashDiff = -Number(ef.cash_used || 0);
+    const signedH = (hAdd >= 0 ? '+' : '−') + num(Math.abs(hAdd), 0);
+    const signedCash = (cashDiff >= 0 ? '+' : '−') + usd(Math.abs(cashDiff));
+    const dirWord = (hAdd >= 0 && cashDiff >= 0) ? '늘었어요' : (hAdd <= 0 && cashDiff <= 0) ? '줄었어요' : '바뀌었어요';
+    const sinceTxt = esc(String(ef.since || '').slice(5, 10).replace('-', '/'));
+    const sellTxt = ef.sell_avg == null
+      ? `<b>팔고(${num(ef.sell_cnt,0)}회, ${num(ef.sell_qty,0)}주)</b>`
+      : `평균 <b>${usd(ef.sell_avg)}에 팔고(${num(ef.sell_cnt,0)}회, ${num(ef.sell_qty,0)}주)</b>`;
+    const buyTxt = ef.buy_avg == null
+      ? `<b>다시 사서(${num(ef.buy_cnt,0)}회, ${num(ef.buy_qty,0)}주)</b>`
+      : `<b>${usd(ef.buy_avg)}에 다시 사서(${num(ef.buy_cnt,0)}회, ${num(ef.buy_qty,0)}주)</b>`;
+    const summary = `${sinceTxt} 이후 ${sellTxt} ${buyTxt} 주식 <b>${signedH}주</b>, 현금 <b>${signedCash}</b> ${dirWord}.`;
+    const krwDiff = ef.krw_diff == null ? null : Number(ef.krw_diff);
+    const krwTag = krwDiff == null ? ''
+      : `<span style="font-size:12px;font-weight:800;color:#6b7280;letter-spacing:0;margin-left:5px">/ 약 ${krwDiff >= 0 ? '+' : '−'}${group(Math.round(Math.abs(krwDiff) / 10000))}만 원</span>`;
+    return `
       <div class="gcard" style="grid-column:1/-1">
         <div class="gt"><b>리버스 매매 손익 <span class="gtsub">(첫 리버스 매도 이후 사고팔기)</span></b>
           <span class="gbadge ${efUp?'q':'up'}" style="${efUp?'color:#0f7a48;background:var(--green-soft)':''}">${ef.pct==null?'—':pct(ef.pct)}</span></div>
-        <div class="gbig" style="color:${efColor}">${efUp?'+':''}${usd(ef.diff)}</div>
-        <div class="gsub">그대로 들고 있었다면 <b>${usd(ef.hold_value)}</b> → 지금 실제 <b>${usd(ef.now_value)}</b>
-          <span style="color:${efColor}">(${efUp?'+':''}${usd(ef.diff)})</span></div>
-        <div class="gsub">매도 <b>${num(ef.sell_cnt,0)}회 ${num(ef.sell_qty,0)}주</b>${ef.sell_avg==null?'':` 평균 <b>${usd(ef.sell_avg)}</b>`} · 매수 <b>${num(ef.buy_cnt,0)}회 ${num(ef.buy_qty,0)}주</b>${ef.buy_avg==null?'':` 평균 <b>${usd(ef.buy_avg)}</b>`}</div>
-        <div class="gsub">보유 ${ef.h_add >= 0 ? '+' : ''}${num(ef.h_add,0)}주 · 잔금 ${ef.cash_used >= 0 ? '−' : '+'}${usd(Math.abs(ef.cash_used))}${ef.krw_diff==null?'':` · 원화 <span style="color:${efColor}">${ef.krw_diff>=0?'+':''}${krw(ef.krw_diff)}</span>`}</div>
-        <div class="gsub">${esc(String(ef.since||'').slice(0,10))} 첫 매도 이후 · 현재가 ${usd(ef.price)} 기준</div>
-      </div>` : '';
+        <div class="gbig" style="color:${efColor}">${efUp?'+':''}${usd(ef.diff)}${krwTag}</div>
+        <div class="gsub" style="margin-top:6px"><b>가만히 들고 있었다면</b> <b>${usd(ef.hold_value)}</b>
+          <br>(${num(ef.h_before,0)}주 × ${usd(ef.price)} + 현금 ${usd(ef.cash_before)})</div>
+        <div class="gsub" style="margin-top:5px"><b>사고판 지금 실제</b> <b>${usd(ef.now_value)}</b>
+          <br>(${num(ef.h_now,0)}주 × ${usd(ef.price)} + 현금 ${usd(ef.cash_now)})</div>
+        <div class="gsub" style="margin-top:6px">${summary}</div>
+        <div class="gsub" style="margin-top:7px;padding-top:6px;border-top:1px dashed var(--line)">※ 위 평균가는 흐름을 보기 위한 값이고, 실제 계산은 매번 체결된 그날 주가를 반영했어요. 전체 계좌 수익이 아니라 버텼을 때와 비교한 차이예요.</div>
+      </div>`;
+  })() : '';
   box.hidden = false;
   box.innerHTML = `
     <div class="gain2">
@@ -6256,7 +6275,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v68';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v69';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
