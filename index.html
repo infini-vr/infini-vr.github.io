@@ -524,8 +524,8 @@
   .gnote em{font-style:normal;flex:none;line-height:1.35}
   .gnote b{color:var(--ink);font-weight:900;font-variant-numeric:tabular-nums}
   .gainwrap{margin:0 0 14px}
-  /* 리버스 매매 손익 카드 안 미니 추이선 — 누르면 아래 큰 그래프의 리버스 손익 탭으로 간다 */
-  .revspark{margin:9px 0 2px;padding:7px 8px 5px;border:1px solid var(--line);border-radius:11px;background:#fff;
+  /* 미니 추이선 카드 — 순수 매매 차익 카드 아래 전체 폭, 누르면 아래 큰 그래프의 리버스 손익 탭으로 간다 */
+  .revspark{margin:0;padding:7px 8px 5px;border:1px solid var(--line);border-radius:11px;background:#fff;
     cursor:pointer;-webkit-tap-highlight-color:transparent}
   .revspark:active{background:#f7f9fc}
   .revspark:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
@@ -5069,7 +5069,7 @@ function renderV4Gain(kind){
       const lvD = diffs[ns-1], lvP = pures[ns-1];
       const d0 = revSeries[0].d.slice(5).replace('-', '.');
       const d1 = revSeries[ns-1].d.slice(5).replace('-', '.');
-      sparkHtml = `<div class="revspark" id="revSpark" role="button" tabindex="0" aria-label="리버스 매매 손익과 순수 매매 차익 추이 크게 보기">
+      sparkHtml = `<div class="revspark" id="revSpark" role="button" tabindex="0" style="grid-column:1/-1" aria-label="리버스 매매 손익과 순수 매매 차익 추이 크게 보기">
         <div class="revspark-lg"><span><i style="background:#0f7a48"></i>리버스 매매 손익</span><span><i style="background:#6d28d9"></i>순수 매매 차익</span></div>
         <svg viewBox="0 0 ${sw} ${sh}" preserveAspectRatio="none" aria-hidden="true">
           <defs>
@@ -5124,8 +5124,7 @@ function renderV4Gain(kind){
           <br>(${num(ef.h_now,0)}주 × ${usd(ef.price)} + 현금 ${usd(ef.cash_now)})</div>
         <div class="gsub" style="margin-top:6px">${summary}</div>
         <div class="gsub" style="margin-top:7px;padding-top:6px;border-top:1px dashed var(--line)">※ 위 평균가는 흐름을 보기 위한 값이고, 실제 계산은 매번 체결된 그날 주가를 반영했어요. 전체 계좌 수익이 아니라 버텼을 때와 비교한 차이예요.</div>
-        ${sparkHtml}
-      </div>${pureHtml}`;
+      </div>${pureHtml}${sparkHtml}`;
   })() : '';
   box.hidden = false;
   box.innerHTML = `
@@ -6698,7 +6697,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v76';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v77';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
