@@ -6222,7 +6222,6 @@ function renderV4Chart(opt){
       <line id="chCross${sfx}" x1="0" y1="${P.t}" x2="0" y2="${H-P.b}" stroke="#c3c8d4" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
       <circle id="chDotC${sfx}" r="3.4" fill="#f59e0b" stroke="#fff" stroke-width="1.5" opacity="0"/>
       <circle id="chDotA${sfx}" r="3.4" fill="#2563eb" stroke="#fff" stroke-width="1.5" opacity="0"/>
-      <circle id="chDotS${sfx}" r="4" fill="${markColor}" stroke="#fff" stroke-width="1.5" opacity="0"/>
       ${ylab}${xlab}
       <rect id="chHit${sfx}" x="${P.l-6}" y="0" width="${W-P.l-P.r+12}" height="${H}" fill="transparent" style="cursor:crosshair"/>
     </svg></div>`
@@ -6238,69 +6237,92 @@ function renderV4Chart(opt){
   const cross = box.querySelector('#chCross' + sfx);
   const dotC = box.querySelector('#chDotC' + sfx);
   const dotA = box.querySelector('#chDotA' + sfx);
-  const dotS = box.querySelector('#chDotS' + sfx);
   let lastType = 'mouse';      /* 마지막 입력이 마우스인지 터치인지 — 터치 툴팁이 손 떼도 남게 */
   let shownIdx = -1;           /* 지금 툴팁이 가리키는 점 — 같은 점을 다시 누르면 닫는다 */
   let tapClosed = false;
   const hide = ()=>{ tip.classList.remove('on'); tip.innerHTML = guideHTML; cross.setAttribute('opacity','0');
-                    dotC.setAttribute('opacity','0'); dotA.setAttribute('opacity','0');
-                    dotS.setAttribute('opacity','0'); };
+                    dotC.setAttribute('opacity','0'); dotA.setAttribute('opacity','0'); };
   const showAt = (i)=>{
-    i = Math.max(0, Math.min(cols-1, i));
+    i = Math.max(0, Math.min(n-1, i));            /* 실제 거래일(0 .. n-1)만 — 별지점 칸(n)은 띄우지 않는다 */
     shownIdx = i;
-    const isStar = starOn && i === n;             /* 별 칸 — 종가·평단 선은 오지 않는다 */
-    const p = ser[Math.min(i, n-1)], xx = ix(i);
+    const p = ser[i], xx = ix(i);
     cross.setAttribute('x1', xx); cross.setAttribute('x2', xx); cross.setAttribute('opacity','0.9');
-    if(isStar){
-      dotC.setAttribute('opacity','0'); dotA.setAttribute('opacity','0');
-      dotS.setAttribute('cx', xx); dotS.setAttribute('cy', iy(star.price)); dotS.setAttribute('opacity','1');
-      tip.innerHTML = `<span class="dt">${starDate ? dot(starDate) : '다음 거래일'}</span>`
-        + `<span class="it st">${star.label} ${usd(star.price)}</span>`;
-    } else {
-      dotS.setAttribute('opacity','0');
-      dotC.setAttribute('cx', xx); dotC.setAttribute('cy', iy(p.c)); dotC.setAttribute('opacity','1');
-      if(p.a != null){ dotA.setAttribute('cx', xx); dotA.setAttribute('cy', iy(p.a)); dotA.setAttribute('opacity','1'); }
-      else dotA.setAttribute('opacity','0');
-      const rtv = rt[Math.min(i, n-1)];
-      tip.innerHTML = `<span class="dt">${dot(p.d)}</span>`
-        + (p.h != null ? `<span class="it">${num(p.h, 0)}주</span>` : '')
-        + `<span class="it c">종가 ${usd(p.c)}</span>`
-        + (p.a != null ? `<span class="it a">평단 ${usd(p.a)}</span>` : '')
-        + (p.a != null && tau > 0 ? `<span class="it tg">목표 ${usd(p.a * (1 + tau))}</span>` : '')
-        + (rtv != null ? `<span class="it rt">원금회복 목표평단 ${usd(rtv)}</span>` : '')
-        + (revLine != null ? `<span class="it rv">복귀선 ${usd(revLine)}</span>` : '');
-    }
+    dotC.setAttribute('cx', xx); dotC.setAttribute('cy', iy(p.c)); dotC.setAttribute('opacity','1');
+    if(p.a != null){ dotA.setAttribute('cx', xx); dotA.setAttribute('cy', iy(p.a)); dotA.setAttribute('opacity','1'); }
+    else dotA.setAttribute('opacity','0');
+    const rtv = rt[i];
+    tip.innerHTML = `<span class="dt">${dot(p.d)}</span>`
+      + (p.h != null ? `<span class="it">${num(p.h, 0)}주</span>` : '')
+      + `<span class="it c">종가 ${usd(p.c)}</span>`
+      + (p.a != null ? `<span class="it a">평단 ${usd(p.a)}</span>` : '')
+      + (p.a != null && tau > 0 ? `<span class="it tg">목표 ${usd(p.a * (1 + tau))}</span>` : '')
+      + (rtv != null ? `<span class="it rt">원금회복 목표평단 ${usd(rtv)}</span>` : '')
+      + (revLine != null ? `<span class="it rv">복귀선 ${usd(revLine)}</span>` : '');
     tip.classList.add('on');
   };
-  const idxAt = (ev)=>{
+  /* 반올림한 원래 칸 번호 — 0 .. n-1은 실제 종가 날, n은 별지점 칸(별지점이 있을 때만) */
+  const rawIdxAt = (ev)=>{
     const r = svg.getBoundingClientRect();
-    if(!r.width) return -1;
+    if(!r.width) return NaN;
     const px = (ev.clientX - r.left) * (W / r.width);
     const step = (W - P.l - P.r) / (cols - 1 || 1);
-    return Math.max(0, Math.min(cols-1, Math.round((px - P.l) / step)));
+    return Math.round((px - P.l) / step);
+  };
+  /* 실제 거래일 범위(0 .. n-1)로 자른 칸 번호 — 별지점 칸(n)으로는 이동하지 않는다 */
+  const idxAt = (ev)=>{
+    const raw = rawIdxAt(ev);
+    if(!isFinite(raw)) return -1;
+    return Math.max(0, Math.min(n-1, raw));
   };
   const at = (ev)=>{
     const i = idxAt(ev);
     if(i >= 0) showAt(i);
   };
-  /* 누를 때 — 같은 점을 다시 누르면 닫고, 다른 점을 누르면 그 점으로 옮긴다. */
+  /* 누를 때 — 같은 점을 다시 누르면 닫고, 다른 점을 누르면 그 점으로 옮긴다.
+     별지점 칸(n)을 누르면 툴팁을 열지 않고 닫는다(별지점 값은 그래프 위에 이미 표시돼 있다). */
   svg.addEventListener('pointerdown', (ev)=>{
     lastType = ev.pointerType || 'mouse';
-    const i = idxAt(ev);
-    if(i < 0) return;
+    const raw = rawIdxAt(ev);
+    if(!isFinite(raw)) return;
+    if(raw >= n){ tapClosed = true; hide(); return; }
+    const i = Math.max(0, Math.min(n-1, raw));
     if(tip.classList.contains('on') && i === shownIdx){ tapClosed = true; hide(); return; }
     tapClosed = false; showAt(i);
   });
   svg.addEventListener('pointermove', (ev)=>{
     const ty = ev.pointerType || 'mouse';
-    if(ty === 'mouse'){ lastType = 'mouse'; tapClosed = false; at(ev); return; }
-    if(ev.buttons > 0){ tapClosed = false; at(ev); }   /* 터치·펜으로 끌면 그 지점 값을 따라간다 */
+    if(ty === 'mouse'){
+      lastType = 'mouse';
+      if(ev.buttons > 0){ tapClosed = false; at(ev); return; }   /* 마우스로 끌면 마지막 종가 칸(n-1)까지 따라간다 */
+      tapClosed = false;
+      const raw = rawIdxAt(ev);
+      if(!isFinite(raw)) return;
+      if(raw >= n){ hide(); return; }               /* 별지점 영역 위에서는 툴팁을 띄우지 않는다 */
+      showAt(raw);
+      return;
+    }
+    if(ev.buttons > 0){
+      const raw = rawIdxAt(ev);
+      if(!isFinite(raw)) return;
+      if(raw >= n && tapClosed) return;            /* 별지점을 눌러 닫힌 상태에서 별지점 위를 조금 흔들어도 열지 않는다 */
+      tapClosed = false; at(ev);
+    }   /* 터치·펜으로 끌면 마지막 종가 칸(n-1)까지 따라간다 */
   });
   svg.addEventListener('pointerleave', ()=>{ if(lastType === 'mouse') hide(); });
-  /* 터치 — 탭한 지점 값을 보여 주고, 끌면 따라간다. 손을 떼도 그대로 남긴다(닫으려면 그 점이나 바깥을 누른다). */
-  const touchAt = (ev)=>{ if(tapClosed) return; const t = ev.touches && ev.touches[0]; if(t) at(t); };
-  svg.addEventListener('touchstart', touchAt, {passive:true});
-  svg.addEventListener('touchmove', touchAt, {passive:true});
+  /* 터치 — 탭한 지점 값을 보여 주고, 끌면 따라간다. 손을 떼도 그대로 남긴다(닫으려면 그 점이나 바깥을 누른다).
+     별지점 칸을 탭하면 툴팁을 열지 않고 닫으며, 끌 때는 마지막 종가 칸(n-1)에서 멈춘다. */
+  svg.addEventListener('touchstart', (ev)=>{
+    const t = ev.touches && ev.touches[0]; if(!t) return;
+    const raw = rawIdxAt(t);
+    if(!isFinite(raw)) return;
+    if(raw >= n){ tapClosed = true; hide(); return; }
+    if(tapClosed) return;
+    at(t);
+  }, {passive:true});
+  svg.addEventListener('touchmove', (ev)=>{
+    if(tapClosed) return;
+    const t = ev.touches && ev.touches[0]; if(t) at(t);
+  }, {passive:true});
   /* 다른 곳을 누르면 툴팁을 닫는다 */
   if(!svg.__bg){ svg.__bg = true; document.addEventListener('pointerdown', function(ev){
     if(!svg.isConnected) return;
@@ -6714,7 +6736,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v78';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v79';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
