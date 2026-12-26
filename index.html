@@ -6736,7 +6736,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v79';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v80';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -8968,8 +8968,8 @@ function vru_rowState(p, side, row){
   return '';
 }
 /* ── 괴리 구간(특별 LOC) — 엔진(vr/engine.py)과 같은 규칙 ─────────────────────
-   직전 종가가 매수 1줄보다 낮으면 사다리 대신 사이클 첫 거래일(월요일) 하루 LOC 한 줄,
-   첫 매도점이 현재가 대비 +30%를 넘으면 이번 사이클 매도는 예약하지 않는다. */
+   직전 종가가 매수 1줄보다 낮으면 사다리 대신 사이클 첫 거래일(월요일) 하루 LOC 한 줄.
+   매도는 괴리와 무관하게 일반 매도 사다리를 그대로 예약한다(v80: +30% 초과 보류 규칙 제거). */
 function vru_gapStatus(p){
   const q = vru_sheetBase(p);
   const price = Number(q.price) || 0;
@@ -9003,12 +9003,6 @@ function vru_gapStatus(p){
         + 'Pool ' + vru_usd(pool) + '이(가) 모자라 ' + dayKo + ' 하루 LOC 매수 주문이 없습니다';
     }
   }
-  if(g.sell_first > 0 && g.sell_first > price * 1.30){
-    g.sell_rule = 'skip_over_30pct';
-    g.applied = true;
-    g.sell_reason = '첫 매도점(' + vru_usd(g.sell_first) + ')이 현재가(' + vru_usd(price)
-      + ') 대비 +30% 초과 → 이번 사이클 매도 보류';
-  }
   return g;
 }
 /* 괴리 LOC 한 줄 — 표·확인창·전송이 같은 모양을 쓴다 */
@@ -9027,9 +9021,6 @@ function vru_appliedRows(p, side){
     const keep = rows.filter(r=> !!vru_rowState(p, 'buy', r)
       && !(loc && vru_pyRound(r.price, 2) === vru_pyRound(loc.price, 2)));
     return (loc ? [loc] : []).concat(keep);
-  }
-  if(side === 'sell' && g.sell_rule === 'skip_over_30pct'){
-    return rows.filter(r=> !!vru_rowState(p, 'sell', r));
   }
   return rows;
 }
@@ -10204,14 +10195,13 @@ function vru_renderSheetBanner(){
     + `<span><b>${vru_rangeTxt(sh.start, sh.end)}</b></span>`
     + `<span>기준 ${md(day)} · H <b>${vru_n0(sh.base.H)}주</b> · Pool <b>${vru_usd(sh.base.pool)}</b> · V <b>${vru_usd(sh.base.V)}</b></span>`
     + `</div>`;
-  /* 괴리 구간(특별 LOC) — 모드(수동·반자동·자동)와 무관하게 적용된 규칙을 그대로 보여 준다 */
+  /* 괴리 구간(특별 LOC) — 매수표에서만 보여 준다. 매도표에는 괴리 배너를 띄우지 않는다. */
   const g = vru_GAP || vru_gapStatus(vru_P);
-  if(g && (g.buy_rule === 'gap_loc' || g.sell_rule === 'skip_over_30pct')){
+  if(vru_TAB === 'buy' && g && g.buy_rule === 'gap_loc'){
     html += '<div class="gapbanner">'
       + '<b>괴리 구간 — 특별 규칙이 적용됐어요</b>'
-      + (g.buy_rule === 'gap_loc' ? '<span>⚡ ' + esc(g.buy_reason) + '</span>' : '')
-      + (g.sell_rule === 'skip_over_30pct' ? '<span>⛔ ' + esc(g.sell_reason) + '</span>' : '')
-      + '<i>매수 사다리 대신 사이클 첫 거래일 하루만 LOC(장마감 지정가)로 냅니다. 규칙은 주문 모드와 무관하게 같습니다.</i>'
+      + '<span>⚡ ' + esc(g.buy_reason) + '</span>'
+      + '<i>현재가가 매수 1줄보다 낮아서, 여러 줄 예약 대신 이번 사이클 첫 거래일(월요일) 하루만 종가 기준으로 삽니다. 자동, 반자동, 수동 모두 똑같이 적용돼요.</i>'
       + '</div>';
   }
   if((filled + reserved + pendingN) > 0){                       /* 예약·체결·접수 확인 중인 줄이 하나라도 있으면 */
@@ -10240,7 +10230,7 @@ function vru_renderSheetBanner(){
     else if(modeN === 'semi') lines.push('이 VR은 반자동 모드입니다 — VR 자동주문 1·2차 시각에 미등록 주문·달러 부족을 확인 푸시로 알려 주고, 전송은 이 화면의 [기간 잔량 예약]을 눌렀을 때만 나갑니다.');
     else if(modeN === 'auto') lines.push('이 VR은 자동 모드입니다 — 설정한 VR 자동주문 1차·2차 시각에 이번 사이클 주문표와 키움 예약주문을 비교해 빠진 주문만 자동으로 기간 잔량 예약 전송합니다. 1차 1시간 전에는 아직 등록되지 않은 매수 주문의 필요 금액과 주수를 미리 알려 주고, 지금 주문가능 잔고가 충분한지 부족한지도 함께 알려 줍니다. 매수 잔고가 부족하면 5분 간격으로 1차는 1회, 2차는 2회 다시 시도합니다(매번 알림). 매도는 보유 수량 확인 후 먼저 넣고, 그래도 잔고가 부족하면 매수를 보류하고 알려 줍니다.');
     lines.push('주문 방식 — 기간 잔량 예약(지정가)입니다.');
-    lines.push('괴리 구간 — 직전 종가가 매수 1줄보다 낮으면 사이클 첫 거래일 하루만 LOC 한 줄을 내고, 첫 매도점이 현재가 +30%를 넘으면 이번 사이클 매도를 보류합니다. 모드와 무관하게 같은 규칙입니다.');
+    lines.push('괴리 구간 — 현재가가 매수 1줄보다 낮으면, 여러 줄 예약 대신 이번 사이클 첫 거래일(월요일) 하루만 종가 기준으로 삽니다. 자동, 반자동, 수동 모두 똑같이 적용돼요.');
     lines.push('미리 체크하지 않는 것 — 예약주문은 증거금·잔고·가격제한폭을 미리 확인하지 않으므로 접수 때 거부될 수 있고, 정규장 개시 후 접수하면 익일 정규장으로 넘어갑니다.');
     HELP.vruWarn = {n: auto ? '주문 방식 · 확인하지 않는 것' : (modeKo(modeN) + ' 모드 · 확인하지 않는 것'), d: lines.join('\n\n')};
     wl.innerHTML = (auto ? '' : '<span class="wtag">' + modeKo(modeN) + ' 모드</span>')
@@ -10431,10 +10421,6 @@ function vru_recalc(){
       && !(loc && vru_pyRound(r.price, 2) === vru_pyRound(loc.price, 2)));
     brows = (loc ? [loc] : []).concat(keep);
     bnote = g.buy_reason;
-  }
-  if(g.sell_rule === 'skip_over_30pct'){
-    srows = srows.filter(r=> !!vru_rowState(vru_P, 'sell', r));
-    snote = g.sell_reason;
   }
   brows.forEach(r=>{ r.status = vru_rowState(vru_P, 'buy', r); });
   srows.forEach(r=>{ r.status = vru_rowState(vru_P, 'sell', r); });
