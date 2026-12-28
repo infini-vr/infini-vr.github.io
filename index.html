@@ -6736,7 +6736,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v80';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v81';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -12190,10 +12190,24 @@ function brSettleEntry(session, pid){
   return pick(((STATE || {}).settle || {}).history)
       || pick((DATA && DATA.v4 && DATA.v4.settle_history) || []);   /* 미리보기(샘플)용 */
 }
+const BR_BAL_MODE_KO = {settle:'정산 잔고', pre_alert:'1시간 전 알림', order:'주문 직전', balance:'잔고 점검'};
+function brBalanceValid(e, pid){
+  /* 잔고가 있는 실행 기록만 — 빈 객체(구 settle·건너뛴 order)는 건너뛴다 */
+  if(!e || !e.balance || typeof e.balance !== 'object') return false;
+  if(e.pf && pid && String(e.pf) !== String(pid)) return false;
+  return e.balance.available != null || e.balance.need != null;
+}
 function brLastBalance(pid){
-  const runs = (STATE && Array.isArray(STATE.last_runs)) ? STATE.last_runs : [];  const hit = runs.find(function(e){ return e && e.mode === 'balance' && e.balance
-    && (!e.pf || !pid || String(e.pf) === String(pid)); });
-  return hit ? {at: hit.at, bal: hit.balance || {}, plan: hit.plan || []} : null;
+  /* 2026-12-29: balance 모드만 보던 것을 settle·pre_alert·order 등 잔고가 찍힌 기록 전부로 넓히고
+     그중 가장 최근(at이 가장 늦은) 기록을 고른다. last_runs는 최신순이지만 at으로 한 번 더 가린다. */
+  const runs = (STATE && Array.isArray(STATE.last_runs)) ? STATE.last_runs : [];
+  let hit = null;
+  for(let i = 0; i < runs.length; i++){
+    const e = runs[i];
+    if(!brBalanceValid(e, pid)) continue;
+    if(!hit || String(e.at || '') > String(hit.at || '')) hit = e;
+  }
+  return hit ? {at: hit.at, mode: hit.mode || '', bal: hit.balance || {}, plan: hit.plan || []} : null;
 }
 /* 브리핑 카드의 그래프 — 무매 탭과 같은 renderV4Chart를 그 카드 폭에 맞춰 그린다 */
 function brRenderChart(){
@@ -12250,9 +12264,10 @@ function renderBriefing(){
   const bb = (bal && bal.bal) || null;
   const availTxt = bb && bb.available != null ? usd(bb.available) : '—';
   const needTxt = bb && bb.need != null ? usd(bb.need) : '—';
+  const balModeKo = bal ? (BR_BAL_MODE_KO[bal.mode] || '잔고 점검') : '';
   $('brV4').innerHTML = '<div class="bh"><h3>무한매수 · ' + esc(sym) + '</h3>'
     + (modeKo ? '<span class="pill red">' + modeKo + '</span>' : '')
-    + '<span class="sp">' + brDayLabel(session) + ' · ' + (bal ? ('잔고 점검 ' + runWhen(bal.at)) : '잔고 점검 기록 없음') + '</span></div>'
+    + '<span class="sp">' + brDayLabel(session) + ' · ' + (bal ? (balModeKo + ' ' + runWhen(bal.at)) : '잔고 점검 기록 없음') + '</span></div>'
     + rowsHtml
     + '<div class="bnum">'
     + '<div><span>매수가능금액</span><b>' + availTxt + '</b></div>'
