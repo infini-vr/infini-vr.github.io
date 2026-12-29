@@ -93,6 +93,13 @@
   .bnum b{font-size:14px;font-variant-numeric:tabular-nums;word-break:break-all}
   .bdiff{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
   .brchart{margin-top:14px}
+  /* 브리핑 카드 아래 구역 — 오늘 주문 준비(어제 미국장 결과와 구분선으로 분리) */
+  .bprep{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .bprep-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .bprep-h b{font-size:13px;letter-spacing:-.01em}
+  .bprep-h .sp{margin-left:auto;font-size:11.5px;color:var(--muted);text-align:right}
+  .bnum.bnum3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+  .bnum b.risk{color:var(--red)}
   .bdiff b.up{color:var(--red)} .bdiff b.down{color:var(--blue)}
   .bvr{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
   .bvr:first-of-type{border-top:0;padding-top:0;margin-top:0}
@@ -6736,7 +6743,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v81';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v82';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -12190,21 +12197,32 @@ function brSettleEntry(session, pid){
   return pick(((STATE || {}).settle || {}).history)
       || pick((DATA && DATA.v4 && DATA.v4.settle_history) || []);   /* 미리보기(샘플)용 */
 }
-const BR_BAL_MODE_KO = {settle:'정산 잔고', pre_alert:'1시간 전 알림', order:'주문 직전', balance:'잔고 점검'};
+const BR_BAL_MODE_KO = {settle:'정산 잔고', pre_alert:'1시간 전 알림', balance:'잔고 점검'};
+const BR_BAL_MODES = ['settle', 'pre_alert', 'balance'];   /* order는 체결 전 금액이라 오늘 준비에 쓰지 않는다 */
 function brBalanceValid(e, pid){
-  /* 잔고가 있는 실행 기록만 — 빈 객체(구 settle·건너뛴 order)는 건너뛴다 */
-  if(!e || !e.balance || typeof e.balance !== 'object') return false;
+  /* 잔고가 있는 실행 기록만 — 빈 객체(구 settle·건너뛴 order)와 order(체결 전 금액)는 건너뛴다 */
+  if(!e || BR_BAL_MODES.indexOf(e.mode) === -1) return false;
+  if(!e.balance || typeof e.balance !== 'object') return false;
   if(e.pf && pid && String(e.pf) !== String(pid)) return false;
   return e.balance.available != null || e.balance.need != null;
 }
 function brLastBalance(pid){
-  /* 2026-12-29: balance 모드만 보던 것을 settle·pre_alert·order 등 잔고가 찍힌 기록 전부로 넓히고
-     그중 가장 최근(at이 가장 늦은) 기록을 고른다. last_runs는 최신순이지만 at으로 한 번 더 가린다. */
+  /* 2026-12-29(v82): '오늘 주문 준비'는 직전 미국장 체결이 끝난 뒤에 조회한 잔고만 쓴다.
+     가장 최근 settle(at) 이후(at >= settle.at)에 찍힌 settle·pre_alert·balance 기록만 채택하고,
+     그런 기록이 없으면 어제 18:00 주문 전(order) 값으로 대신하지 않고 null을 돌려준다. */
   const runs = (STATE && Array.isArray(STATE.last_runs)) ? STATE.last_runs : [];
+  let settleAt = '';
+  for(let i = 0; i < runs.length; i++){
+    const e = runs[i];
+    if(!e || e.mode !== 'settle') continue;
+    if(e.pf && pid && String(e.pf) !== String(pid)) continue;
+    if(String(e.at || '') > settleAt) settleAt = String(e.at || '');
+  }
   let hit = null;
   for(let i = 0; i < runs.length; i++){
     const e = runs[i];
     if(!brBalanceValid(e, pid)) continue;
+    if(settleAt && String(e.at || '') < settleAt) continue;
     if(!hit || String(e.at || '') > String(hit.at || '')) hit = e;
   }
   return hit ? {at: hit.at, mode: hit.mode || '', bal: hit.balance || {}, plan: hit.plan || []} : null;
@@ -12264,17 +12282,36 @@ function renderBriefing(){
   const bb = (bal && bal.bal) || null;
   const availTxt = bb && bb.available != null ? usd(bb.available) : '—';
   const needTxt = bb && bb.need != null ? usd(bb.need) : '—';
+  /* RP 매도 필요 금액 = 부족액(short). short가 없으면 필요금액 − 매수가능금액으로 계산한다 */
+  let shortVal = null;
+  if(bb){
+    if(bb.short != null) shortVal = Number(bb.short);
+    else if(bb.available != null && bb.need != null) shortVal = Math.max(0, Number(bb.need) - Number(bb.available));
+  }
+  let shortHtml = '<b>—</b>';
+  if(shortVal != null && isFinite(shortVal)){
+    shortVal = Math.max(0, shortVal);
+    shortHtml = shortVal > 0.01
+      ? '<b class="risk">' + usd(shortVal) + '</b>'
+      : '<b>' + usd(0) + ' (필요 없음)</b>';
+  }
   const balModeKo = bal ? (BR_BAL_MODE_KO[bal.mode] || '잔고 점검') : '';
+  const balSrc = bal ? (balModeKo + ' ' + runWhen(bal.at)) : '정산 후 잔고 미조회';
+  /* 카드 위 구역 = 어제 미국장 결과(체결·평단·보유·종가·차트), 아래 구역 = 오늘 주문 준비 */
   $('brV4').innerHTML = '<div class="bh"><h3>무한매수 · ' + esc(sym) + '</h3>'
     + (modeKo ? '<span class="pill red">' + modeKo + '</span>' : '')
-    + '<span class="sp">' + brDayLabel(session) + ' · ' + (bal ? (balModeKo + ' ' + runWhen(bal.at)) : '잔고 점검 기록 없음') + '</span></div>'
+    + '<span class="sp">' + brDayLabel(session) + ' 미국장 결과</span></div>'
     + rowsHtml
-    + '<div class="bnum">'
-    + '<div><span>매수가능금액</span><b>' + availTxt + '</b></div>'
-    + '<div><span>오늘 필요금액</span><b>' + needTxt + '</b></div>'
-    + '</div>'
     + diffHtml
-    + '<div class="brchart" id="brChart"></div>';
+    + '<div class="brchart" id="brChart"></div>'
+    + '<div class="bprep">'
+    + '<div class="bprep-h"><b>오늘 주문 준비</b><span class="sp">' + balSrc + '</span></div>'
+    + '<div class="bnum bnum3">'
+    + '<div><span>매수가능금액</span><b>' + availTxt + '</b></div>'
+    + '<div><span>오늘 매수 필요금액</span><b>' + needTxt + '</b></div>'
+    + '<div><span>RP 매도 필요</span>' + shortHtml + '</div>'
+    + '</div>'
+    + '</div>';
   brRenderChart();
 
   /* ── ② VR 6기 · 7기 ── */
