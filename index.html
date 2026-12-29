@@ -95,7 +95,7 @@
   .brchart{margin-top:14px}
   /* 브리핑 카드 아래 구역 — 오늘 주문 준비(어제 미국장 결과와 구분선으로 분리) */
   .bprep{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
-  .bprep + .brchart{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+  .brchart + .bprep{margin-top:16px}
   .bprep-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .bprep-h b{font-size:13px;letter-spacing:-.01em}
   .bprep-h .sp{margin-left:auto;font-size:11.5px;color:var(--muted);text-align:right}
@@ -6747,7 +6747,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v82';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v83';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
@@ -12307,6 +12307,7 @@ function renderBriefing(){
     + '<span class="sp">' + brDayLabel(session) + ' 미국장 결과</span></div>'
     + rowsHtml
     + diffHtml
+    + '<div class="brchart" id="brChart"></div>'
     + '<div class="bprep">'
     + '<div class="bprep-h"><b>오늘 주문 준비</b><span class="sp">' + balSrc + '</span></div>'
     + '<div class="bnum bnum3">'
@@ -12314,8 +12315,7 @@ function renderBriefing(){
     + '<div><span>오늘 매수 필요금액</span><b>' + needTxt + '</b></div>'
     + '<div><span>RP 매도 필요</span>' + shortHtml + '</div>'
     + '</div>'
-    + '</div>'
-    + '<div class="brchart" id="brChart"></div>';
+    + '</div>';
   brRenderChart();
 
   /* ── ② VR 6기 · 7기 ── */
