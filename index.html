@@ -95,10 +95,12 @@
   .brchart{margin-top:14px}
   /* 브리핑 카드 아래 구역 — 오늘 주문 준비(어제 미국장 결과와 구분선으로 분리) */
   .bprep{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .bprep + .brchart{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
   .bprep-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .bprep-h b{font-size:13px;letter-spacing:-.01em}
   .bprep-h .sp{margin-left:auto;font-size:11.5px;color:var(--muted);text-align:right}
   .bnum.bnum3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:8px}
+  .bnum.bnum3 b{line-height:1.3}
   .bnum b.risk{color:var(--red)}
   .bdiff b.up{color:var(--red)} .bdiff b.down{color:var(--blue)}
   .bvr{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
@@ -1106,6 +1108,8 @@
     .bnum{gap:6px}
     .bnum div{padding:8px 8px}
     .bnum b{font-size:13px}
+    .bnum.bnum3{grid-template-columns:1fr 1fr}
+    .bnum.bnum3 > div:nth-child(3){grid-column:1 / -1}
     .brief .bhead .d{font-size:19px}
     #tab-settings .grid2,#tab-settings .grid3{grid-template-columns:1fr}
   }
@@ -12303,7 +12307,6 @@ function renderBriefing(){
     + '<span class="sp">' + brDayLabel(session) + ' 미국장 결과</span></div>'
     + rowsHtml
     + diffHtml
-    + '<div class="brchart" id="brChart"></div>'
     + '<div class="bprep">'
     + '<div class="bprep-h"><b>오늘 주문 준비</b><span class="sp">' + balSrc + '</span></div>'
     + '<div class="bnum bnum3">'
@@ -12311,7 +12314,8 @@ function renderBriefing(){
     + '<div><span>오늘 매수 필요금액</span><b>' + needTxt + '</b></div>'
     + '<div><span>RP 매도 필요</span>' + shortHtml + '</div>'
     + '</div>'
-    + '</div>';
+    + '</div>'
+    + '<div class="brchart" id="brChart"></div>';
   brRenderChart();
 
   /* ── ② VR 6기 · 7기 ── */
