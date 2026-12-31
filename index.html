@@ -5217,6 +5217,8 @@ function renderV4(){
   const usedPct = cap ? used / cap * 100 : 0;
   // 1회 투자금 — 리버스는 잔금의 1/4, 그 밖에는 시드÷분할. python이 계산한 dash.per를 먼저 쓴다.
   const per = (d.per != null) ? Number(d.per) : (Number(pf.S) ? cap / Number(pf.S) : null);
+  // 리버스 모드의 별값 — python이 계산한 최근 5일 평균가(plan.ctx.star). 없으면 null.
+  const starPrice = (kind==='reverse' && plan && plan.ctx && plan.ctx.star != null && isFinite(Number(plan.ctx.star))) ? Number(plan.ctx.star) : null;
 
   const orderLine = (o) => `<div class="mainline"><span class="r">${esc(o.role_ko || o.role)} ${esc(String(o.ord_dvsn_name||'').split('(')[0])}</span>
       <span class="big">${usd(o.price)} <span style="font-size:15px;color:#555">× ${num(o.qty,0)}주</span></span></div>`;
@@ -5279,7 +5281,9 @@ function renderV4(){
       <div class="kpi">
         <div><span>잔여 시드(R)</span><b>${usd(book.R)}</b></div>
         <div><span>진행률(T) / 분할(S)</span><b>${num(book.T,3)} / ${num(pf.S,0)}</b></div>
-        <div><span>별지점(%)</span><b>${d.star_pct==null?'—':pct(d.star_pct)}</b></div>
+        <div>${kind==='reverse'
+          ? `<span>별값 (5일 평균)</span><b>${starPrice==null?'—':usd(starPrice)}</b>`
+          : `<span>별지점(%)</span><b>${d.star_pct==null?'—':pct(d.star_pct)}</b>`}</div>
         <div><span>직전 종가(P)</span><b>${usd(book.P)}</b></div>
       </div>
       <div class="termrow"><span class="tt">공식 용어</span>${termChip('T','T 진행률')}${termChip('A','A 평단')}${termChip('R','R 잔여 시드')}${termChip('H','H 보유 수량')}${termChip('S','S 분할')}${termChip('STAR','별지점')}${termChip('REV','리버스')}${termChip('LOC','LOC')}</div>
@@ -6747,7 +6751,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v83';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v84';   // sw.js CACHE와 같이 올린다
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
