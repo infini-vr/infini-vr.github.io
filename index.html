@@ -1087,8 +1087,7 @@
     h1{font-size:19px}
     .pf-symbol{font-size:26px}
     .big{font-size:22px}
-    .kpi{grid-template-columns:1fr 1fr}
-    .kpi div:last-child{grid-column:1 / -1}
+    .kpi{grid-template-columns:1fr 1fr} /* 4칸이면 2×2로 정렬 (한 줄 전체를 차지하는 칸 없음) */
     .rank{grid-template-columns:1fr}
     .rank .b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     .rank .b .t{margin:0;flex:none}
@@ -5282,7 +5281,7 @@ function renderV4(){
         <div><span>잔여 시드(R)</span><b>${usd(book.R)}</b></div>
         <div><span>진행률(T) / 분할(S)</span><b>${num(book.T,3)} / ${num(pf.S,0)}</b></div>
         <div>${kind==='reverse'
-          ? `<span>별값 (5일 평균)</span><b>${starPrice==null?'—':usd(starPrice)}</b>`
+          ? `<span>리버스 별값 (5일 평균)</span><b>${starPrice==null?'—':usd(starPrice)}</b>`
           : `<span>별지점(%)</span><b>${d.star_pct==null?'—':pct(d.star_pct)}</b>`}</div>
         <div><span>직전 종가(P)</span><b>${usd(book.P)}</b></div>
       </div>
@@ -6751,7 +6750,7 @@ const LS_BIO = 'fg_bio_v1';
 /* 실주문 전용 잠금 키 — GitHub Secrets의 ORDER_AUTH_KEY와 같은 값을 이 기기에만 둔다.
    저장소 워크플로(v4-manual · vr-manual)는 이 값이 일치할 때만 실주문을 실행한다. */
 const LS_ORDER_KEY = 'fg_order_key_v1';
-const SHELL_VER = 'infinivr-shell-v84';   // sw.js CACHE와 같이 올린다
+const SHELL_VER = 'infinivr-shell-v85';   // sw.js CACHE와 같이 올린다 (v85: 리버스 별값 라벨 + 모바일 KPI 2×2)
 const LS_RUN = 'fg_run_v1';
 const LS_RUN_VR = 'fg_run_vr_v1';
 const WF_V4 = 'v4-manual.yml';
