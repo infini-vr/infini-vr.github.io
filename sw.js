@@ -1,6 +1,6 @@
 /* InfiniVR PWA 서비스 워커 — 사이트 루트(/)의 껍데기만 캐시한다.
    장부(v4/state.json, web/data.json)는 절대 캐시하지 않는다(항상 네트워크에서 최신). */
-const CACHE = 'infinivr-shell-v85'; /* 화면 구성이 바뀌면 올린다(v85: 리버스 KPI 라벨 '리버스 별값 (5일 평균)' + 모바일 KPI 4칸을 2×2 배치) */
+const CACHE = 'infinivr-shell-v86'; /* 화면 구성이 바뀌면 올린다(v86: cycle_alert 라벨을 '사이클 갱신'으로 변경 및 실제 자동 갱신 동작 설명 반영) */
 /* 껍데기 응답 대기 한도 — 이 시간 안에 서버 응답이 없으면 캐시로 먼저 연다(스플래시 멈춤 방지). */
 const SHELL_TIMEOUT_MS = 1500;
 
